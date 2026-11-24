@@ -63,12 +63,17 @@ class LargeFilePageSerializer(serializers.Serializer[Any]):
     num_pages = serializers.IntegerField()
 
 
+def _display_name(path: str) -> str:
+    """The file's own name, whichever separator the library stored."""
+    return path.replace("\\", "/").rsplit("/", 1)[-1]
+
+
 def _row(photo: Photo, size: int) -> dict[str, object]:
     main_file = photo.main_file
     return {
         "id": photo.pk,
         "image_hash": photo.image_hash,
-        "name": (main_file.path.rsplit("/", 1)[-1] if main_file is not None else ""),
+        "name": _display_name(main_file.path) if main_file is not None else "",
         "size": size,
         "video": bool(photo.video),
         "video_length": float(photo.video_length) if photo.video_length else None,
