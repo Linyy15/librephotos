@@ -43,21 +43,22 @@ class LockOpenTest(unittest.TestCase):
             self.assertEqual(calls["count"], 2)
             lock.release()
 
-    def test_a_persistent_denial_names_the_file(self) -> None:
+    def test_a_persistent_denial_still_starts(self) -> None:
         with tempfile.TemporaryDirectory() as data_dir:
-            path = instance_lock.lock_path(data_dir)
             with (
                 patch(
                     "librephotos.instance_lock.open",
                     side_effect=PermissionError(13, "Permission denied"),
                 ),
-                patch("librephotos.instance_lock.time.sleep") as sleep,
+                patch("librephotos.instance_lock.time.sleep"),
             ):
-                with self.assertRaises(instance_lock.InstanceLockError) as caught:
-                    instance_lock.acquire(data_dir, URL)
+                lock = instance_lock.acquire(data_dir, URL)
 
-            self.assertEqual(caught.exception.path, path)
-            self.assertEqual(sleep.call_count, instance_lock.LOCK_ATTEMPTS - 1)
+            # The data folder refused its lock and the temporary one too: the
+            # start goes on unprotected instead of failing.
+            if lock is None:
+                self.fail("a refused lock file must not stop the start")
+            lock.release()
 
     def test_the_message_names_the_file_in_both_languages(self) -> None:
         path = os.path.join("C:\\", "data", instance_lock.LOCK_NAME)

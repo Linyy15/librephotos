@@ -16,11 +16,16 @@ given another ``--port``.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
 import os
 import sys
+import tempfile
 import time
 from typing import IO
+
+logger = logging.getLogger(__name__)
 
 LOCK_NAME = "librephotos.lock"
 # Windows file locks are mandatory: a locked byte cannot be read by anyone
@@ -106,20 +111,35 @@ def _try_lock(handle: IO[bytes]) -> bool:
 class InstanceLock:
     """The held lock; released when the process ends, or by ``release``."""
 
-    def __init__(self, handle: IO[bytes]) -> None:
+    def __init__(self, handle: IO[bytes] | None) -> None:
         self._handle = handle
 
     def release(self) -> None:
-        # Closing the handle drops the lock on every platform.
-        self._handle.close()
+        # Closing the handle drops the lock on every platform. None when the
+        # process runs without single-instance protection at all.
+        if self._handle is not None:
+            self._handle.close()
 
 
-def acquire(data_dir: str, url: str) -> InstanceLock | None:
-    """Take the data folder's lock and record ``url`` in it, or return None
-    when another process holds it. Writes nothing in that case."""
-    os.makedirs(data_dir, exist_ok=True)
-    # "a+b": opening must not truncate what the holder wrote.
-    handle = _open_lock_file(lock_path(data_dir))
+def _fallback_lock_path(data_dir: str) -> str:
+    """A lock in the temporary folder for a data folder that refuses its own."""
+    digest = hashlib.sha256(os.path.abspath(data_dir).encode("utf-8")).hexdigest()[:16]
+    return os.path.join(tempfile.gettempdir(), f"librephotos-{digest}.lock")
+
+
+def _acquire_fallback(data_dir: str, url: str) -> InstanceLock | None:
+    try:
+        handle = _open_lock_file(_fallback_lock_path(data_dir))
+    except InstanceLockError:
+        # Nothing writable anywhere: starting unprotected beats not starting at
+        # all, and the server's port check still catches a second instance once
+        # the first one answers.
+        logger.warning("No instance lock file is writable; starting without one")
+        return InstanceLock(None)
+    return _hold(handle, url) or InstanceLock(None)
+
+
+def _hold(handle: IO[bytes], url: str) -> InstanceLock | None:
     if not _try_lock(handle):
         handle.close()
         return None
@@ -128,6 +148,26 @@ def acquire(data_dir: str, url: str) -> InstanceLock | None:
     handle.write(json.dumps({"url": url, "pid": os.getpid()}).encode("utf-8"))
     handle.flush()
     return InstanceLock(handle)
+
+
+def acquire(data_dir: str, url: str) -> InstanceLock | None:
+    """Take the data folder's lock and record ``url`` in it, or return None
+    when another process holds it. Writes nothing in that case.
+
+    A data folder whose lock cannot be opened (a security tool holding it, a
+    folder without write access) gets its lock in the temporary folder
+    instead, and starts without one if that fails too: never being able to
+    start is the worse outcome."""
+    os.makedirs(data_dir, exist_ok=True)
+    # "a+b": opening must not truncate what the holder wrote.
+    try:
+        handle = _open_lock_file(lock_path(data_dir))
+    except InstanceLockError:
+        logger.warning(
+            "Cannot open the lock in %s; using the temporary folder", data_dir
+        )
+        return _acquire_fallback(data_dir, url)
+    return _hold(handle, url)
 
 
 def holder_url(data_dir: str) -> str | None:
