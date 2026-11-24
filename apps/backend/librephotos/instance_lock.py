@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from typing import IO
 
 LOCK_NAME = "librephotos.lock"
@@ -26,6 +27,57 @@ LOCK_NAME = "librephotos.lock"
 # else. The lock covers one byte far past the content, so the URL stays
 # readable for the second start.
 _LOCKED_OFFSET = 1 << 20
+# Windows refuses the open while another process still holds the file, or a
+# scanner is looking at it, and says so as ERROR_ACCESS_DENIED ("[Errno 13]
+# Permission denied"). A start that was never going to work pays three short
+# waits; one that raced a shutdown or a virus scan goes on.
+LOCK_ATTEMPTS = 3
+LOCK_RETRY_SECONDS = 0.25
+
+
+class InstanceLockError(RuntimeError):
+    """The lock file could not be opened, though nothing of ours holds it.
+
+    The message box gets a sentence naming the file instead of a traceback:
+    the usual causes are a LibrePhotos that has not finished exiting and a
+    security tool scanning the data folder.
+    """
+
+    def __init__(self, path: str) -> None:
+        super().__init__(f"cannot open the instance lock file {path}")
+        self.path = path
+
+
+def lock_failure_message(path: str) -> str:
+    return (
+        "LibrePhotos could not open its instance lock file:\n"
+        f"{path}\n\n"
+        "Another LibrePhotos may still be running, or a security tool is "
+        "scanning that file.\n"
+        "End any leftover librephotos.exe and try again."
+    )
+
+
+def lock_failure_message_zh(path: str) -> str:
+    return (
+        "无法打开 LibrePhotos 的实例锁文件：\n"
+        f"{path}\n\n"
+        "可能还有一个 LibrePhotos 在运行，或安全软件正在扫描该文件。\n"
+        "请结束残留的 librephotos.exe 后重试。"
+    )
+
+
+def _open_lock_file(path: str) -> IO[bytes]:
+    """The lock file, opened for the process's life; see LOCK_ATTEMPTS."""
+    last: PermissionError | None = None
+    for attempt in range(LOCK_ATTEMPTS):
+        try:
+            return open(path, "a+b")  # noqa: SIM115 - held for the process's life
+        except PermissionError as error:
+            last = error
+            if attempt + 1 < LOCK_ATTEMPTS:
+                time.sleep(LOCK_RETRY_SECONDS * (attempt + 1))
+    raise InstanceLockError(path) from last
 
 
 def lock_path(data_dir: str) -> str:
@@ -67,7 +119,7 @@ def acquire(data_dir: str, url: str) -> InstanceLock | None:
     when another process holds it. Writes nothing in that case."""
     os.makedirs(data_dir, exist_ok=True)
     # "a+b": opening must not truncate what the holder wrote.
-    handle = open(lock_path(data_dir), "a+b")  # noqa: SIM115 - held for the process's life
+    handle = _open_lock_file(lock_path(data_dir))
     if not _try_lock(handle):
         handle.close()
         return None

@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from librephotos import instance_lock, startup_page
+from librephotos.tray_text import tr
 
 if TYPE_CHECKING:
     # Only for annotations: the GUI and the server modules are imported lazily
@@ -1359,6 +1360,17 @@ def main(argv: list[str] | None = None) -> None:
             # the start-up page in the browser its reason code.
             startup.set_phase(startup_page.FAILED, error.reason_code)
             _report_failure(str(error))
+            raise SystemExit(1) from error
+        except instance_lock.InstanceLockError as error:
+            # "[Errno 13] Permission denied" names nothing the user can act
+            # on: say which file, and the two causes worth trying.
+            startup.set_phase(startup_page.FAILED)
+            _report_failure(
+                tr(
+                    instance_lock.lock_failure_message(error.path),
+                    instance_lock.lock_failure_message_zh(error.path),
+                )
+            )
             raise SystemExit(1) from error
         except Exception as error:
             import traceback
