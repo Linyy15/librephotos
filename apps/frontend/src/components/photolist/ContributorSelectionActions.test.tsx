@@ -9,7 +9,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { useRemovePhotosFromSharedAlbumMutation } from "../../api_client/albums/hooks";
 import i18n from "../../i18n";
 import { defined } from "../../util/defined.test-utils";
-import { click, renderInMantine, setUpMantineDom } from "../modals/confirmModal.test-utils";
+import { click, dialogButton, openDialog, renderInMantine, setUpMantineDom } from "../modals/confirmModal.test-utils";
 import { contributorRemoveReason, ContributorSelectionActions } from "./ContributorSelectionActions";
 
 const stubs = vi.hoisted(() => ({
@@ -81,6 +81,9 @@ describe("ContributorSelectionActions", () => {
       />
     );
     await click(defined(document.querySelector("button"), "the button"));
+    expect(openDialog()?.textContent).toContain("Remove 1 item from Bruno and Mila?");
+    expect(stubs.remove).not.toHaveBeenCalled();
+    await click(dialogButton(i18n.t("collab.removeMine")));
     expect(stubs.remove).toHaveBeenCalledWith(
       { albumId: "40", title: "Bruno and Mila", photoIds: ["b1"] },
       expect.anything()

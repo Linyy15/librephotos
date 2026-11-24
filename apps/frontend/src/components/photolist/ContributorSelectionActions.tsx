@@ -1,14 +1,11 @@
 import type { PigPhoto } from "@librephotos/api-client";
-import { Button } from "@mantine/core";
-import { IconFileMinus } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useRemovePhotosFromSharedAlbumMutation } from "../../api_client/albums/hooks";
 import type { SelectionState } from "../../api_client/photos/types";
 import { useAuth } from "../../hooks/useAuth";
-import { ICON_SIZE } from "../../uiConstants";
-import { DisabledReason } from "../common/DisabledReason";
+import { RemoveFromAlbumAction } from "./RemoveFromAlbumAction";
 
 type Props = Readonly<{
   selectedItems: PigPhoto[];
@@ -25,10 +22,11 @@ export function contributorRemoveReason(
   selection: Pick<Props, "selectedItems" | "selectAllMode" | "albumLocked">,
   myId: number | null
 ): string | undefined {
-  if (selection.selectAllMode) return t("collab.selectAllRemove");
   if (selection.albumLocked) return t("useralbum.lockedCannotRemove");
+  if (selection.selectAllMode) return t("collab.selectAllRemove");
   if (selection.selectedItems.length === 0) return t("selectionactions.selectphotosfirst");
-  if (selection.selectedItems.some(item => item.owner?.id !== myId)) return t("collab.onlyYourOwn");
+  if (myId === null || selection.selectedItems.some(item => item.isTemp || item.owner?.id !== myId))
+    return t("collab.onlyYourOwn");
   return undefined;
 }
 
@@ -42,22 +40,22 @@ export function ContributorSelectionActions(props: Props) {
   const remove = useRemovePhotosFromSharedAlbumMutation();
   const { selectedItems, albumID, title, updateSelectionState } = props;
   return (
-    <DisabledReason reason={contributorRemoveReason(t, props, userId)} position="bottom">
-      <Button
-        variant="light"
-        color="red"
-        size="xs"
-        loading={remove.isPending}
-        leftSection={<IconFileMinus size={ICON_SIZE.menu} />}
-        onClick={() =>
-          remove.mutate(
-            { albumId: albumID, title, photoIds: selectedItems.map(item => item.id) },
-            { onSuccess: () => updateSelectionState({ selectMode: false, selectedItems: [] }) }
-          )
-        }
-      >
-        {t("collab.removeMine")}
-      </Button>
-    </DisabledReason>
+    <RemoveFromAlbumAction
+      title={title}
+      count={selectedItems.length}
+      reason={contributorRemoveReason(t, props, userId)}
+      loading={remove.isPending}
+      onRemove={close => {
+        remove.mutate(
+          { albumId: albumID, title, photoIds: selectedItems.map(item => item.id) },
+          {
+            onSuccess: () => {
+              close();
+              updateSelectionState({ selectMode: false, selectedItems: [] });
+            },
+          }
+        );
+      }}
+    />
   );
 }

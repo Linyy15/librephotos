@@ -9,6 +9,7 @@ import { useFetchUserListQuery, useFetchUserSelfDetailsQuery } from "../../api_c
 import { parseInstant } from "../../util/dateUtils";
 import { PageHeader } from "../PageHeader";
 import { isPhotosView, PhotosViewSwitcher } from "./PhotosViewSwitcher";
+import { isPrimaryPhotoView, PrimaryPhotoViews } from "./PrimaryPhotoViews";
 import { ScanDirectoryWelcome } from "./ScanDirectoryWelcome";
 
 type Props = Readonly<{
@@ -197,10 +198,12 @@ export function DefaultHeader(props: Props) {
     return <ScanDirectoryWelcome userSelfDetails={userSelfDetails} userList={userList} />;
   }
 
+  const hasPrimaryViews = !isPublic && !!auth?.access && isPrimaryPhotoView(location.pathname);
+  const extra = belowHeader({ loading, numPhotosetItems, filterHint, additionalSubHeader });
   // The view switcher on the views that have one; otherwise the plain title
   let titleNode: React.ReactNode =
     auth?.access && isPhotosView(location.pathname) ? (
-      <PhotosViewSwitcher title={title} publicName={auth.access.name} />
+      <PhotosViewSwitcher title={title} publicName={auth.access.name} hidePrimaryViews={hasPrimaryViews} />
     ) : (
       title
     );
@@ -230,7 +233,16 @@ export function DefaultHeader(props: Props) {
         />
       }
       size={collection ? "collection" : "page"}
-      below={belowHeader({ loading, numPhotosetItems, filterHint, additionalSubHeader })}
+      below={
+        hasPrimaryViews ? (
+          <>
+            {extra}
+            <PrimaryPhotoViews pathname={location.pathname} />
+          </>
+        ) : (
+          extra
+        )
+      }
       actions={actions}
     />
   );

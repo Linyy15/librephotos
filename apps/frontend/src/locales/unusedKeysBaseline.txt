@@ -58,7 +58,6 @@ search.loading
 selectionactions.albumcoverdescription
 selectionactions.albumsharingdescription
 selectionactions.nostackstomerge
-selectionactions.removephotosdescription
 selectionactions.rotateccw
 selectionactions.rotatecw
 selectionactions.sharingdescription

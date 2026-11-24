@@ -18,7 +18,15 @@
   min-width: 0;
 }
 
+/* Keep the labeled album-only action readable without squeezing out the count on phones. */
+@media (max-width: 35.99em) {
+  .albumLead {
+    flex-basis: 100%;
+  }
+}
+
 /* The selection's actions keep their size. */
 .actions {
   flex: none;
+  margin-inline-start: auto;
 }

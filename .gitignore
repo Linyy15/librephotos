@@ -29,6 +29,8 @@ desktop.ini
 
 # Local Python environments, coverage reports and test scratch dirs
 .venv*/
+.local-tools/
+.local-build/
 htmlcov/
 .testtmp-*/
 # Cygwin/MSYS crash dumps

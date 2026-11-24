@@ -28,7 +28,6 @@ vi.mock("./FileActionItems", () => ({ FileActionItems: () => null, SelectionFile
 vi.mock("@tanstack/react-router", () => ({ useLocation: () => ({ pathname: stubs.pathname }) }));
 vi.mock("../../api_client/urls", () => ({ serverAddress: "", shareAddress: "" }));
 vi.mock("../../api_client/albums/hooks", () => ({
-  useRemovePhotoFromUserAlbumMutation: noopMutation,
   useRemovePhotosFromPersonMutation: () => ({ mutate: stubs.removeFromPerson }),
 }));
 vi.mock("../../api_client/jobs", () => ({ useDownloadPhotosMutation: noopMutation }));

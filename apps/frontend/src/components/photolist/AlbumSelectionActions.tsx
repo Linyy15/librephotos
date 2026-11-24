@@ -4,7 +4,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { ICON_SIZE } from "../../uiConstants";
 import { DisabledReason } from "../common/DisabledReason";
-import { RemoveFromAlbumMenuItem } from "./RemoveFromAlbumMenuItem";
 
 /** The album pages whose own actions the selection menu offers. */
 export type AlbumPageKind = "person" | "useralbum" | "event";
@@ -21,23 +20,18 @@ type Props = Readonly<{
   kind: AlbumPageKind;
   selectedCount: number;
   selectAllMode: boolean;
-  albumLocked: boolean;
   onSetCover: () => void;
   onShareAlbum: () => void;
-  onRemoveFromAlbum: () => void;
   onRemoveFromPerson: () => void;
 }>;
 
 /**
  * The "Album Actions" section of the selection menu: the selected photo as cover (a person, a user
- * album or an event, #429), and for a user album its
- * sharing and "Remove photos", for a person "Remove from this person". Removing works on an
- * explicit selection only; "Select all" is a server-side query these endpoints do not take.
+ * album or an event, #429), album sharing and removing photos from a person.
  */
 export function AlbumSelectionActions(props: Props) {
   const { t } = useTranslation();
-  const { kind, selectedCount, selectAllMode, albumLocked } = props;
-  const hasSelection = selectAllMode || selectedCount > 0;
+  const { kind, selectedCount, selectAllMode } = props;
   // Takes a list of photo ids; the select-all query is not supported.
   let removeFromPersonReason: string | undefined;
   if (selectAllMode) removeFromPersonReason = t("selectionactions.removefrompersonselectall");
@@ -60,18 +54,9 @@ export function AlbumSelectionActions(props: Props) {
       </DisabledReason>
 
       {kind === "useralbum" && (
-        <>
-          <Menu.Item leftSection={<IconShare size={ICON_SIZE.menu} />} onClick={props.onShareAlbum}>
-            {t("selectionactions.sharing")}
-          </Menu.Item>
-
-          <RemoveFromAlbumMenuItem
-            hasSelection={hasSelection}
-            selectAllMode={selectAllMode}
-            albumLocked={albumLocked}
-            onRemove={props.onRemoveFromAlbum}
-          />
-        </>
+        <Menu.Item leftSection={<IconShare size={ICON_SIZE.menu} />} onClick={props.onShareAlbum}>
+          {t("selectionactions.sharing")}
+        </Menu.Item>
       )}
 
       {kind === "person" && (

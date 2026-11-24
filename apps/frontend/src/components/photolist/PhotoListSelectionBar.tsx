@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { SelectionState } from "../../api_client/photos/types";
 import { ICON_SIZE, PAGE_GUTTER_PX, TOOLBAR_ACTION_SIZE } from "../../uiConstants";
 import { ContributorSelectionActions } from "./ContributorSelectionActions";
+import { OwnerSelectionRemoveAction } from "./OwnerSelectionRemoveAction";
 import classes from "./PhotoListSelectionBar.module.css";
 import { SelectionActions } from "./SelectionActions";
 import type { AlbumCoverType } from "./SelectionActions";
@@ -21,7 +22,7 @@ type Props = Readonly<{
   photosetQuery?: BulkPhotoQuery;
   totalCount: number;
   albumID?: string;
-  ownerUsername?: string;
+  ownUserAlbum: boolean;
   albumLocked: boolean;
   /** Only the contributor's action (#464): remove the photos they added. */
   contributor: boolean;
@@ -43,7 +44,7 @@ export function PhotoListSelectionBar({
   photosetQuery,
   totalCount,
   albumID,
-  ownerUsername,
+  ownUserAlbum,
   albumLocked,
   contributor,
   title,
@@ -54,11 +55,11 @@ export function PhotoListSelectionBar({
 }: Props) {
   const location = useLocation();
   const { t } = useTranslation();
+  const ownerRemoval = ownUserAlbum && !contributor && albumID;
   return (
     <Box className={classes.bar} mx={PAGE_GUTTER_PX} role="toolbar" aria-label={t("selectionbar.toolbar")}>
-      <Group justify="space-between" gap="xs" wrap="nowrap">
-        {/* One line on every phone: the count gives way (ellipsis) before anything wraps */}
-        <Group gap="xs" wrap="nowrap" className={classes.lead}>
+      <Group justify="space-between" gap="xs" wrap={ownerRemoval ? "wrap" : "nowrap"}>
+        <Group gap="xs" wrap="nowrap" className={ownerRemoval ? `${classes.lead} ${classes.albumLead}` : classes.lead}>
           <Tooltip label={t("selectionbar.done")} position="bottom">
             <ActionIcon
               ref={closeRef}
@@ -81,6 +82,16 @@ export function PhotoListSelectionBar({
           />
         </Group>
         <Group justify="flex-end" gap="xs" wrap="nowrap" className={classes.actions}>
+          {ownerRemoval && (
+            <OwnerSelectionRemoveAction
+              albumID={albumID}
+              title={title}
+              selectedItems={selectionState.selectedItems}
+              selectAllMode={selectionState.selectAllMode}
+              albumLocked={albumLocked}
+              onDone={onClose}
+            />
+          )}
           {contributor && (
             <ContributorSelectionActions
               selectedItems={selectionState.selectedItems}
@@ -98,8 +109,6 @@ export function PhotoListSelectionBar({
               selectAllQuery={selectionState.selectAllQuery}
               totalCount={totalCount}
               albumID={albumID}
-              ownerUsername={ownerUsername}
-              albumLocked={albumLocked}
               title={title}
               setAlbumCover={setAlbumCover}
               onSharePhotos={() => dialogs.sharePhotos.open()}

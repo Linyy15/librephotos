@@ -109,7 +109,7 @@ type Props = Readonly<{
   /** Before the title and its subtitle in the header, e.g. a person's face. */
   titleLeading?: React.ReactNode;
   albumID?: string;
-  ownerUsername?: string;
+  ownUserAlbum?: boolean;
   albumLocked?: boolean;
   /** A contributor in an album shared with them (#464): selects to take out their own photos. */
   contributor?: boolean;
@@ -198,7 +198,7 @@ function PhotoListViewComponent({
   titleBadge,
   titleLeading,
   albumID,
-  ownerUsername,
+  ownUserAlbum = false,
   albumLocked = false,
   contributor,
   emptyStateConfig,
@@ -266,9 +266,11 @@ function PhotoListViewComponent({
   const selectMode = usePhotoListSelectMode(selectionState, updateSelectionState, !lightbox.lightboxOpen);
   const totalCount = selectionState.totalCount || numberOfItems || idx2hash.length;
 
+  // Read-only views select nothing, except a contributor's album, where they remove their own.
+  const canSelect = canSelectPhotos(isPublic, contributor);
   const handleClick = usePhotoListClick({
     idx2hashRef,
-    selectable,
+    selectable: selectable && canSelect,
     selectionStateRef,
     handleSelection,
     handleSelections,
@@ -278,8 +280,6 @@ function PhotoListViewComponent({
 
   // Use live prop length so UI reflects data availability immediately on load
   const getNumPhotos = () => idx2hash.length;
-  // Read-only views select nothing, except a contributor's album, where they remove their own.
-  const canSelect = canSelectPhotos(isPublic, contributor);
   const isUserAlbum = location.pathname.startsWith("/album/user/");
   // While selecting, the selection bar takes the header's place (Google Photos, Immich): the
   // title and toolbar come back when select mode ends.
@@ -343,7 +343,7 @@ function PhotoListViewComponent({
               photosetQuery={photosetQuery}
               totalCount={totalCount}
               albumID={albumID}
-              ownerUsername={ownerUsername}
+              ownUserAlbum={isUserAlbum && ownUserAlbum}
               albumLocked={albumLocked}
               contributor={contributor === true}
               title={title}
@@ -371,7 +371,7 @@ function PhotoListViewComponent({
               ref={pigRef}
               className={SCROLL_SCRUBBER_TARGET}
               imageData={photos}
-              selectable={selectable}
+              selectable={selectable && canSelect}
               selectedItems={pigSelectedItems}
               handleSelection={handleSelection}
               handleClick={handleClick}

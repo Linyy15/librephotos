@@ -88,8 +88,6 @@ export type LightboxControlsProps = {
   toggleZoom: () => void;
   onCloseRequest: () => void;
   onRotate: (angle: number) => void;
-  playing: boolean;
-  setPlaying: React.Dispatch<React.SetStateAction<boolean>>;
   isFullscreen: boolean;
   toggleFullscreen: () => void;
   isSlideshowActive: boolean;

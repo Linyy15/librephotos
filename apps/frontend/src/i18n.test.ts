@@ -211,10 +211,14 @@ describe("locale directories", () => {
   it("loads every locale directory through the lazy backend", async () => {
     window.localStorage.setItem("i18nextLng", "en");
     const i18n = await loadI18n();
+    const { localChinese } = await import("./locales/localChinese");
 
     for (const locale of translatedLocales) {
       await i18n.changeLanguage(locale);
-      expect(i18n.getResourceBundle(locale, "translation"), locale).toEqual(parseLocale(locale));
+      // The Windows build keeps its fuller Simplified Chinese on top of Weblate's
+      // file, so that one locale is expected merged (see i18n.ts).
+      const expected = locale === "zh_Hans" ? localChinese(parseLocale(locale)) : parseLocale(locale);
+      expect(i18n.getResourceBundle(locale, "translation"), locale).toEqual(expected);
     }
   });
 

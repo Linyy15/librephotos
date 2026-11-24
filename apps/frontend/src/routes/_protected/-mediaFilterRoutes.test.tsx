@@ -1,6 +1,6 @@
 /**
  * The date-album pages that gained a media filter or a page of their own (#2215, #2216):
- * Trash and Documents. Trash takes ?media=..., hands it to the list and day queries, and
+ * Trash, Documents, Photos only and Videos. Trash takes ?media=..., hands it to the list and day queries, and
  * merges it into the select-all query, so "select all, delete permanently" reaches only
  * the photos on screen. Documents lists photos marked as documents, with its own empty
  * state.
@@ -54,6 +54,7 @@ vi.mock("../../api_client/settings/hooks", () => ({
 }));
 vi.mock("../../components/photolist/useMediaTypeFilter", () => ({ useMediaTypeFilter: () => stubs.media }));
 vi.mock("../../components/photolist/useScanEmptyStateAction", () => ({
+  useHasNoScanDirectory: () => false,
   useScanEmptyStateAction: (description: string) => ({ description }),
 }));
 vi.mock("../../components/photolist/PhotoListView", () => ({
@@ -67,7 +68,7 @@ beforeAll(async () => {
   setUpMantineDom();
   await i18n.changeLanguage("en");
   // The cold import of the routes takes seconds, longer when the suite runs in parallel
-  await Promise.all([import("./deleted"), import("./documents")]);
+  await Promise.all([import("./deleted"), import("./documents"), import("./photos"), import("./videos")]);
 }, 30_000);
 
 afterEach(() => {
@@ -155,6 +156,20 @@ describe("the trash page's retention (#2203)", () => {
       expect(await textOf(props.additionalSubHeader)).toBe("Photos stay in the trash until you empty it.");
       expect(props.emptyStateConfig?.description).toBe("Photos you move to the trash appear here until you empty it.");
     }
+  });
+});
+
+describe.each([
+  { route: "/_protected/photos", photosetType: Photoset.PHOTOS, query: { photo: true }, title: "Photos only" },
+  { route: "/_protected/videos", photosetType: Photoset.VIDEOS, query: { video: true }, title: "Videos" },
+])("the $title category", ({ route, photosetType, query, title }) => {
+  it("scopes the grid's list, day pages and select-all to its media type", async () => {
+    const props = await renderRoute(route);
+
+    expect(stubs.listOptions.at(-1)).toEqual({ photosetType });
+    expect(stubs.dayOptions.at(-1)).toMatchObject({ photosetType });
+    expect(props.photosetQuery).toEqual(query);
+    expect(props.title).toBe(title);
   });
 });
 

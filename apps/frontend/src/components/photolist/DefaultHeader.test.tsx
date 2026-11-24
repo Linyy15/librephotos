@@ -15,6 +15,11 @@ import { DefaultHeader } from "./DefaultHeader";
 const route = vi.hoisted(() => ({ pathname: "/", isAdmin: false, scanDirectory: "/data" }));
 
 vi.mock("@tanstack/react-router", () => ({
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
+    <a href={to} aria-current={route.pathname === to ? "page" : undefined}>
+      {children}
+    </a>
+  ),
   useNavigate: () => () => {},
   useRouter: () => ({ state: { location: { pathname: route.pathname } } }),
 }));
@@ -116,6 +121,25 @@ describe("DefaultHeader counter", () => {
 });
 
 describe("DefaultHeader view switcher", () => {
+  it.each(["/", "/photos", "/videos"])("links to the primary views without opening the dropdown on %s", async path => {
+    route.pathname = path;
+    const el = await render({ loading: true });
+    const nav = defined(el.querySelector('nav[aria-label="Media type"]'));
+    const links = [...nav.querySelectorAll("a")];
+    expect(links.map(link => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Timeline", "/"],
+      ["Photos only", "/photos"],
+      ["Videos", "/videos"],
+    ]);
+    const current = [...nav.querySelectorAll('a[aria-current="page"]')];
+    expect(current.map(link => link.getAttribute("href"))).toEqual([path]);
+
+    await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
+    const labels = [...document.querySelectorAll('[role="menuitem"]')].map(item => item.textContent);
+    expect(labels.filter(label => links.some(link => link.textContent === label))).toEqual([]);
+    expect(labels).toContain("Screenshots");
+  });
+
   it("opens from a button inside the heading, so the keyboard can reach it", async () => {
     const el = await render({});
     const heading = defined(el.querySelector("h1"));
@@ -129,6 +153,7 @@ describe("DefaultHeader view switcher", () => {
   it("lists Not in an album right after Without Location and marks it on /noalbum", async () => {
     route.pathname = "/noalbum";
     const el = await render({ title: "Photos not in an album" });
+    expect(el.querySelector('nav[aria-label="Media type"]')).toBeNull();
     await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
 
     const items = [...document.querySelectorAll('[role="menuitem"]')];

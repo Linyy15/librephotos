@@ -43,8 +43,14 @@ const lazyLocaleBackend: BackendModule = {
       callback(null, {});
       return;
     }
-    load().then(
-      module => callback(null, module.default),
+    const bundle =
+      language === "zh_Hans" && namespace === "translation"
+        ? Promise.all([load(), import("./locales/localChinese")]).then(([resource, local]) =>
+            local.localChinese(resource.default)
+          )
+        : load().then(module => module.default);
+    bundle.then(
+      resource => callback(null, resource),
       // A failed dynamic import rejects with an Error (TypeError: failed to fetch the chunk).
       (error: unknown) => callback(error instanceof Error ? error : String(error), false)
     );
@@ -129,6 +135,14 @@ export const i18nReady = i18n
     // Load everything that is not in `resources` through lazyLocaleBackend.
     partialBundledLanguages: true,
     debug: process.env.NODE_ENV === "development",
+    detection: {
+      convertDetectedLanguage: language =>
+        /^zh(?:[-_]|$)/i.test(language)
+          ? /^zh[-_](?:hant|tw|hk|mo)(?:[-_]|$)/i.test(language)
+            ? "zh_Hant"
+            : "zh_Hans"
+          : language,
+    },
     fallbackLng: "en",
     interpolation: {
       escapeValue: false,

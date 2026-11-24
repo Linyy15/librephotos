@@ -6,7 +6,7 @@ import { useAccessToken } from "../../api_client/auth/hooks";
 import { useMediaDiagnosticsQuery } from "../../api_client/media";
 import { probeMedia } from "../../api_client/media/mediaUrl";
 import { copyToClipboard } from "../../util/util";
-import { useSeekShortcut } from "./useSeekShortcut";
+import { useVideoShortcuts } from "./playPause";
 import { useVideoStart } from "./useVideoStart";
 import type { DiagnosticFact, VideoErrorKind } from "./videoFailure";
 import { classifyVideoFailure, factToText, formatSeekDistance, REMEDY_KEYS } from "./videoFailure";
@@ -89,7 +89,7 @@ export const VideoPlayer = memo(function VideoPlayer({
   // Bumped on every probe so a stale answer cannot overwrite a newer one after
   // the user has already navigated to a different video.
   const probeRef = useRef(0);
-  const seekHint = useSeekShortcut(videoRef, url);
+  const seekHint = useVideoShortcuts(videoRef, url, controls);
 
   const hasError = errorKind !== null;
   // Only the permission case has anything to diagnose, and only an administrator

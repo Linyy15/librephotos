@@ -6,7 +6,7 @@ sidebar_position: 2
 
 ## Photo Views
 
-LibrePhotos provides several ways to browse your photo library. You can switch between views using the sidebar (the tabs at the bottom of the screen on a phone) or the dropdown in the title of the **Photos** page, which also holds Favorites, Videos, Hidden, Archive and the other views below.
+LibrePhotos provides several ways to browse your photo library. Open **Photos** in the sidebar (or the tabs at the bottom of the screen on a phone). The dropdown in the page title opens other views, including **Favorites**, **Hidden** and **Archive**.
 
 ### Timeline (Home)
 
@@ -18,7 +18,7 @@ The default view showing all your photos grouped by date, from newest to oldest.
 
 To read your photos the way they happened, for example a holiday from the first day to the last, pick **Oldest first** under **Order** in the view options (**View options…** in the **⋯** at the right of the page header, or the **View options** button on a page with no other actions). The order is by date taken, not by when a photo was added, and it changes nothing on your photos or in your albums. It is saved to your account, so your other devices and browsers follow it, and it applies to every list grouped by day:
 
-- the timeline and the Favorites, Photos, Videos, Screenshots, Documents, Hidden, Archive and Trash views,
+- the timeline and the Favorites, Photos only, Videos, Screenshots, Documents, Hidden, Archive and Trash views,
 - your albums and the albums shared with you, people, places, things, tags and folders,
 - search results grouped by day (semantic search results stay in order of relevance),
 - a shared library's timeline and public pages you open while signed in. Visitors without an account see public pages newest first.
@@ -52,7 +52,7 @@ The **Filter** button in the page header narrows what the timeline shows. On a p
 
 While a filter is active the button is highlighted with the number of active filters, and the header says what is filtered. The filter lives in the page address, so it survives a reload and can be bookmarked.
 
-**Save as default** makes the current filter what the timeline shows every time you open it, for example to keep screenshots out for good. **Reset to default** goes back to your saved default. A saved default applies to the main timeline only: Favorites, Screenshots, Videos, Hidden, Trash, albums, folders, search, people, places and public pages are never filtered by it.
+**Save as default** makes the current filter what the timeline shows every time you open it, for example to keep screenshots out for good. **Reset to default** goes back to your saved default. A saved default applies to the main timeline only: Photos only, Videos, Favorites, Screenshots, Hidden, Trash, albums, folders, search, people, places and public pages are never filtered by it.
 
 Selecting all photos on a filtered timeline selects only what it shows, so **Select all** followed by **Move to trash** never reaches the screenshots or documents the filter hides.
 
@@ -106,13 +106,11 @@ A photo can be hidden and archived at the same time; then it is hidden, and show
 
 Shows only your most recent batch of imports — the photos whose *added* date falls on the same calendar day as the most recently added photo in your library. They appear in a single flat grid under one **"Added on …"** line in the page header; there is no per-day grouping. Older imports are not listed here — use the Timeline to browse your whole library. With a [media filter](#media-filter), the page shows the latest day a matching photo was added, for example the last day you imported videos.
 
-### Photos Only
+### Photos only and Videos {#photos-only}
 
-Shows only still photos, filtering out all videos.
+<Since version="1.5.0" /> Switch directly between **Timeline**, **Photos only** and **Videos** using the links below the page title. On older versions, open **Photos only** or **Videos** from the Photos title dropdown.
 
-### Videos Only
-
-Shows only video files, filtering out all still photos.
+**Photos only** shows still photos, including screenshots and documents. **Videos** shows video files. Both are date-grouped views of your library, not albums or extra copies of your files. Switching views doesn't move or modify any files. **Select all** applies only to the view you're in. Choose **Timeline** to return to your usual timeline, including any saved filters.
 
 ### Screenshots and Documents
 
@@ -454,7 +452,7 @@ The `f`, `0`-`5`, `h`, `a`, `p` and `d` shortcuts act on the current photo and a
 
 ### Seeking in Videos
 
-`Space` starts and pauses a video. Holding `Shift` with the arrow keys jumps ten seconds back or forward, and holding `Ctrl` instead jumps a full minute — the same split VLC makes between a short and a long jump. The plain arrow keys keep moving between photos even while a video is playing, so skipping through a clip never costs you your place in the album. Each jump is confirmed on screen — the player's own control bar stays hidden when you drive it from the keyboard, so there would otherwise be nothing to see.
+Videos open paused in the Windows local build unless you explicitly start a slideshow. `Space` starts and pauses a video when the viewer has focus. Holding `Shift` with the arrow keys jumps ten seconds back or forward, and holding `Ctrl` instead jumps a full minute — the same split VLC makes between a short and a long jump. The plain arrow keys keep moving between photos even while a video is playing, so skipping through a clip never costs you your place in the album. Each jump is confirmed on screen — the player's own control bar stays hidden when you drive it from the keyboard, so there would otherwise be nothing to see.
 
 On macOS, `Ctrl` with the arrow keys is claimed by Mission Control for switching between desktops, so the one-minute jump may not reach the page there; `Shift` is unaffected.
 

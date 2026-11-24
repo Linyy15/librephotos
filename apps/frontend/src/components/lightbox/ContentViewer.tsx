@@ -28,6 +28,7 @@ import { LightboxControls } from "./LightboxControls";
 import { liveTextBlocks, mainSlide } from "./lightboxSlide";
 import { MediaDisplay } from "./MediaDisplay";
 import { photoActionHotkeys } from "./photoActionHotkeys";
+import { playPause } from "./playPause";
 import { Sidebar } from "./Sidebar";
 import { SlideTransition } from "./SlideTransition";
 import { ThumbnailNavigation } from "./ThumbnailNavigation";
@@ -79,7 +80,6 @@ export function ContentViewer({
   const [lightboxSidebarShow, setLightBoxSidebarShow] = useState(false);
   const [faceLocation, setFaceLocation] = useState<FaceLocationType>(null);
   const [embla, setEmbla] = useState<EmblaApi | null>(null);
-  const [playing, setPlaying] = useState(true);
   // "Live text": overlay selectable OCR text on the photo
   const [showOcrText, setShowOcrText] = useState(false);
 
@@ -126,9 +126,7 @@ export function ContentViewer({
     if (canCopyPhoto) copyPhotoToClipboard({ imageHash: mainSrcHash, cacheKey: imageCacheKey });
   }, [canCopyPhoto, copyPhotoToClipboard, mainSrcHash, imageCacheKey]);
 
-  // Reset playing state when slide changes
   useEffect(() => {
-    setPlaying(true);
     setShowOcrText(false);
   }, [mainSrc]);
 
@@ -217,7 +215,7 @@ export function ContentViewer({
     // input, the face-drawing layer or a nested dialog closed the lightbox too.
     // This hotkey skips inputs and contenteditable, and the face layer stops it.
     ["Escape", handleEscape],
-    [PLAY_PAUSE_KEY, () => type === "video" && setPlaying(prev => !prev)],
+    [PLAY_PAUSE_KEY, event => playPause(event, mainType, contentRef.current, commands), { preventDefault: false }],
     ["z", () => type === "photo" && !panorama.active && toggleZoom()],
     [PANORAMA_KEY, panorama.toggle],
     ["i", () => setLightBoxSidebarShow(prev => !prev)], // Toggle info panel
@@ -281,8 +279,6 @@ export function ContentViewer({
                   toggleZoom={toggleZoom}
                   onCloseRequest={handleClose}
                   onRotate={rotate}
-                  playing={playing}
-                  setPlaying={setPlaying}
                   isFullscreen={isFullscreen}
                   toggleFullscreen={toggleFullscreen}
                   isSlideshowActive={slideshow.isSlideshowActive}
@@ -358,7 +354,7 @@ export function ContentViewer({
                           scale={scale}
                           offset={offset}
                           handleDragStart={handleDragStart}
-                          playing={playing}
+                          playing={slideshow.isSlideshowActive}
                           onEnded={slideshow.handleVideoEnded}
                           rotationAngle={rotationAngle}
                           imageCacheKey={imageCacheKey}

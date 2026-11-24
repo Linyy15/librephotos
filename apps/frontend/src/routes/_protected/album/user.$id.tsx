@@ -1,7 +1,7 @@
-import type { DatePhotosGroup, PigPhoto } from "@librephotos/api-client";
+import type { DatePhotosGroup } from "@librephotos/api-client";
 import { IconBookmark as Bookmark, IconCloudUpload } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useFetchUserAlbumQuery } from "../../../api_client/albums/hooks";
 import { useCurrentUserSelfDetailsQuery } from "../../../api_client/user/hooks/useCurrentUserSelfDetailsQuery";
@@ -24,10 +24,9 @@ export const Route = createFileRoute("/_protected/album/user/$id")({
   validateSearch: validateMediaSearch,
 });
 
+const EMPTY_GROUPS: DatePhotosGroup[] = [];
+
 function AlbumUserGallery() {
-  const [flatPhotos, setFlatPhotos] = useState<PigPhoto[]>([]);
-  const [groupedPhotos, setGroupedPhotos] = useState<DatePhotosGroup[]>([]);
-  const [isPublic, setIsPublic] = useState(false);
   const { data: currentUser } = useCurrentUserSelfDetailsQuery();
   const { id: albumID } = Route.useParams();
   const mediaType = useMediaTypeFilter();
@@ -39,14 +38,8 @@ function AlbumUserGallery() {
   const notFound = isError && !album;
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (!album) {
-      return;
-    }
-    setIsPublic(album.owner && album.owner.id !== currentUser?.id);
-    setGroupedPhotos(album.grouped_photos);
-    setFlatPhotos(getPhotosFlatFromGroupedByDate(album.grouped_photos));
-  }, [album, currentUser]);
+  const groupedPhotos = album?.grouped_photos ?? EMPTY_GROUPS;
+  const flatPhotos = useMemo(() => getPhotosFlatFromGroupedByDate(groupedPhotos), [groupedPhotos]);
 
   // Known once both the album and who is looking are: an owner never sees "Leave album" first.
   const ownAlbum = album && currentUser ? album.owner.id === currentUser.id : undefined;
@@ -85,6 +78,7 @@ function AlbumUserGallery() {
     <>
       {upload && <input {...upload.inputProps} data-testid="album-upload-input" />}
       <PhotoListView
+        key={albumID}
         title={album ? album.title : notFound ? t("myalbums") : t("loading")}
         additionalSubHeader={subHeader}
         collection={collection}
@@ -95,9 +89,9 @@ function AlbumUserGallery() {
         headerMenu={headerMenu}
         photoset={groupedPhotos}
         idx2hash={flatPhotos}
-        isPublic={isPublic}
+        isPublic={ownAlbum !== true}
         albumID={albumID}
-        ownerUsername={album?.owner.username}
+        ownUserAlbum={ownAlbum === true}
         albumLocked={album?.locked ?? false}
         // A contributor selects to take out the photos they added (#464)
         contributor={album?.my_role === "contributor"}

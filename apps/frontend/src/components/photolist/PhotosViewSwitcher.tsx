@@ -71,7 +71,11 @@ function DuplicatesMenuItem({ onClick }: Readonly<{ onClick: () => void }>) {
 // The page title as a menu of the Photos views, with a check mark on the current one. Its icons are
 // the theme's dimmed ones, like every menu's. The dropdown opens under the title's left edge.
 // `publicName` is the signed-in user's name, for My Public Photos.
-export function PhotosViewSwitcher({ title, publicName }: Readonly<{ title: string; publicName: string }>) {
+export function PhotosViewSwitcher({
+  title,
+  publicName,
+  hidePrimaryViews,
+}: Readonly<{ title: string; publicName: string; hidePrimaryViews: boolean }>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useRouter().state.location;
@@ -87,13 +91,11 @@ export function PhotosViewSwitcher({ title, publicName }: Readonly<{ title: stri
       </Menu.Target>
 
       <Menu.Dropdown>
-        <Menu.Item
-          leftSection={<Calendar size={ICON_SIZE.menu} />}
-          rightSection={currentView("/")}
-          onClick={() => void navigate({ to: "/" })}
-        >
-          {t("sidemenu.photos")}
-        </Menu.Item>
+        {!hidePrimaryViews && (
+          <Menu.Item leftSection={<Calendar size={ICON_SIZE.menu} />} onClick={() => void navigate({ to: "/" })}>
+            {t("sidemenu.timeline")}
+          </Menu.Item>
+        )}
 
         <Menu.Item
           leftSection={<Calendar size={ICON_SIZE.menu} />}
@@ -159,21 +161,16 @@ export function PhotosViewSwitcher({ title, publicName }: Readonly<{ title: stri
           {t("sidemenu.favorites")}
         </Menu.Item>
 
-        <Menu.Item
-          leftSection={<Photo size={ICON_SIZE.menu} />}
-          rightSection={currentView("/photos")}
-          onClick={() => void navigate({ to: "/photos" })}
-        >
-          {t("mediafilter.photos")}
-        </Menu.Item>
-
-        <Menu.Item
-          leftSection={<Video size={ICON_SIZE.menu} />}
-          rightSection={currentView("/videos")}
-          onClick={() => void navigate({ to: "/videos" })}
-        >
-          {t("sidemenu.videos")}
-        </Menu.Item>
+        {!hidePrimaryViews && (
+          <>
+            <Menu.Item leftSection={<Photo size={ICON_SIZE.menu} />} onClick={() => void navigate({ to: "/photos" })}>
+              {t("mediafilter.photos")}
+            </Menu.Item>
+            <Menu.Item leftSection={<Video size={ICON_SIZE.menu} />} onClick={() => void navigate({ to: "/videos" })}>
+              {t("sidemenu.videos")}
+            </Menu.Item>
+          </>
+        )}
 
         <Menu.Item
           leftSection={<Screenshot size={ICON_SIZE.menu} />}
