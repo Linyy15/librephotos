@@ -76,6 +76,10 @@ INCLUDE_PACKAGES = [
     "geographiclib",
     # Picks its backend (pystray._win32) by name at import.
     "pystray",
+    # The WebGPU execution provider plugin (service/onnx_session.py imports it
+    # by name on the first session): without it every model runs on the CPU,
+    # on a desktop that has a GPU. Its two DLLs are package data, below.
+    "onnxruntime_ep_webgpu",
 ]
 
 # Non-Python files those packages read: templates, locale, static files, data.
@@ -88,6 +92,9 @@ INCLUDE_PACKAGE_DATA = [
     "timezonefinder",
     "tzdata",
     "certifi",
+    # dxcompiler.dll and onnxruntime_providers_webgpu.dll, loaded by name from
+    # the plugin's own directory.
+    "onnxruntime_ep_webgpu",
 ]
 
 # Never useful in the binary, and some of them drag in whole test frameworks.
@@ -229,6 +236,19 @@ def lazy_module_targets():
     return sorted(targets)
 
 
+def _webgpu_plugin_dir():
+    """The installed WebGPU plugin's directory; a relative glob when absent.
+
+    The plugin is an optional requirement: requirements.txt pins it, but a
+    build without it must not fail, and the sidecars then stay on the CPU.
+    """
+    try:
+        import onnxruntime_ep_webgpu
+    except ImportError:
+        return BACKEND / "no-webgpu-plugin"
+    return Path(onnxruntime_ep_webgpu.__file__).parent
+
+
 def nuitka_command(output_dir, jobs, version, cache=True):
     command = [
         sys.executable,
@@ -276,6 +296,12 @@ def nuitka_command(output_dir, jobs, version, cache=True):
     # modules, which compile as top-level packages: that is the distribution root.
     command.append(
         f"--include-data-files={BACKEND / 'service' / 'tags' / 'tags.txt'}=tags.txt"
+    )
+    # The WebGPU plugin's two DLLs are loaded by name from its own directory,
+    # which importlib points at inside the distribution; Nuitka copies only the
+    # package's Python files without this.
+    command.append(
+        f"--include-data-files={_webgpu_plugin_dir()}/*.dll=onnxruntime_ep_webgpu/"
     )
     command.append(str(ENTRY))
     return command
