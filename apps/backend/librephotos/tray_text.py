@@ -1,0 +1,69 @@
+"""The notification-area icon's words, in the language of this Windows install.
+
+The tray is built before any web page exists, so it cannot read the site's
+language setting; it follows the Windows display language instead. A machine
+whose UI language starts with ``zh`` gets Chinese, everything else English,
+and ``LIBREPHOTOS_TRAY_LANGUAGE=zh|en`` settles it by hand (the tests use it).
+"""
+
+from __future__ import annotations
+
+import sys
+
+from librephotos.env import env_str
+
+CHINESE = "zh"
+
+
+def tray_language() -> str:
+    """``"zh"`` or ``"en"``: the override, else the Windows display language."""
+    override = (env_str("LIBREPHOTOS_TRAY_LANGUAGE") or "").strip().lower()
+    if override:
+        return CHINESE if override.startswith("zh") else "en"
+    if sys.platform != "win32":
+        return "en"
+    try:
+        import ctypes
+
+        # LANGID: the low ten bits are the primary language id; 0x04 is Chinese.
+        langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+    except AttributeError, OSError:
+        return "en"
+    return CHINESE if (int(langid) & 0x3FF) == 0x04 else "en"
+
+
+def tr(english: str, chinese: str) -> str:
+    return chinese if tray_language() == CHINESE else english
+
+
+# The menu items and statuses the tray shows, both spellings.
+MENU = {
+    "Open LibrePhotos": "打开 LibrePhotos",
+    "Check for updates": "检查更新",
+    "Open data folder": "打开数据文件夹",
+    "Open logs": "打开日志",
+    "Quit LibrePhotos": "退出 LibrePhotos",
+}
+
+_STATUS_PREFIXES = (
+    ("Starting services...", "正在启动各项服务…"),
+    ("Starting...", "正在启动…"),
+    ("Setting up the database", "正在初始化数据库"),
+    ("Updating the database", "正在更新数据库"),
+    ("Waiting for LibrePhotos to finish starting...", "等待 LibrePhotos 启动完成…"),
+    ("Running at ", "运行中："),
+)
+
+
+def menu_text(english: str) -> str:
+    return tr(english, MENU.get(english, english))
+
+
+def status_text(text: str) -> str:
+    """A status the tray shows, in the tray's language; unknown text is kept."""
+    if tray_language() != CHINESE:
+        return text
+    for english, chinese in _STATUS_PREFIXES:
+        if text.startswith(english):
+            return chinese + text[len(english) :]
+    return text

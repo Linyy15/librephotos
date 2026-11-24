@@ -21,6 +21,8 @@ import webbrowser
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from librephotos.tray_text import menu_text, status_text
+
 if TYPE_CHECKING:
     import pystray
     from PIL import Image
@@ -89,7 +91,7 @@ class Tray:
                 pystray.MenuItem(lambda item: self._status, None, enabled=False),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem(
-                    "Open LibrePhotos",
+                    menu_text("Open LibrePhotos"),
                     lambda icon, item: webbrowser.open(url),
                     default=True,
                 ),
@@ -100,14 +102,14 @@ class Tray:
                     enabled=self._update_enabled,
                 ),
                 pystray.MenuItem(
-                    "Check for updates",
+                    menu_text("Check for updates"),
                     lambda icon, item: self._check_updates(),
                     visible=self._check_shown,
                 ),
-                pystray.MenuItem("Open data folder", open_folder(data_folder)),
-                pystray.MenuItem("Open logs", open_folder(logs_folder)),
+                pystray.MenuItem(menu_text("Open data folder"), open_folder(data_folder)),
+                pystray.MenuItem(menu_text("Open logs"), open_folder(logs_folder)),
                 pystray.Menu.SEPARATOR,
-                pystray.MenuItem("Quit LibrePhotos", quit_app),
+                pystray.MenuItem(menu_text("Quit LibrePhotos"), quit_app),
             ),
         )
         threading.Thread(target=self._run, daemon=True, name="tray").start()
@@ -127,7 +129,7 @@ class Tray:
         return self._status
 
     def set_status(self, status: str) -> None:
-        self._status = status
+        self._status = status_text(status)
         self.icon.title = self._tooltip()
         self.icon.update_menu()
 
