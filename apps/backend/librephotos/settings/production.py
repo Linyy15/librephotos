@@ -29,6 +29,12 @@ MEDIA_ROOT = protected_media_root(BASE_DATA)
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 DATA_ROOT = PHOTOS
 
+# What the folder picker may browse. Empty means the data root, which is what a
+# server uses; the Windows build sets every drive (see settings/standalone.py),
+# so a library on a second disk is reachable without a junction. A chosen scan
+# directory still has to be inside one of these roots.
+DIRECTORY_PICKER_ROOTS = env_list("DIRECTORY_PICKER_ROOTS", [])
+
 # Serving an original file is nginx's job: the backend authorizes the request
 # and hands off with X-Accel-Redirect. nginx's workers run as uid/gid 101 in the
 # stock proxy image ("user nginx;" in its nginx.conf) while the backend runs as

@@ -434,6 +434,7 @@ This is for working on LibrePhotos, not for a server other people use.
 | --- | --- | --- |
 | `BASE_DATA` | `/` | The root of the data LibrePhotos keeps: `protected_media/` (thumbnails, converted videos and the machine learning models) and, with SQLite, `db/`. The containers use `/`; the Windows standalone app points it at its data folder. |
 | `PHOTOS` | `$BASE_DATA/data` | The top folder a library may be scanned from: scan directories must be inside it. The Windows standalone app uses your home folder unless you pass `--photos`. |
+| `DIRECTORY_PICKER_ROOTS` | `DATA_ROOT` | <Since version="1.7.0" /> The folders the folder picker may browse, comma separated. Scan directories still have to be inside one of them, or inside `PHOTOS` when it is not set. The Windows standalone app defaults to every drive, so a library on a second disk can be picked without a junction. |
 
 ### Secret key
 

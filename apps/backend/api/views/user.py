@@ -113,14 +113,16 @@ class RootPathTreeView(APIView):
     @extend_schema(parameters=[FolderPathQuery], responses=DirTreeSerializer(many=True))
     def get(self, request: Request, format: str | None = None) -> Response:
         path = parse_query(request, FolderPathQuery).get("path")
-        base_path = settings.DATA_ROOT
+        roots = list(settings.DIRECTORY_PICKER_ROOTS) or [settings.DATA_ROOT]
 
-        # Default to root directory if no path is provided
+        # Without a path the picker lists its roots: the data root on a server,
+        # every drive on the Windows desktop so a library on another disk is
+        # reachable without a junction.
         if not path:
-            path = base_path
+            return Response([path_to_dict(root) for root in roots])
 
-        # Validate the requested path
-        if not is_valid_path(path, base_path):
+        # Validate the requested path against every root the picker may browse.
+        if not any(is_valid_path(path, root) for root in roots):
             raise PermissionDenied(
                 "Access denied. Path is outside the allowed directory."
             )

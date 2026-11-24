@@ -40,3 +40,21 @@ Q_CLUSTER = {  # noqa: F405
 # The update check offers only releases with the Windows zip, and links to the
 # Windows app's update steps (api/updates).
 INSTALL_TYPE = "windows"
+
+
+def _drive_roots() -> list[str]:
+    """Every drive the picker may browse: one person's desktop, not a server.
+
+    A Windows library often lives on a second drive (``G:\\``), which the data
+    root does not contain. The picker lists these roots and browses inside them;
+    the scan directory that is finally chosen is still validated.
+    """
+    return [
+        f"{letter}:\\"
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        if os.path.exists(f"{letter}:\\")
+    ]
+
+
+# DIRECTORY_PICKER_ROOTS from the environment wins, comma separated.
+DIRECTORY_PICKER_ROOTS = env_list("DIRECTORY_PICKER_ROOTS", _drive_roots())
