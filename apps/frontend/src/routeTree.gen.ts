@@ -19,6 +19,7 @@ import { Route as ProtectedDocumentsRouteImport } from './routes/_protected/docu
 import { Route as ProtectedFacesRouteImport } from './routes/_protected/faces'
 import { Route as ProtectedFavoritesRouteImport } from './routes/_protected/favorites'
 import { Route as ProtectedHiddenRouteImport } from './routes/_protected/hidden'
+import { Route as ProtectedLargeFilesRouteImport } from './routes/_protected/large-files'
 import { Route as ProtectedLibraryRouteImport } from './routes/_protected/library'
 import { Route as ProtectedMemoriesRouteImport } from './routes/_protected/memories'
 import { Route as ProtectedNoalbumRouteImport } from './routes/_protected/noalbum'
@@ -136,6 +137,11 @@ const ProtectedFavoritesRoute = ProtectedFavoritesRouteImport.update({
 const ProtectedHiddenRoute = ProtectedHiddenRouteImport.update({
   id: '/hidden',
   path: '/hidden',
+  getParentRoute: () => ProtectedRouteRoute,
+} as any)
+const ProtectedLargeFilesRoute = ProtectedLargeFilesRouteImport.update({
+  id: '/large-files',
+  path: '/large-files',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
 const ProtectedLibraryRoute = ProtectedLibraryRouteImport.update({
@@ -465,6 +471,7 @@ export interface FileRoutesByFullPath {
   '/faces': typeof ProtectedFacesRoute
   '/favorites': typeof ProtectedFavoritesRoute
   '/hidden': typeof ProtectedHiddenRoute
+  '/large-files': typeof ProtectedLargeFilesRoute
   '/library': typeof ProtectedLibraryRoute
   '/memories': typeof ProtectedMemoriesRoute
   '/noalbum': typeof ProtectedNoalbumRoute
@@ -534,6 +541,7 @@ export interface FileRoutesByTo {
   '/faces': typeof ProtectedFacesRoute
   '/favorites': typeof ProtectedFavoritesRoute
   '/hidden': typeof ProtectedHiddenRoute
+  '/large-files': typeof ProtectedLargeFilesRoute
   '/library': typeof ProtectedLibraryRoute
   '/memories': typeof ProtectedMemoriesRoute
   '/noalbum': typeof ProtectedNoalbumRoute
@@ -608,6 +616,7 @@ export interface FileRoutesById {
   '/_protected/faces': typeof ProtectedFacesRoute
   '/_protected/favorites': typeof ProtectedFavoritesRoute
   '/_protected/hidden': typeof ProtectedHiddenRoute
+  '/_protected/large-files': typeof ProtectedLargeFilesRoute
   '/_protected/library': typeof ProtectedLibraryRoute
   '/_protected/memories': typeof ProtectedMemoriesRoute
   '/_protected/noalbum': typeof ProtectedNoalbumRoute
@@ -683,6 +692,7 @@ export interface FileRouteTypes {
     | '/faces'
     | '/favorites'
     | '/hidden'
+    | '/large-files'
     | '/library'
     | '/memories'
     | '/noalbum'
@@ -752,6 +762,7 @@ export interface FileRouteTypes {
     | '/faces'
     | '/favorites'
     | '/hidden'
+    | '/large-files'
     | '/library'
     | '/memories'
     | '/noalbum'
@@ -825,6 +836,7 @@ export interface FileRouteTypes {
     | '/_protected/faces'
     | '/_protected/favorites'
     | '/_protected/hidden'
+    | '/_protected/large-files'
     | '/_protected/library'
     | '/_protected/memories'
     | '/_protected/noalbum'
@@ -980,6 +992,13 @@ declare module '@tanstack/react-router' {
       path: '/hidden'
       fullPath: '/hidden'
       preLoaderRoute: typeof ProtectedHiddenRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
+    '/_protected/large-files': {
+      id: '/_protected/large-files'
+      path: '/large-files'
+      fullPath: '/large-files'
+      preLoaderRoute: typeof ProtectedLargeFilesRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
     '/_protected/library': {
@@ -1422,6 +1441,7 @@ interface ProtectedRouteRouteChildren {
   ProtectedFacesRoute: typeof ProtectedFacesRoute
   ProtectedFavoritesRoute: typeof ProtectedFavoritesRoute
   ProtectedHiddenRoute: typeof ProtectedHiddenRoute
+  ProtectedLargeFilesRoute: typeof ProtectedLargeFilesRoute
   ProtectedLibraryRoute: typeof ProtectedLibraryRoute
   ProtectedMemoriesRoute: typeof ProtectedMemoriesRoute
   ProtectedNoalbumRoute: typeof ProtectedNoalbumRoute
@@ -1483,6 +1503,7 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedFacesRoute: ProtectedFacesRoute,
   ProtectedFavoritesRoute: ProtectedFavoritesRoute,
   ProtectedHiddenRoute: ProtectedHiddenRoute,
+  ProtectedLargeFilesRoute: ProtectedLargeFilesRoute,
   ProtectedLibraryRoute: ProtectedLibraryRoute,
   ProtectedMemoriesRoute: ProtectedMemoriesRoute,
   ProtectedNoalbumRoute: ProtectedNoalbumRoute,

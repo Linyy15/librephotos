@@ -6012,6 +6012,86 @@
         }
       }
     },
+    "/api/large-files/": {
+      "get": {
+        "operationId": "api_large_files_retrieve",
+        "description": "The requester's photos, ordered by file size, video length or date taken.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "desc",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Largest, longest or newest first; on unless spelled off."
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "enum": [
+                "size",
+                "video_length",
+                "exif_timestamp"
+              ],
+              "type": "string",
+              "default": "size",
+              "minLength": 1
+            },
+            "description": "What the list is ordered by.\n\n* `size` - size\n* `video_length` - video_length\n* `exif_timestamp` - exif_timestamp"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page number (default 1)."
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Rows per page (default 100, at most 1000)."
+          },
+          {
+            "in": "query",
+            "name": "videos_only",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "List videos only."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LargeFilePage"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/library-folders/": {
       "get": {
         "operationId": "api_library_folders_retrieve",
@@ -20997,6 +21077,87 @@
         ],
         "type": "string",
         "description": "* `USER` - User Labelled\n* `CLUSTER` - Cluster ID\n* `UNKNOWN` - Unknown Person"
+      },
+      "LargeFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "image_hash": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "nullable": true
+          },
+          "video": {
+            "type": "boolean"
+          },
+          "video_length": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "exif_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "exif_timestamp",
+          "id",
+          "image_hash",
+          "name",
+          "size",
+          "video",
+          "video_length"
+        ]
+      },
+      "LargeFilePage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LargeFile"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "num_pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "next",
+          "num_pages",
+          "page",
+          "page_size",
+          "previous",
+          "results"
+        ]
       },
       "LeaveSharedAlbumRequestRequest": {
         "type": "object",

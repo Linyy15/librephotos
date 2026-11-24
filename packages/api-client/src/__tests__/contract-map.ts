@@ -209,6 +209,9 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   ErrorReport: { schema: S.ErrorReport, components: ["ErrorReport"] },
   ErrorReportSendAll: { schema: S.ErrorReportSendAll, components: ["ErrorReportSendAll"] },
   BrowserErrorReport: { schema: S.BrowserErrorReport, components: ["BrowserErrorReport"] },
+  // the largest files view
+  LargeFile: { schema: S.LargeFile, components: ["LargeFile"] },
+  LargeFilePage: { schema: S.LargeFilePage, components: ["LargeFilePage"] },
   // the private space
   VaultStatus: { schema: S.VaultStatus, components: ["VaultStatusResponse"] },
   VaultUnlock: { schema: S.VaultUnlock, components: ["VaultUnlockResponse"] },
@@ -412,6 +415,8 @@ export const UNMAPPED: Readonly<Record<string, string>> = {
     "nested in PhotoMetadata.sidecar_files, typed as bare dicts in the schema; the model is gone and the server always sends [] (PhotoMetadataSerializer.get_sidecar_files)",
   UploadCompleteResponse:
     "the chunked upload views (chunked_upload/views.py) are plain Django views the schema does not describe",
+  LargeFileQuery:
+    "the view's ordering and filters, which the schema describes as query parameters rather than a component",
   ImportJobResult: "the result of an Import Uploads job; the schema types a job's result as a free-form object",
   UploadFailedFile: "an entry of an Import Uploads job's result, which the schema types as a free-form object",
 };

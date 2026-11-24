@@ -51,6 +51,11 @@ class File(models.Model):
         choices=FILE_TYPES,
     )
     missing = models.BooleanField(default=False)
+    # The file's size on disk when it was last indexed; None while unknown (a
+    # row from before the column, or a file that could not be read). The scan
+    # fills it, and ``manage backfill_file_sizes`` fills a library that predates
+    # it, so the Largest files view can order by size without touching the disk.
+    size = models.BigIntegerField(null=True, blank=True)
     embedded_media = models.ManyToManyField("self", symmetrical=False)
     # What the scan saw of this media file when it last read it (#2296):
     # the file's ``st_mtime_ns`` and the ``st_mtime_ns`` of each of its XMP
@@ -66,15 +71,20 @@ class File(models.Model):
         return self.path
 
     @staticmethod
-    def create(path: str, hash_value: str, file_type: int) -> File:
+    def create(
+        path: str, hash_value: str, file_type: int, size: int | None = None
+    ) -> File:
         """Insert the File row for ``path``; the caller hashed and typed it.
+
+        ``size`` is the file's size on disk when the caller read it; None leaves
+        it to a later scan or backfill.
 
         ``api.photos.media_files.get_or_create_file`` returns the row a path already
         has and calls this only for a new one. Handles race conditions: if
         concurrent creates happen for the same path, only one will succeed
         and the others return the existing row.
         """
-        file = File(path=path, hash=hash_value, type=file_type)
+        file = File(path=path, hash=hash_value, type=file_type, size=size)
         try:
             # An INSERT, never an UPDATE: a row with this hash belongs to an
             # exact copy at another path, and a plain save() would move that

@@ -32,6 +32,14 @@ logger = logging.getLogger(__name__)
 BUFFER_SIZE = 65536
 
 
+def file_size(path: str) -> int | None:
+    """The file's size on disk, or None when it cannot be read."""
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return None
+
+
 def get_or_create_file(path: str, user: User, hash_value: str | None = None) -> File:
     """The File row for ``path``: the existing one, or a new one.
 
@@ -42,6 +50,9 @@ def get_or_create_file(path: str, user: User, hash_value: str | None = None) -> 
     bytes already have a row at another path is an exact copy: it gets that
     row, and a ``FileCopy`` so the next scan knows the path.
 
+    The row's ``size`` is refreshed from the file's stat when it is missing,
+    which is how a library indexed before the column got it one scan later.
+
     Args:
         path: The file system path to the file
         user: The user who owns this file (used for hash calculation)
@@ -50,13 +61,21 @@ def get_or_create_file(path: str, user: User, hash_value: str | None = None) -> 
     """
     existing = File.objects.filter(path=path).first()
     if existing:
+        updates: list[str] = []
         if existing.missing and os.path.exists(path):
             existing.missing = False
-            existing.save(update_fields=["missing"])
+            updates.append("missing")
+        if existing.size is None:
+            size = file_size(path)
+            if size is not None:
+                existing.size = size
+                updates.append("size")
+        if updates:
+            existing.save(update_fields=updates)
         return existing
     hash_value = hash_value or calculate_hash(user, path)
     file = File.objects.filter(hash=hash_value).first() or File.create(
-        path, hash_value, detect_file_type(path)
+        path, hash_value, detect_file_type(path), size=file_size(path)
     )
     if file.path != path:
         return _as_copy(file, path)

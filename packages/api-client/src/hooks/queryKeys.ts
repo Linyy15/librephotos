@@ -520,3 +520,12 @@ export const vaultKeys = {
   albums: (grant: string) => [...vaultRoot, "albums", grant] as const,
   items: (albumId: number, grant: string) => [...vaultRoot, "items", albumId, grant] as const,
 };
+
+const largeFileRoot = ["largeFiles"] as const;
+
+/** The Largest files view, by its ordering and filters. */
+export const largeFileKeys = {
+  all: largeFileRoot,
+  list: (query: { order: string; desc: boolean; videosOnly: boolean }) =>
+    [...largeFileRoot, query.order, query.desc, query.videosOnly] as const,
+};

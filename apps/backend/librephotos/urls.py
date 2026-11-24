@@ -70,6 +70,7 @@ from api.views import (
     geocode,
     health,
     jobs,
+    large_files,
     legacy_date_albums,
     library_folders,
     library_shares,
@@ -713,6 +714,7 @@ urlpatterns = [
     ),
     path("api/deduplicate-faces/", scan_triggers.DeduplicateFacesView.as_view()),
     # The private space: outside the library, gated by its own passphrase.
+    path("api/large-files/", large_files.LargeFilesView.as_view()),
     path("api/vault/status/", vault.VaultStatusView.as_view()),
     path("api/vault/passphrase/", vault.VaultPassphraseView.as_view()),
     path("api/vault/unlock/", vault.VaultUnlockView.as_view()),

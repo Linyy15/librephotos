@@ -3211,3 +3211,20 @@ export async function fetchVaultItemBlob(client: ApiClient, itemId: number, toke
     headers: vaultHeaders(token),
   });
 }
+
+/* ---- largest files ------------------------------------------------------ */
+
+/** The library ordered by size, video length or date taken, one page at a time. */
+export async function fetchLargeFiles(
+  client: ApiClient,
+  query: { order: "size" | "video_length" | "exif_timestamp"; desc: boolean; videosOnly: boolean; page?: number }
+): Promise<S.LargeFilePage> {
+  const params = buildQuery({
+    order: query.order,
+    desc: query.desc ? "true" : "false",
+    videos_only: query.videosOnly ? "true" : "false",
+    page: query.page,
+  });
+  const res = await client.get<unknown>(`/large-files/${params}`);
+  return parseResponse(S.LargeFilePage, res, "large files");
+}
