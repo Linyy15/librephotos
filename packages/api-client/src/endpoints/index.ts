@@ -3123,3 +3123,91 @@ export async function forwardBrowserErrorReport(client: ApiClient, envelope: str
   const res = await client.post<unknown>("/error-reports/browser/", { envelope });
   return parseResponse(S.BrowserErrorReport, res, "forward browser error");
 }
+
+/* ---- private space ------------------------------------------------------ */
+
+/**
+ * The private space's own grant token, from the unlock call. Every vault call
+ * but the status and passphrase ones carries it as `X-Vault-Token`; the server
+ * re-checks it, the owner and its expiry on each request.
+ */
+const vaultHeaders = (token?: string): Record<string, string> => (token ? { "X-Vault-Token": token } : {});
+
+/** Whether a passphrase is set and whether this client currently holds a grant. */
+export async function fetchVaultStatus(client: ApiClient, token?: string): Promise<S.VaultStatus> {
+  const res = await client.request<unknown>("/vault/status/", { method: "GET", headers: vaultHeaders(token) });
+  return parseResponse(S.VaultStatus, res, "vault status");
+}
+
+/** Set or replace the passphrase. Replacing it needs the current one and ends every grant. */
+export async function setVaultPassphrase(
+  client: ApiClient,
+  data: { passphrase: string; current_passphrase?: string }
+): Promise<S.VaultStatus> {
+  const res = await client.post<unknown>("/vault/passphrase/", data);
+  return parseResponse(S.VaultStatus, res, "vault passphrase");
+}
+
+/** Unlock with the passphrase; the answer's token opens the vault for a while. */
+export async function unlockVault(client: ApiClient, passphrase: string): Promise<S.VaultUnlock> {
+  const res = await client.post<unknown>("/vault/unlock/", { passphrase });
+  return parseResponse(S.VaultUnlock, res, "vault unlock");
+}
+
+/** Lock now; the grant this client holds stops working. */
+export async function lockVault(client: ApiClient): Promise<void> {
+  await client.post<unknown>("/vault/lock/");
+}
+
+/** The vault's albums. Small enough to read in one page. */
+export async function fetchVaultAlbums(client: ApiClient, token: string): Promise<S.VaultAlbum[]> {
+  const res = await client.request<unknown>("/vault/albums/?page_size=200", {
+    method: "GET",
+    headers: vaultHeaders(token),
+  });
+  return parseResponse(S.VaultAlbumPage, res, "vault albums").results;
+}
+
+export async function createVaultAlbum(client: ApiClient, title: string, token: string): Promise<S.VaultAlbum> {
+  const res = await client.request<unknown>("/vault/albums/", {
+    method: "POST",
+    body: { title },
+    headers: vaultHeaders(token),
+  });
+  return parseResponse(S.VaultAlbum, res, "vault album");
+}
+
+/** One album's items. */
+export async function fetchVaultAlbumItems(client: ApiClient, albumId: number, token: string): Promise<S.VaultItem[]> {
+  const res = await client.request<unknown>(`/vault/albums/${albumId}/items/?page_size=200`, {
+    method: "GET",
+    headers: vaultHeaders(token),
+  });
+  return parseResponse(S.VaultItemPage, res, "vault items").results;
+}
+
+/** Copy one file into the album. The upload's own name is kept for display only. */
+export async function uploadVaultItem(
+  client: ApiClient,
+  albumId: number,
+  file: File,
+  token: string
+): Promise<S.VaultUpload> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await client.request<unknown>(`/vault/albums/${albumId}/items/`, {
+    method: "POST",
+    body: form,
+    headers: vaultHeaders(token),
+  });
+  return parseResponse(S.VaultUpload, res, "vault upload");
+}
+
+/** An item's bytes, fetched with the grant; the caller turns them into an object URL. */
+export async function fetchVaultItemBlob(client: ApiClient, itemId: number, token: string): Promise<Blob> {
+  return client.request<Blob>(`/vault/items/${itemId}/file/`, {
+    method: "GET",
+    responseType: "blob",
+    headers: vaultHeaders(token),
+  });
+}

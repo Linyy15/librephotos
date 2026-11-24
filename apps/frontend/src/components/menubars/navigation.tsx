@@ -1,6 +1,12 @@
 import type { MantineColor } from "@mantine/core";
 import type { Icon } from "@tabler/icons-react";
-import { IconAlbum as Album, IconPhoto as Photo, IconTrash as Trash, IconUsers as Users } from "@tabler/icons-react";
+import {
+  IconAlbum as Album,
+  IconLock as Lock,
+  IconPhoto as Photo,
+  IconTrash as Trash,
+  IconUsers as Users,
+} from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 
 type SubmenuItem = {
@@ -69,5 +75,12 @@ export function getNavigationItems(t: TFunction<"translation", undefined>, isAut
       color: "red",
     },
     { label: t("photos.deleted"), link: TRASH_LINK, icon: Trash, color: "gray" },
+    {
+      label: t("sidemenu.privatespace"),
+      link: "/vault",
+      display: isAuthenticated,
+      icon: Lock,
+      color: "grape",
+    },
   ];
 }

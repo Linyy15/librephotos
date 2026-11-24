@@ -31,3 +31,4 @@ export * from "./memories";
 export * from "./rewind";
 export * from "./sync";
 export * from "./mutations";
+export * from "./vault";

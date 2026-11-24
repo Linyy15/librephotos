@@ -510,3 +510,13 @@ export const userKeys = {
   /** The folders inside one folder of the signed-in user's library (#791). */
   librarySubfolders: (path: string) => [...userRoot, "librarySubfolders", path] as const,
 };
+
+const vaultRoot = ["vault"] as const;
+
+/** The private space: status, albums and one album's items. The grant is part of the key. */
+export const vaultKeys = {
+  all: vaultRoot,
+  status: (grant: string) => [...vaultRoot, "status", grant] as const,
+  albums: (grant: string) => [...vaultRoot, "albums", grant] as const,
+  items: (albumId: number, grant: string) => [...vaultRoot, "items", albumId, grant] as const,
+};

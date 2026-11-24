@@ -209,6 +209,14 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   ErrorReport: { schema: S.ErrorReport, components: ["ErrorReport"] },
   ErrorReportSendAll: { schema: S.ErrorReportSendAll, components: ["ErrorReportSendAll"] },
   BrowserErrorReport: { schema: S.BrowserErrorReport, components: ["BrowserErrorReport"] },
+  // the private space
+  VaultStatus: { schema: S.VaultStatus, components: ["VaultStatusResponse"] },
+  VaultUnlock: { schema: S.VaultUnlock, components: ["VaultUnlockResponse"] },
+  VaultAlbum: { schema: S.VaultAlbum, components: ["VaultAlbumResponse"] },
+  VaultItem: { schema: S.VaultItem, components: ["VaultItemResponse"] },
+  VaultAlbumPage: { schema: S.VaultAlbumPage, components: ["VaultAlbumPageResponse"] },
+  VaultItemPage: { schema: S.VaultItemPage, components: ["VaultItemPageResponse"] },
+  VaultUpload: { schema: S.VaultUpload, components: ["VaultUploadResponse"] },
   // stacks
   StackFileVariant: { schema: S.StackFileVariant, components: ["StackFileVariant"] },
   StackPhoto: { schema: S.StackPhoto, components: ["StackPhoto"] },
