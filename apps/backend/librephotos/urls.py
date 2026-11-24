@@ -107,6 +107,7 @@ from api.views import (
     upload,
     user,
     user_places,
+    vault,
     zip_downloads,
 )
 from librephotos.converters import (
@@ -711,6 +712,14 @@ urlpatterns = [
         processing_status.RetryUnmatchedFacesView.as_view(),
     ),
     path("api/deduplicate-faces/", scan_triggers.DeduplicateFacesView.as_view()),
+    # The private space: outside the library, gated by its own passphrase.
+    path("api/vault/status/", vault.VaultStatusView.as_view()),
+    path("api/vault/passphrase/", vault.VaultPassphraseView.as_view()),
+    path("api/vault/unlock/", vault.VaultUnlockView.as_view()),
+    path("api/vault/lock/", vault.VaultLockView.as_view()),
+    path("api/vault/albums/", vault.VaultAlbumView.as_view()),
+    path("api/vault/albums/<int:album_id>/items/", vault.VaultAlbumItemsView.as_view()),
+    path("api/vault/items/<int:item_id>/file/", vault.VaultItemFileView.as_view()),
     path("api/check-file-contents/", scan_triggers.CheckFileContentsView.as_view()),
     path("api/updates/", updates.UpdateStatusView.as_view()),
     path("api/updates/skip/", updates.SkipReleaseView.as_view()),

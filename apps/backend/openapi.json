@@ -15780,6 +15780,425 @@
         }
       }
     },
+    "/api/vault/albums/": {
+      "get": {
+        "operationId": "api_vault_albums_retrieve",
+        "description": "``paginate_queryset``/``get_paginated_response`` for a view that is\nnot a ``GenericAPIView``: list it first, before ``APIView`` or\n``viewsets.ViewSet``.\n\nThe same calls a generic view makes, with the view's ``pagination_class``\n(``DefaultPagination`` unless it names a preset).",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page number (default 1)."
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Rows per page (default 100, at most 1000)."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultAlbumPageResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "api_vault_albums_create",
+        "description": "``paginate_queryset``/``get_paginated_response`` for a view that is\nnot a ``GenericAPIView``: list it first, before ``APIView`` or\n``viewsets.ViewSet``.\n\nThe same calls a generic view makes, with the view's ``pagination_class``\n(``DefaultPagination`` unless it names a preset).",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultAlbumRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultAlbumRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultAlbumRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultAlbumResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/albums/{album_id}/items/": {
+      "get": {
+        "operationId": "api_vault_albums_items_retrieve",
+        "description": "``paginate_queryset``/``get_paginated_response`` for a view that is\nnot a ``GenericAPIView``: list it first, before ``APIView`` or\n``viewsets.ViewSet``.\n\nThe same calls a generic view makes, with the view's ``pagination_class``\n(``DefaultPagination`` unless it names a preset).",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "path",
+            "name": "album_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page number (default 1)."
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Rows per page (default 100, at most 1000)."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultItemPageResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "api_vault_albums_items_create",
+        "description": "``paginate_queryset``/``get_paginated_response`` for a view that is\nnot a ``GenericAPIView``: list it first, before ``APIView`` or\n``viewsets.ViewSet``.\n\nThe same calls a generic view makes, with the view's ``pagination_class``\n(``DefaultPagination`` unless it names a preset).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "album_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultUploadRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultUploadRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultUploadResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/items/{item_id}/file/": {
+      "get": {
+        "operationId": "api_vault_items_file_retrieve",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/lock/": {
+      "post": {
+        "operationId": "api_vault_lock_create",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/vault/passphrase/": {
+      "post": {
+        "operationId": "api_vault_passphrase_create",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultSetPassphraseRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultSetPassphraseRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultSetPassphraseRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultStatusResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/status/": {
+      "get": {
+        "operationId": "api_vault_status_retrieve",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultStatusResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/unlock/": {
+      "post": {
+        "operationId": "api_vault_unlock_create",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultUnlockRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultUnlockRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultUnlockRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultUnlockResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/wordcloud/": {
       "get": {
         "operationId": "api_wordcloud_retrieve",
@@ -21400,6 +21819,14 @@
         ],
         "type": "string",
         "description": "* `missing` - missing\n* `mode_bits` - mode_bits\n* `not_mode_bits` - not_mode_bits\n* `unknown` - unknown"
+      },
+      "MediaTypeEnum": {
+        "enum": [
+          "photo",
+          "video"
+        ],
+        "type": "string",
+        "description": "* `photo` - photo\n* `video` - video"
       },
       "Memories": {
         "type": "object",
@@ -31806,6 +32233,251 @@
           "places",
           "things",
           "total_file_size_in_mb"
+        ]
+      },
+      "VaultAlbumPageResponse": {
+        "type": "object",
+        "description": "The page envelope the paginator writes, with vault albums as results.",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VaultAlbumResponse"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "num_pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "next",
+          "num_pages",
+          "page",
+          "page_size",
+          "previous",
+          "results"
+        ]
+      },
+      "VaultAlbumRequestRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The album's name."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "VaultAlbumResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "item_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "item_count",
+          "title"
+        ]
+      },
+      "VaultItemPageResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VaultItemResponse"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "num_pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "next",
+          "num_pages",
+          "page",
+          "page_size",
+          "previous",
+          "results"
+        ]
+      },
+      "VaultItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "album_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "media_type": {
+            "$ref": "#/components/schemas/MediaTypeEnum"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "album_id",
+          "created_at",
+          "id",
+          "media_type",
+          "name",
+          "size"
+        ]
+      },
+      "VaultSetPassphraseRequestRequest": {
+        "type": "object",
+        "properties": {
+          "passphrase": {
+            "type": "string",
+            "minLength": 8,
+            "description": "The new passphrase.",
+            "maxLength": 256
+          },
+          "current_passphrase": {
+            "type": "string",
+            "description": "The passphrase in use, when one is already set."
+          }
+        },
+        "required": [
+          "passphrase"
+        ]
+      },
+      "VaultStatusResponse": {
+        "type": "object",
+        "properties": {
+          "has_passphrase": {
+            "type": "boolean"
+          },
+          "unlocked": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "expires_at",
+          "has_passphrase",
+          "unlocked"
+        ]
+      },
+      "VaultUnlockRequestRequest": {
+        "type": "object",
+        "properties": {
+          "passphrase": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The passphrase of this user's vault."
+          }
+        },
+        "required": [
+          "passphrase"
+        ]
+      },
+      "VaultUnlockResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unlocked": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "expires_at",
+          "token"
+        ]
+      },
+      "VaultUploadRequestRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "VaultUploadResponse": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/VaultItemResponse"
+          }
+        },
+        "required": [
+          "item"
         ]
       },
       "WebServerIds": {

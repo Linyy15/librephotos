@@ -166,3 +166,18 @@ class BrowserErrorReportRateThrottle(UserRateThrottle):
 
     scope = "browser_error_report"
     rate = "10/minute"
+
+class VaultUnlockThrottle(AuthRateThrottle):
+    """The ``auth`` scope, counted per address and signed-in account.
+
+    A vault passphrase is a second password, so guessing it is rate limited the
+    way a sign-in is. The account comes from the request, not from a field.
+    """
+
+    def get_cache_key(self, request: Request, view: APIView) -> str | None:
+        user = getattr(request, "user", None)
+        username = str(getattr(user, "username", "") or "")
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": account_ident(self, request, username),
+        }

@@ -1,0 +1,123 @@
+"""Rows of the private space. No disk access lives here; see ``storage``."""
+
+from __future__ import annotations
+
+import uuid
+
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import models
+from django.utils import timezone
+
+from api.models.scopes import OwnedQuerySet
+from api.models.user import User
+
+
+class VaultSpaceQuerySet(models.QuerySet["VaultSpace"]):
+    def for_user(self, user: object) -> VaultSpaceQuerySet:
+        if not isinstance(user, User) or not user.is_authenticated:
+            return self.none()
+        return self.filter(user=user)
+
+
+class VaultSpace(models.Model):
+    """One user's passphrase and the unlock grant it issues.
+
+    The grant is a random token, stored hashed, with an expiry; a lock clears
+    it, and so does any new unlock. There is one grant per user, so unlocking
+    on a second device ends the first one's session, which is what a
+    single-passphrase vault should do.
+    """
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="vault_space"
+    )
+    passphrase_hash = models.CharField(max_length=256, blank=True, default="")
+    grant_hash = models.CharField(max_length=64, blank=True, default="")
+    grant_expires_at = models.DateTimeField(null=True, blank=True)
+    failed_attempts = models.PositiveIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = VaultSpaceQuerySet.as_manager()
+
+    def __str__(self) -> str:
+        return f"VaultSpace(user={self.user_id})"
+
+    @property
+    def has_passphrase(self) -> bool:
+        return bool(self.passphrase_hash)
+
+    def set_passphrase(self, passphrase: str) -> None:
+        self.passphrase_hash = make_password(passphrase)
+        self.save(update_fields=["passphrase_hash"])
+
+    def passphrase_matches(self, passphrase: str) -> bool:
+        return self.has_passphrase and check_password(passphrase, self.passphrase_hash)
+
+    @property
+    def is_locked_out(self) -> bool:
+        return self.locked_until is not None and self.locked_until > timezone.now()
+
+    def grant_active(self) -> bool:
+        return (
+            bool(self.grant_hash)
+            and self.grant_expires_at is not None
+            and self.grant_expires_at > timezone.now()
+        )
+
+    def clear_grant(self) -> None:
+        self.grant_hash = ""
+        self.grant_expires_at = None
+        self.save(update_fields=["grant_hash", "grant_expires_at"])
+
+
+class VaultAlbumQuerySet(OwnedQuerySet["VaultAlbum"]):
+    pass
+
+
+class VaultAlbum(models.Model):
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="vault_albums"
+    )
+    title = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = VaultAlbumQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("title", "id")
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class VaultItemQuerySet(OwnedQuerySet["VaultItem"]):
+    pass
+
+
+class VaultItem(models.Model):
+    """A file in the vault directory; ``stored_name`` is server-generated."""
+
+    PHOTO = "photo"
+    VIDEO = "video"
+    MEDIA_TYPES = ((PHOTO, "Photo"), (VIDEO, "Video"))
+
+    album = models.ForeignKey(
+        VaultAlbum, on_delete=models.CASCADE, related_name="items"
+    )
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="vault_items"
+    )
+    name = models.CharField(max_length=255)
+    media_type = models.CharField(max_length=8, choices=MEDIA_TYPES)
+    stored_name = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    size = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = VaultItemQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+
+    def __str__(self) -> str:
+        return self.name

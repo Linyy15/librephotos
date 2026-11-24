@@ -1,0 +1,63 @@
+"""Disk work for the vault: one generated directory per user, and no path in.
+
+Every path is composed here from the owner's id and a server-generated UUID, so
+a client-supplied name never reaches the filesystem. The vault directory sits
+under ``BASE_DATA`` rather than the library, the protected media root or a
+static root: no ordinary media route can resolve a file below it.
+"""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+from typing import BinaryIO
+
+from django.conf import settings
+
+from api.vault.models import VaultItem
+
+
+def vault_root() -> Path:
+    return Path(settings.BASE_DATA) / "vault"
+
+
+def owner_root(owner_id: int) -> Path:
+    return vault_root() / str(owner_id)
+
+
+def item_path(owner_id: int, stored_name: object) -> Path:
+    root = owner_root(owner_id).resolve()
+    path = (root / str(stored_name)).resolve()
+    # A junction or symlink below the vault root must not move the target out.
+    if root not in path.parents:
+        raise ValueError("vault path escapes its owner's directory")
+    return path
+
+
+def write_item(owner_id: int, stored_name: object, chunks: list[bytes]) -> int:
+    root = owner_root(owner_id)
+    root.mkdir(parents=True, exist_ok=True)
+    path = item_path(owner_id, stored_name)
+    written = 0
+    with open(path, "wb") as handle:
+        for chunk in chunks:
+            handle.write(chunk)
+            written += len(chunk)
+    return written
+
+
+def delete_item(item: VaultItem) -> None:
+    path = item_path(item.owner_id, item.stored_name)
+    if path.exists():
+        path.unlink()
+
+
+def delete_owner_vault(owner_id: int) -> None:
+    """Remove a user's whole vault directory, for account deletion."""
+    root = owner_root(owner_id)
+    if vault_root().resolve() in root.resolve().parents:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def item_open(item: VaultItem) -> BinaryIO:
+    return open(item_path(item.owner_id, item.stored_name), "rb")
