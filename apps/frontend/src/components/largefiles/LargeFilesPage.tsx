@@ -39,10 +39,24 @@ function formatLength(seconds: number | null): string {
   return `${hours ? `${hours}:` : ""}${String(minutes).padStart(hours ? 2 : 1, "0")}:${String(rest).padStart(2, "0")}`;
 }
 
+/**
+ * The time the row shows: the capture time when the file carried one, else the
+ * file's own modification time, else when it was imported, with the source
+ * named so a fallback does not pass for a capture date (1.6.0.24).
+ */
+function formatTime(row: LargeFile, labels: { modified: string; added: string }): string {
+  if (!row.time) return "—";
+  const date = row.time.slice(0, 10);
+  if (row.time_source === "exif") return date;
+  const label = row.time_source === "modified" ? labels.modified : labels.added;
+  return `${date} (${label})`;
+}
+
 /** The largest files view: the library by size, length or date, one page at a time. */
 export function LargeFilesPage() {
   const { t } = useTranslation();
   const theme = useMantineTheme();
+  const timeLabels = { modified: t("largefiles.modifiedTime"), added: t("largefiles.addedTime") };
   const [order, setOrder] = useState<LargeFileOrder>("size");
   const [desc, setDesc] = useState(true);
   const [videosOnly, setVideosOnly] = useState(false);
@@ -109,7 +123,7 @@ export function LargeFilesPage() {
                       {[
                         formatSize(row.size),
                         row.video ? formatLength(row.video_length) : null,
-                        row.exif_timestamp ? row.exif_timestamp.slice(0, 10) : null,
+                        row.time ? formatTime(row, timeLabels) : null,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -142,7 +156,7 @@ export function LargeFilesPage() {
                     </Table.Td>
                     <Table.Td>{formatSize(row.size)}</Table.Td>
                     <Table.Td>{row.video ? formatLength(row.video_length) : "—"}</Table.Td>
-                    <Table.Td>{row.exif_timestamp ? row.exif_timestamp.slice(0, 10) : "—"}</Table.Td>
+                    <Table.Td>{formatTime(row, timeLabels)}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>

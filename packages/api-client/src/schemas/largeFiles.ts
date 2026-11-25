@@ -3,8 +3,11 @@ import { IntegerId, PageFields } from "./common";
 
 /**
  * The Largest files view (`GET /large-files/`): the library ordered by file
- * size, video length or date taken, which no other list does because they
- * group by day. `size` is null for a file the scan has not measured yet.
+ * size, video length or time, which no other list does because they group by
+ * day. `size` is null for a file the scan has not measured yet. `time` is
+ * what the list shows and orders by when `order` is `exif_timestamp`:
+ * the capture time, else the file's modification time, else when it was
+ * imported; `time_source` says which (1.6.0.24).
  */
 export const LargeFile = z.object({
   id: z.string(),
@@ -14,6 +17,8 @@ export const LargeFile = z.object({
   video: z.boolean(),
   video_length: z.number().nullable(),
   exif_timestamp: z.string().nullable(),
+  time: z.string().nullable(),
+  time_source: z.enum(["exif", "modified", "added"]),
 });
 export type LargeFile = z.infer<typeof LargeFile>;
 

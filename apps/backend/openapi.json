@@ -21136,6 +21136,14 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "time_source": {
+            "type": "string"
           }
         },
         "required": [
@@ -21144,6 +21152,8 @@
           "image_hash",
           "name",
           "size",
+          "time",
+          "time_source",
           "video",
           "video_length"
         ]

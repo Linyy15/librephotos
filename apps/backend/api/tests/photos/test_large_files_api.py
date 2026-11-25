@@ -80,6 +80,45 @@ class LargeFilesViewTest(TestCase):
             [row["id"] for row in body["results"]], [str(newer.pk), str(older.pk)]
         )
 
+    def test_a_video_without_exif_time_uses_its_file_time(self) -> None:
+        """A video with no EXIF date shows the file's own modification time,
+        and the row says that is what it is (1.6.0.24)."""
+        from datetime import datetime
+
+        video = self.photo_with_size(500, video=True)
+        video.file_modified = datetime(2023, 5, 6, 7, 8, tzinfo=UTC)
+        video.save(update_fields=["file_modified"])
+
+        body = self.client.get(URL).json()
+
+        row = body["results"][0]
+        self.assertEqual(row["time_source"], "modified")
+        self.assertTrue(row["time"].startswith("2023-05-06"))
+
+    def test_ordering_by_time_mixes_exif_and_file_times(self) -> None:
+        """Ordering by time puts a video with only a file time where that time
+        belongs, not at the end (1.6.0.24)."""
+        from datetime import datetime
+
+        older = self.photo_with_size(10, exif_timestamp=datetime(2020, 1, 1, tzinfo=UTC))
+        video = self.photo_with_size(20, video=True)
+        video.file_modified = datetime(2022, 1, 1, tzinfo=UTC)
+        video.save(update_fields=["file_modified"])
+
+        body = self.client.get(URL, {"order": "exif_timestamp"}).json()
+
+        self.assertEqual(
+            [row["id"] for row in body["results"]], [str(video.pk), str(older.pk)]
+        )
+
+    def test_a_row_with_no_time_at_all_uses_when_it_was_imported(self) -> None:
+        photo = self.photo_with_size(10)
+
+        body = self.client.get(URL).json()
+
+        self.assertEqual(body["results"][0]["time_source"], "added")
+        self.assertIsNotNone(body["results"][0]["time"])
+
     def test_it_never_lists_another_users_photos(self) -> None:
         create_test_photo(owner=self.other)
 
@@ -105,6 +144,37 @@ class LargeFilesViewTest(TestCase):
         self.assertEqual(body["count"], 3)
         self.assertEqual(len(body["results"]), 2)
         self.assertIsNotNone(body["next"])
+
+    def test_the_order_spans_pages(self) -> None:
+        """The ordering is the whole library's, not one page's: pages walked by
+        their next link read one global order (the roadmap's acceptance check
+        for the Largest files view, across pages, not just within one)."""
+        for size in (10, 30, 50, 20, 40):
+            self.photo_with_size(size)
+
+        sizes: list[int] = []
+        url: str | None = f"{URL}?page_size=2"
+        while url:
+            body = self.client.get(url).json()
+            sizes.extend(row["size"] for row in body["results"])
+            url = body["next"]
+
+        self.assertEqual(sizes, [50, 40, 30, 20, 10])
+
+    def test_a_page_reads_the_same_again(self) -> None:
+        """Paging on does not reshuffle an earlier page: the order is
+        deterministic (the tie-breakers added_on and pk make it total)."""
+        for size in (10, 30, 50, 20, 40):
+            self.photo_with_size(size)
+
+        first = self.client.get(URL, {"page_size": 3}).json()
+        self.client.get(URL, {"page_size": 3, "page": 2})
+        again = self.client.get(URL, {"page_size": 3}).json()
+
+        self.assertEqual(
+            [row["size"] for row in again["results"]],
+            [row["size"] for row in first["results"]],
+        )
 
     def test_anonymous_is_refused(self) -> None:
         self.client.force_authenticate(user=None)

@@ -26,6 +26,21 @@ vi.mock("../../api_client/largeFiles/hooks", () => ({
               video: true,
               video_length: 3725,
               exif_timestamp: "2025-06-30T12:00:00Z",
+              time: "2025-06-30T12:00:00Z",
+              time_source: "exif",
+            },
+            {
+              // No EXIF date: the view falls back to the file's own time and
+              // says so (1.6.0.24).
+              id: "def456",
+              image_hash: "def456",
+              name: "no exif date.mp4",
+              size: 1024,
+              video: true,
+              video_length: 60,
+              exif_timestamp: null,
+              time: "2024-01-02T03:04:05Z",
+              time_source: "modified",
             },
           ],
           next: null,
@@ -101,9 +116,17 @@ describe("LargeFilesPage", () => {
     expect(document.querySelector("table")).toBeNull();
     const link = document.querySelector("a[href='/photo/abc123']");
     expect(link).not.toBeNull();
-    // The row's meta line carries the table's size, length and date columns.
+    // The row's meta line carries the table's size, length and time columns.
     expect(link?.parentElement?.textContent).toContain("2.00 GB");
     expect(link?.parentElement?.textContent).toContain("1:02:05");
     expect(link?.parentElement?.textContent).toContain("2025-06-30");
+  });
+
+  it("names a time that came from the file instead of EXIF", async () => {
+    await renderPage(true);
+    const link = document.querySelector("a[href='/photo/def456']");
+    expect(link?.parentElement?.textContent).toContain("2024-01-02");
+    // The source is named, so a fallback does not pass for a capture date.
+    expect(link?.parentElement?.textContent).toContain("file time");
   });
 });

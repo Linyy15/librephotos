@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.db.models import F
+from django.db.models.functions import Coalesce
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
@@ -51,6 +52,10 @@ class LargeFileSerializer(serializers.Serializer[Any]):
     video = serializers.BooleanField()
     video_length = serializers.FloatField(allow_null=True)
     exif_timestamp = serializers.DateTimeField(allow_null=True)
+    # The time the view shows and orders by: the capture time, else the file's
+    # own modification time, else when it was imported (1.6.0.24).
+    time = serializers.DateTimeField(allow_null=True)
+    time_source = serializers.CharField()
 
 
 class LargeFilePageSerializer(serializers.Serializer[Any]):
@@ -68,8 +73,18 @@ def _display_name(path: str) -> str:
     return path.replace("\\", "/").rsplit("/", 1)[-1]
 
 
+def _effective_time(photo: Photo) -> tuple[object, str]:
+    """When it was taken, else when the file changed, else when it came in."""
+    if photo.exif_timestamp is not None:
+        return photo.exif_timestamp, "exif"
+    if photo.file_modified is not None:
+        return photo.file_modified, "modified"
+    return photo.added_on, "added"
+
+
 def _row(photo: Photo, size: int) -> dict[str, object]:
     main_file = photo.main_file
+    time, time_source = _effective_time(photo)
     return {
         "id": photo.pk,
         "image_hash": photo.image_hash,
@@ -78,6 +93,8 @@ def _row(photo: Photo, size: int) -> dict[str, object]:
         "video": bool(photo.video),
         "video_length": float(photo.video_length) if photo.video_length else None,
         "exif_timestamp": photo.exif_timestamp,
+        "time": time,
+        "time_source": time_source,
     }
 
 
@@ -98,6 +115,12 @@ class LargeFilesView(PaginatedViewMixin, APIView):
             .filter(removed=False, in_trashcan=False)
             .select_related("main_file")
             .annotate(size_bytes=F("main_file__size"))
+            # One time to order by, whichever source it comes from: a video
+            # without an EXIF date sorts by its file's modification time
+            # instead of dropping to the end (1.6.0.24).
+            .annotate(
+                time_by=Coalesce("exif_timestamp", "file_modified", "added_on")
+            )
         )
         if params["videos_only"]:
             photos = photos.filter(video=True)
@@ -109,7 +132,7 @@ class LargeFilesView(PaginatedViewMixin, APIView):
         elif order == "video_length":
             key = "video_length"
         else:
-            key = "exif_timestamp"
+            key = "time_by"
         # Rows without a value go last either way, so a photo with no date does
         # not head a "newest first" list.
         ordering = (

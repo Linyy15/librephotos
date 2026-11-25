@@ -2669,20 +2669,22 @@
   "version": "Version: {{version}}",
   "largefiles": {
     "title": "Largest files",
-    "subtitle": "Your library ordered by size, length or date, not by day",
+    "subtitle": "Your library ordered by size, length or time, not by day",
     "bySize": "Size",
     "byLength": "Length",
-    "byDate": "Date taken",
+    "byDate": "Time",
     "descending": "Largest first",
     "ascending": "Smallest first",
     "videosOnly": "Videos only",
     "name": "File",
     "size": "Size",
     "length": "Length",
-    "taken": "Taken",
+    "taken": "Time",
     "more": "Show more",
     "empty": "No files match",
-    "emptyDescription": "Turn the filters off, or scan your library."
+    "emptyDescription": "Turn the filters off, or scan your library.",
+    "modifiedTime": "file time",
+    "addedTime": "imported"
   },
   "vault": {
     "title": "Private space",

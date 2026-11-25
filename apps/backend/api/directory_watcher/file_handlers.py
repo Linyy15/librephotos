@@ -55,6 +55,7 @@ from api.photos.media_files import (
     is_raw,
     is_valid_media,
     is_video,
+    modified_at,
     looks_like_media,
 )
 from api.places.membership import refresh_photo_places
@@ -751,6 +752,9 @@ def create_new_image(user: User, path: str) -> Photo | None:
     photo.added_on = timezone.now()
     photo.geolocation_json = {}
     photo.video = is_video(path)
+    # The file's own time, so a video without an EXIF date still has one to
+    # show and sort by (1.6.0.24).
+    photo.file_modified = modified_at(path)
     photo.save()
     file = get_or_create_file(path, user)
 

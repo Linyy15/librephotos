@@ -9,6 +9,7 @@ answer from live in ``api.mime``.
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import logging
 import os
@@ -36,6 +37,18 @@ def file_size(path: str) -> int | None:
     """The file's size on disk, or None when it cannot be read."""
     try:
         return os.path.getsize(path)
+    except OSError:
+        return None
+
+
+def modified_at(path: str) -> datetime.datetime | None:
+    """The file's modification time on disk as an aware UTC datetime, or None.
+
+    Stored on the photo so a video with no EXIF date still has a time to show
+    and order by (``Photo.file_modified``, 1.6.0.24).
+    """
+    try:
+        return datetime.datetime.fromtimestamp(os.stat(path).st_mtime, tz=datetime.UTC)
     except OSError:
         return None
 
