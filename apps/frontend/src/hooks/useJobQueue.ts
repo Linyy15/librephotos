@@ -6,6 +6,11 @@ type JobQueue = {
   busy: boolean;
   /** That job, when the user may see it (they started it, or they are staff); otherwise null. */
   job: JobDetail | null;
+  /**
+   * How many tasks wait behind the running one (#1.6.0.12). Undefined while the server has not
+   * answered, or when it is older than 1.6.0.12 and sends no depth.
+   */
+  waiting: number | undefined;
 };
 
 /**
@@ -15,5 +20,9 @@ type JobQueue = {
  */
 export function useJobQueue(): JobQueue {
   const { data: worker } = useWorkerQuery();
-  return { busy: worker ? !worker.queue_can_accept_job : false, job: worker?.job_detail ?? null };
+  return {
+    busy: worker ? !worker.queue_can_accept_job : false,
+    job: worker?.job_detail ?? null,
+    waiting: worker?.queue_waiting,
+  };
 }

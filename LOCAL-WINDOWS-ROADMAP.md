@@ -44,6 +44,7 @@
 | 1.6.0.9 | 磁盘状态卡原生化：后端 `GET /api/library/disk-usage/` 按扫描根目录报每卷真实容量，侧边栏存储卡直连；删除外挂 `stats_server.js`、启动器不再查找 Node（`LIBREPHOTOS_NODE`/`LIBREPHOTOS_STATS_DRIVES` 作废）；拔盘行标灰「磁盘不可用」 |
 | 1.6.0.10 | 扫描器离线感知：`LibraryOfflineBanner` 在任一库目录不可读时全站顶部提示并说明照片保留、15 秒轮询插回即消失、可一键重扫；`Intl` 语言标签修复原生化（`zh_Hans` 不再直接传给 `Intl`，替换 `fix_ascii` 热补丁），新增架构守卫测试 |
 | 1.6.0.11 | 安全增量补扫：扫描失败按四类计数（读不到/已消失/格式不支持/可重试）记入 `result.error_kinds`，任务页「部分失败」按类别说明；补扫只处理差异（按 `indexed_mtime_ns` 比较，1.6.0.11 前已具备） |
+| 1.6.0.12 | 队列可见性：`/api/rqavailable/` 新增 `queue_waiting` 与 `queue_by_type`（ORM 队列按 job_id 反查类型），设置页忙碌提示显示积压数量；取消后自动刷新（此前已具备） |
 
 1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。以后安装目录一律放在工作区之外（如 `D:\librephotos-app\`），发布 zip 本身不带标签。
 

@@ -662,7 +662,9 @@
       "title": "任务正在运行：{{job}}",
       "titleother": "另一位用户的任务正在运行",
       "wait": "完成后，下方的按钮将再次可用。",
-      "joblist": "打开任务列表"
+      "joblist": "打开任务列表",
+      "depth_one": "后面还有 {{count}} 个任务在排队。",
+      "depth_other": "后面还有 {{count}} 个任务在排队。"
     }
   },
   "metadata": "元数据选项",

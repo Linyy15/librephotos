@@ -14,7 +14,7 @@ from api.drf.exceptions import Conflict
 from api.drf.pagination import DefaultPagination
 from api.drf.params import parse_query
 from api.drf.request_user import request_user
-from api.jobs.queue import remove_queued_tasks
+from api.jobs.queue import queue_depth, remove_queued_tasks
 from api.models import LongRunningJob
 from api.serializers.fields import loaded
 from api.serializers.job import (
@@ -143,10 +143,15 @@ class QueueAvailabilityView(APIView):
         ):
             job_detail = LongRunningJobSerializer(running_job).data
 
+        depth = queue_depth()
         return Response(
             {
                 "status": True,
                 "queue_can_accept_job": not busy,
                 "job_detail": job_detail,
+                # What waits behind the running job, so the job page can show
+                # the backlog instead of leaving it to a maintenance script.
+                "queue_waiting": depth.waiting,
+                "queue_by_type": depth.by_type,
             }
         )

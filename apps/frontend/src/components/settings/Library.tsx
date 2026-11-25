@@ -172,7 +172,7 @@ export function Library() {
               off by a fixed column width.
             */}
 
-            {queue.busy && <JobQueueBusyNotice job={queue.job} />}
+            {queue.busy && <JobQueueBusyNotice job={queue.job} waiting={queue.waiting} />}
 
             <ScanLibraryRow
               busyReason={busyReason}

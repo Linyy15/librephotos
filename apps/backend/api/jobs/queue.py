@@ -332,6 +332,68 @@ def tasks_are_waiting() -> bool:
     return bool(get_broker().queue_size())
 
 
+class QueueDepth(NamedTuple):
+    """What waits in the queue, so the job page can show it instead of a script."""
+
+    #: Tasks queued and not taken by a worker yet.
+    waiting: int
+    #: How many of them carry a job row of a scan or an import, by job type.
+    #: A task without a row of its own (a per-photo piece, maintenance) is
+    #: left out: the user cannot act on those, and there may be thousands.
+    by_type: dict[str, int]
+
+
+def queue_depth() -> QueueDepth:
+    """How many tasks wait, and how many of the tracked ones wait per job type.
+
+    The ORM broker keeps a task's payload signed and pickled, so the type is
+    read from the ``LongRunningJob`` row whose ``job_id`` the task carries: a
+    queued row is written before its task (``enqueue_job``), so every tracked
+    task has one. Bounded by ``Q_CLUSTER["queue_limit"]``.
+    """
+    waiting = 0
+    job_ids: list[str] = []
+    for queued in OrmQ.objects.all():
+        waiting += 1
+        try:
+            job_ids.extend(
+                str(value) for value in _arguments(queued.task) if _is_job_id(value)
+            )
+        except Exception:
+            # A payload this release cannot read still counts as waiting; the
+            # traceback says which one, at debug level so a normal run stays quiet.
+            logger.exception(
+                "Could not read the arguments of queued task %s", queued.id
+            )
+    by_type: dict[str, int] = {}
+    if job_ids:
+        # A job id appears once per queued task, so the rows are read once and
+        # the ids are counted one by one: two tasks of one job are two waiting
+        # tasks of its type.
+        types_by_id = {
+            str(job_id): str(job_type)
+            for job_id, job_type in LongRunningJob.objects.filter(
+                job_id__in=job_ids
+            ).values_list("job_id", "job_type")
+        }
+        for job_id in job_ids:
+            job_type = types_by_id.get(job_id)
+            if job_type is not None:
+                by_type[job_type] = by_type.get(job_type, 0) + 1
+    return QueueDepth(waiting=waiting, by_type=by_type)
+
+
+def _is_job_id(value: object) -> bool:
+    """Whether a task argument is a job id: the UUID text a job row is keyed by."""
+    if not isinstance(value, str):
+        return False
+    try:
+        uuid.UUID(value)
+    except ValueError:
+        return False
+    return True
+
+
 def remove_queued_tasks(job_id: str) -> int:
     """Best effort: drop the queued tasks of job ``job_id`` from the ORM broker.
 

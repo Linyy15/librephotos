@@ -87,6 +87,15 @@ class QueueAvailabilitySerializer(serializers.Serializer[None]):
         help_text="The running (else oldest queued) job; null when there is none "
         "or the requester neither started it nor is staff",
     )
+    queue_waiting = serializers.IntegerField(
+        help_text="Tasks queued and not taken by a worker yet, tracked or not"
+    )
+    queue_by_type = serializers.DictField(
+        child=serializers.IntegerField(),
+        help_text="How many of the tracked waiting tasks are of each job type "
+        "(api.models.long_running_job.JOB_TYPES); a task without a job row is "
+        "counted in queue_waiting only",
+    )
 
 
 class JobListQuery(serializers.Serializer[None]):

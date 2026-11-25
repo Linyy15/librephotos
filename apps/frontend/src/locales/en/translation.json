@@ -662,7 +662,9 @@
       "title": "A job is running: {{job}}",
       "titleother": "Another user's job is running",
       "wait": "The buttons below are available again when it has finished.",
-      "joblist": "Open the job list"
+      "joblist": "Open the job list",
+      "depth_one": "{{count}} more task is waiting behind it.",
+      "depth_other": "{{count}} more tasks are waiting behind it."
     }
   },
   "metadata": "Metadata options",

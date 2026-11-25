@@ -27378,11 +27378,24 @@
             ],
             "nullable": true,
             "description": "The running (else oldest queued) job; null when there is none or the requester neither started it nor is staff"
+          },
+          "queue_waiting": {
+            "type": "integer",
+            "description": "Tasks queued and not taken by a worker yet, tracked or not"
+          },
+          "queue_by_type": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "How many of the tracked waiting tasks are of each job type (api.models.long_running_job.JOB_TYPES); a task without a job row is counted in queue_waiting only"
           }
         },
         "required": [
           "job_detail",
+          "queue_by_type",
           "queue_can_accept_job",
+          "queue_waiting",
           "status"
         ]
       },
