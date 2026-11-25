@@ -20,6 +20,7 @@ import { formatJobDuration } from "./JobDuration";
 import { JobProgress } from "./JobProgress";
 import { JOB_OUTCOME_COLOR, jobOutcome } from "./jobStatus";
 import { jobTypeLabel } from "./jobTypeLabel";
+import { SCAN_ERROR_KIND_KEYS, scanErrorCounts } from "./scanErrorKinds";
 
 type IJobDetailView = Readonly<{
   jobId: number;
@@ -83,6 +84,7 @@ export function JobDetailView({ jobId, backTo }: IJobDetailView) {
   const outcome = jobOutcome(job);
   const color = JOB_OUTCOME_COLOR[outcome];
   const errorCount = job.result?.error_count != null ? Number(job.result.error_count) : 0;
+  const errorCounts = scanErrorCounts(job.result);
   const reportedErrors = job.result?.errors;
   const failedItems = isUnknownArray(reportedErrors) ? reportedErrors.map(String) : [];
 
@@ -226,6 +228,20 @@ export function JobDetailView({ jobId, backTo }: IJobDetailView) {
           </Title>
           <Stack gap="sm">
             <Text size="sm">{t("joblist.partialfailure", { errorCount, total: job.progress_target })}</Text>
+            {errorCounts.length > 0 && (
+              <Box>
+                <Text fw={600} mb="xs">
+                  {t("joblist.errorkinds.title")}
+                </Text>
+                <Stack gap={4}>
+                  {errorCounts.map(({ kind, count }) => (
+                    <Text size="sm" key={kind}>
+                      {t("joblist.errorkinds.line", { count, kind: t(SCAN_ERROR_KIND_KEYS[kind], { count }) })}
+                    </Text>
+                  ))}
+                </Stack>
+              </Box>
+            )}
             {failedItems.length > 0 && (
               <Box>
                 <Text fw={600} mb="xs">

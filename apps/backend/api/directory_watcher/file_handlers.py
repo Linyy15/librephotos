@@ -27,7 +27,12 @@ from api.directory_watcher.file_grouping import (
     select_main_file,
 )
 from api.directory_watcher.generated_content import discard_generated_content
-from api.directory_watcher.utils import is_job_cancelled, update_scan_counter
+from api.directory_watcher.utils import (
+    ErrorKind,
+    classify_scan_error,
+    is_job_cancelled,
+    update_scan_counter,
+)
 from api.duplicates.perceptual_hash import (
     are_duplicates,
     calculate_hash_from_thumbnail,
@@ -820,6 +825,7 @@ def handle_new_image(
         This function is used when uploading a picture, because rescanning does not perform machine learning tasks.
     """
     error = None
+    error_kind: ErrorKind | None = None
     try:
         if is_job_cancelled(job_id):
             logger.info("job %s was cancelled, skipping %s", job_id, path)
@@ -835,7 +841,7 @@ def handle_new_image(
             _record_read(observed)
 
     except Exception as e:
-        error = _describe_failure(path, e)
+        error, error_kind = _describe_failure(path, e)
         try:
             logger.exception(
                 "job %s: could not load image %s. reason: %s", job_id, path, str(e)
@@ -843,7 +849,9 @@ def handle_new_image(
         except Exception:
             logger.exception("job %s: could not load image %s", job_id, path)
     finally:
-        update_scan_counter(job_id, failed=error is not None, error=error)
+        update_scan_counter(
+            job_id, failed=error is not None, error=error, error_kind=error_kind
+        )
 
 
 def process_uploaded_photo(photo: Photo, path: str, job_id: UUID | str) -> None:
@@ -877,11 +885,12 @@ def _only_copies(file_paths: list[str], files: list[File]) -> bool:
     return not {file.path for file in files} & set(file_paths)
 
 
-def _describe_failure(path: str, error: Exception) -> str:
+def _describe_failure(path: str, error: Exception) -> tuple[str, ErrorKind]:
     # The path is part of the text because update_scan_counter de-duplicates
     # the errors list by exact string, and one dropped mount reports the same
-    # errno for every file it swallowed.
-    return f"{path}: {error}"
+    # errno for every file it swallowed. The kind lets the job page group
+    # them (#123): missing, unsupported, unreadable or worth a retry.
+    return f"{path}: {error}", classify_scan_error(error)
 
 
 def _log_file_group_failure(
@@ -942,6 +951,7 @@ def _handle_media_group(
 ) -> None:
     """``handle_file_group`` for the group's media files and XMP sidecars."""
     error = None
+    error_kind: ErrorKind | None = None
     try:
         # Cancelling a scan does not take the groups the cluster has already
         # pulled off the queue back, so each one checks the flag itself and
@@ -997,9 +1007,11 @@ def _handle_media_group(
 
     except Exception as e:
         _log_file_group_failure(job_id, file_paths, e)
-        error = _describe_failure(", ".join(file_paths), e)
+        error, error_kind = _describe_failure(", ".join(file_paths), e)
     finally:
-        update_scan_counter(job_id, failed=error is not None, error=error)
+        update_scan_counter(
+            job_id, failed=error is not None, error=error, error_kind=error_kind
+        )
 
 
 def _probe_videos_unfinished(user: User) -> bool:
