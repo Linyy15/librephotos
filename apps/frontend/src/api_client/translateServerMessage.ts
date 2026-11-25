@@ -1,8 +1,5 @@
-import type { ParseKeys } from "i18next";
 import i18n from "../i18n";
-import { SERVER_ERROR_KEYS } from "./servererror_keys.generated";
-
-const KEYS = SERVER_ERROR_KEYS as Partial<Record<string, ParseKeys>>;
+import { SERVER_ERROR_KEYS } from "./serverErrorKeys";
 
 /**
  * Translate a backend error's human message for the Simplified-Chinese build.
@@ -19,7 +16,7 @@ const KEYS = SERVER_ERROR_KEYS as Partial<Record<string, ParseKeys>>;
  */
 export function translateServerMessage(serverCode: string | null, serverMessage: string | null): string | null {
   if (i18n.resolvedLanguage !== "zh_Hans") return serverMessage;
-  const key = (serverCode && KEYS[serverCode]) || (serverMessage && KEYS[serverMessage]);
+  const key = (serverCode && SERVER_ERROR_KEYS[serverCode]) || (serverMessage && SERVER_ERROR_KEYS[serverMessage]);
   if (!key) return serverMessage;
   const translated = i18n.t(key);
   // i18next returns the key itself when a translation is missing; never show that.

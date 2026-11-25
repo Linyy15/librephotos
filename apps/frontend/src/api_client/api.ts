@@ -182,7 +182,8 @@ function toWebError(error: unknown, endpoint: string): unknown {
     }
     // Localize the server's English message for the Chinese build before it is
     // shown in a toast or form error (translateServerMessage is a no-op elsewhere).
-    const message = translateServerMessage(error.serverCode, error.serverMessage) ?? error.serverMessage ?? error.message;
+    const message =
+      translateServerMessage(error.serverCode, error.serverMessage) ?? error.serverMessage ?? error.message;
     return new ApiError(message, status, translateServerMessage(error.serverCode, error.serverMessage), endpoint, body);
   }
   // HTTP errors reach the caller as ApiError; only log what the server never

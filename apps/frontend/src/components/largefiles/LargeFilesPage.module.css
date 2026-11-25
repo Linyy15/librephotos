@@ -1,0 +1,13 @@
+/*
+ * The phone layout of the largest files view: one row per file, its text
+ * taking the width the thumbnail leaves, long names and meta lines cut off
+ * with an ellipsis instead of pushing the page wide.
+ */
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
