@@ -97,13 +97,17 @@ class ExecutionProvidersTest(SimpleTestCase):
         # The first provider decides: CPU first runs every node on the CPU.
         self.assertFalse(uses_gpu([CPU, WEBGPU]))
 
-    def test_webgpu_comes_before_the_cpu_when_it_found_a_gpu(self):
+    def test_webgpu_comes_before_the_cpu_when_opted_in_and_it_found_a_gpu(self):
+        # 1.6.0.19: WebGPU is opt-in (not in DEFAULT_PROVIDERS); the benchmark
+        # found it slower than the CPU on this hardware, so it must be requested.
+        os.environ["ONNX_PROVIDERS"] = "WebGpuExecutionProvider,CPUExecutionProvider"
         _fresh_webgpu_state(self, device=MagicMock())
         with _available([*CPU_ONLY, WEBGPU]):
             self.assertEqual(execution_providers(), WITH_WEBGPU)
             self.assertTrue(uses_gpu())
 
     def test_webgpu_without_a_gpu_is_the_cpu(self):
+        os.environ["ONNX_PROVIDERS"] = "WebGpuExecutionProvider,CPUExecutionProvider"
         with _available([*CPU_ONLY, WEBGPU]):
             self.assertEqual(execution_providers(), CPU_ONLY)
             self.assertFalse(uses_gpu())
@@ -129,6 +133,7 @@ class ExecutionProvidersTest(SimpleTestCase):
         find.assert_not_called()
 
     def test_the_plugin_is_probed_once_per_process(self):
+        os.environ["ONNX_PROVIDERS"] = "WebGpuExecutionProvider,CPUExecutionProvider"
         _fresh_webgpu_state(self, probed=False)
         device = MagicMock()
         with (
@@ -140,6 +145,21 @@ class ExecutionProvidersTest(SimpleTestCase):
             self.assertEqual(execution_providers(), WITH_WEBGPU)
             self.assertEqual(execution_providers(), WITH_WEBGPU)
         find.assert_called_once_with()
+
+    def test_webgpu_is_not_in_the_default_providers(self):
+        # 1.6.0.19 policy: the shipped build has no onnxruntime-gpu, so the
+        # previous default silently landed on WebGPU, which the benchmark found
+        # an order of magnitude slower than the CPU. It must be opt-in.
+        self.assertNotIn(WEBGPU, onnx_session.DEFAULT_PROVIDERS)
+
+    def test_default_does_not_probe_webgpu_even_with_a_gpu_present(self):
+        _fresh_webgpu_state(self, probed=False)
+        with (
+            _available(CPU_ONLY),
+            patch.object(onnx_session, "_find_webgpu_device") as find,
+        ):
+            self.assertEqual(execution_providers(), CPU_ONLY)
+        find.assert_not_called()
 
 
 def _plugin(path="/plugin/libonnxruntime_providers_webgpu.so"):
@@ -257,6 +277,8 @@ class WebGpuSessionTest(SimpleTestCase):
 
     def setUp(self):
         self.addCleanup(_environ().stop)
+        # 1.6.0.19: WebGPU is opt-in; request it so these session tests exercise it.
+        os.environ["ONNX_PROVIDERS"] = "WebGpuExecutionProvider,CPUExecutionProvider"
         self.device = MagicMock()
         self.state = _fresh_webgpu_state(self, device=self.device)
         self.state.announced = True  # the one test of the log line resets it
