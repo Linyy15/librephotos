@@ -87,6 +87,13 @@
   gap: var(--mantine-spacing-xs);
 }
 
+/* One disk of the library: its name, usage bar and numbers. */
+.storage_disk {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .cleanup {
   display: block;
   text-decoration: none;

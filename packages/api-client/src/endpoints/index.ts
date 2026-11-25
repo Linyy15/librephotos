@@ -1120,6 +1120,16 @@ export async function fetchOwnLibraryFolders(client: ApiClient): Promise<S.Libra
   return parseResponse(S.LibraryFolders, res, "library folders");
 }
 
+/**
+ * The disks the signed-in user's library lives on, one row per volume, for the sidebar's storage
+ * card: the real capacity of each scan root, and `available: false` with no numbers while a disk
+ * cannot be read now.
+ */
+export async function fetchLibraryDiskUsage(client: ApiClient): Promise<S.LibraryDiskUsage> {
+  const res = await client.get<unknown>("/library/disk-usage/");
+  return parseResponse(S.LibraryDiskUsage, res, "library disk usage");
+}
+
 /** Admin: the folders of a user's library (#123), the scan directory first. */
 export async function fetchLibraryFolders(client: ApiClient, userId: number): Promise<S.LibraryFolders> {
   const res = await client.get<unknown>(`/manage/user/${userId}/library-folders/`);

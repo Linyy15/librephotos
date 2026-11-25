@@ -6426,6 +6426,35 @@
         }
       }
     },
+    "/api/library/disk-usage/": {
+      "get": {
+        "operationId": "api_library_disk_usage_retrieve",
+        "description": "One row per disk the requester's own library lives on.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryDiskUsage"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/library/processing-status/": {
       "get": {
         "operationId": "api_library_processing_status_retrieve",
@@ -21264,6 +21293,62 @@
           "page_size",
           "previous",
           "results"
+        ]
+      },
+      "LibraryDisk": {
+        "type": "object",
+        "description": "One volume that holds a root of the library.",
+        "properties": {
+          "volume": {
+            "type": "string",
+            "description": "The volume as the user spells it: a drive letter (G:), a UNC share, or the root path itself where paths have no drive"
+          },
+          "path": {
+            "type": "string",
+            "description": "The first root on that volume; the scan directory comes first"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "The disk's numbers could be read now; a removable drive that is unplugged answers false with no numbers"
+          },
+          "total_storage": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The disk's size in bytes, or null while unavailable"
+          },
+          "used_storage": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The disk's used bytes, or null while unavailable"
+          },
+          "free_storage": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The disk's free bytes, or null while unavailable"
+          }
+        },
+        "required": [
+          "available",
+          "free_storage",
+          "path",
+          "total_storage",
+          "used_storage",
+          "volume"
+        ]
+      },
+      "LibraryDiskUsage": {
+        "type": "object",
+        "description": "Every disk the library's roots live on, the scan directory's first.",
+        "properties": {
+          "disks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryDisk"
+            }
+          }
+        },
+        "required": [
+          "disks"
         ]
       },
       "LibraryFolder": {

@@ -2646,6 +2646,8 @@
   "supportus": "Support us",
   "storage": "Storage",
   "storagetooltip": "{{usedstorage}} of {{totalstorage}} used",
+  "storagedisk": "Disk {{label}}",
+  "storageunavailable": "Disk unavailable",
   "version": "Version: {{version}}",
   "largefiles": {
     "title": "Largest files",

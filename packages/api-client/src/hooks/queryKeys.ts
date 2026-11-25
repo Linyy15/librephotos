@@ -333,6 +333,8 @@ export const folderKeys = {
   nextcloudDirs: () => [...folderRoot, "nextcloudDirs"] as const,
   /** One level of the folders a move can go to (#352); null: the library folders themselves. */
   moveTargets: (path: string | null) => [...folderRoot, "moveTargets", path] as const,
+  /** The disks the library's roots live on (the sidebar's storage card); a folder change moves it. */
+  diskUsage: () => [...folderRoot, "diskUsage"] as const,
 };
 
 const geocodeRoot = ["geocode"] as const;

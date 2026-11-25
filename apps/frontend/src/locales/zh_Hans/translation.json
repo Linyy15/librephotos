@@ -694,6 +694,8 @@
   "Download Selected Photos": "下载选择的图片",
   "Download Models": "下载模型",
   "storagetooltip": "{{totalstorage}} 中的{{usedstorage}} 已使用",
+  "storagedisk": "图库磁盘 {{label}}",
+  "storageunavailable": "磁盘不可用",
   "deletealbumexplanation": "该操作将永久删除此相册。该删除无法撤销。",
   "Scan Photos": "扫描图片",
   "Delete Missing Photos": "删除丢失的照片",

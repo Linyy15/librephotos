@@ -130,6 +130,8 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   ScanDirectoryImpact: { schema: S.ScanDirectoryImpact, components: ["ScanDirectoryImpact"] },
   LibraryFolders: { schema: S.LibraryFolders, components: ["LibraryFolders"] },
   LibraryFolderEntry: { schema: S.LibraryFolderEntry, components: ["LibraryFolderEntry"] },
+  LibraryDiskUsage: { schema: S.LibraryDiskUsage, components: ["LibraryDiskUsage"] },
+  LibraryDisk: { schema: S.LibraryDisk, components: ["LibraryDisk"] },
   ExcludedFoldersSaved: { schema: S.ExcludedFoldersSaved, components: ["ExcludedFoldersSaved"] },
   LibrarySubfolders: { schema: S.LibrarySubfolders, components: ["LibrarySubfolders"] },
   LibrarySubfolder: { schema: S.LibrarySubfolder, components: ["LibrarySubfolder"] },

@@ -62,6 +62,7 @@ from api.views import (
     dataviz,
     date_rules,
     days,
+    disk_usage,
     duplicates,
     email_config,
     error_reports,
@@ -712,6 +713,7 @@ urlpatterns = [
         "api/library/processing-status/retry-unmatched-faces/",
         processing_status.RetryUnmatchedFacesView.as_view(),
     ),
+    path("api/library/disk-usage/", disk_usage.LibraryDiskUsageView.as_view()),
     path("api/deduplicate-faces/", scan_triggers.DeduplicateFacesView.as_view()),
     # The private space: outside the library, gated by its own passphrase.
     path("api/large-files/", large_files.LargeFilesView.as_view()),

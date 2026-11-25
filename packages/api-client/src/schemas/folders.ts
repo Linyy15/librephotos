@@ -30,3 +30,25 @@ export const CreatedFolder = z.object({
   parent: DirTree,
 });
 export type CreatedFolder = z.infer<typeof CreatedFolder>;
+
+/**
+ * One volume that holds a root of the library: `GET /library/disk-usage/`. `available` is false,
+ * with no numbers, while the disk cannot be read now (a removable drive that is unplugged).
+ */
+export const LibraryDisk = z.object({
+  /** The volume as the user spells it: a drive letter (`G:`), a UNC share, or the root path itself. */
+  volume: z.string(),
+  /** The first root on that volume; the scan directory comes first. */
+  path: z.string(),
+  available: z.boolean(),
+  total_storage: z.number().nullable(),
+  used_storage: z.number().nullable(),
+  free_storage: z.number().nullable(),
+});
+export type LibraryDisk = z.infer<typeof LibraryDisk>;
+
+/** `GET /library/disk-usage/`: every disk the library's roots live on, one row per volume. */
+export const LibraryDiskUsage = z.object({
+  disks: z.array(LibraryDisk),
+});
+export type LibraryDiskUsage = z.infer<typeof LibraryDiskUsage>;
