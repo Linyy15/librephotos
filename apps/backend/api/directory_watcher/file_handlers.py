@@ -308,7 +308,9 @@ def _regenerate_thumbnails(photo: Photo) -> None:
             # the poster frame and the animated thumbnails decide whether to
             # tonemap from them, so the new bytes are asked first.
             color.record(photo)
-        thumbnail, _ = Thumbnail.objects.get_or_create(photo=photo)
+        thumbnail, _ = Thumbnail.objects.get_or_create(
+            photo=photo, defaults={"aspect_ratio": Thumbnail.PLACEHOLDER_ASPECT_RATIO}
+        )
         render.regenerate_thumbnails(thumbnail)
     except Exception:
         logger.warning(
@@ -1119,8 +1121,13 @@ def _process_photo(
     """
     logger.info("job %s: handling image %s", job_id, path)
 
-    # Create or get thumbnail instance
-    thumbnail, created = Thumbnail.objects.get_or_create(photo=photo)
+    # Create or get thumbnail instance. A new row starts with the square
+    # placeholder ratio, so the photo shows in every grid from this moment on
+    # (a NULL ratio filters it out everywhere); rendering replaces it with the
+    # real one (1.6.0.13).
+    thumbnail, created = Thumbnail.objects.get_or_create(
+        photo=photo, defaults={"aspect_ratio": Thumbnail.PLACEHOLDER_ASPECT_RATIO}
+    )
 
     # Before the thumbnails, which read it: the poster frame and both animated
     # thumbnails need to know whether to tonemap. Every time, not only when the

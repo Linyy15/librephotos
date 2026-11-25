@@ -56,6 +56,15 @@ def thumbnail_file_paths(photo_hash: str) -> list[str]:
 
 
 class Thumbnail(models.Model):
+    #: The ratio a thumbnail carries until its picture has been measured.
+    #:
+    #: Every grid view filters on ``aspect_ratio__isnull=False``, so a photo
+    #: whose ratio is still NULL is invisible: a scan of a large library looks
+    #: like it imported nothing until the thumbnails catch up (1.6.0.13). A row
+    #: is therefore written with this square placeholder and replaced by the
+    #: real ratio as soon as the thumbnail exists (``render.calculate_aspect_ratio``).
+    PLACEHOLDER_ASPECT_RATIO = 1.0
+
     photo = models.OneToOneField(
         Photo, on_delete=models.CASCADE, related_name="thumbnail", primary_key=True
     )

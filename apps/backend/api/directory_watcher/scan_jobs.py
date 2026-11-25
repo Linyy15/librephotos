@@ -310,17 +310,27 @@ def photo_scanner(
 
 
 def backfill_missing_aspect_ratios(user: User) -> int:
-    """Recalculate aspect ratios for photos that have a thumbnail but no ratio.
+    """Recalculate aspect ratios for photos that have a thumbnail but no real ratio.
 
     Every grid view filters on ``thumbnail__aspect_ratio__isnull=False``, so a
     photo without one is invisible in the UI with no other symptom — the library
-    just looks short. Returns the number of photos still missing an aspect ratio
-    after this pass, and logs a warning when that number is non-zero.
+    just looks short. Since 1.6.0.13 a new thumbnail starts with the square
+    placeholder (``Thumbnail.PLACEHOLDER_ASPECT_RATIO``) so the photo is visible
+    from the first moment; this pass replaces that placeholder with the real
+    ratio once the picture can be measured, so a render that failed does not
+    leave a photo stuck at a square shape.
+
+    Returns the number of photos still missing a ratio after this pass, and logs
+    a warning when that number is non-zero.
     """
     photos_with_missing_aspect_ratio = Photo.objects.owned_by(user).filter(
         Q(thumbnail__isnull=False)
         & Q(thumbnail__thumbnail_big__isnull=False)
-        & Q(thumbnail__aspect_ratio__isnull=True)
+        & (
+            Q(thumbnail__aspect_ratio__isnull=True)
+            # The placeholder a scan writes before the thumbnail exists.
+            | Q(thumbnail__aspect_ratio=Thumbnail.PLACEHOLDER_ASPECT_RATIO)
+        )
     )
     if not photos_with_missing_aspect_ratio.exists():
         return 0
@@ -345,9 +355,8 @@ def backfill_missing_aspect_ratios(user: User) -> int:
     still_missing = photos_with_missing_aspect_ratio.all().count()
     if still_missing:
         logger.warning(
-            "%s photos still have no aspect ratio after the repair "
-            "pass; they will not appear in the timeline or album views until it "
-            "can be calculated",
+            "%s photos still have no real aspect ratio after the repair pass; "
+            "they show at the square placeholder until it can be calculated",
             still_missing,
         )
     return still_missing
