@@ -135,7 +135,13 @@ def non_snake_case_fields(classes: Iterable[type]) -> dict[str, set[str]]:
 
 
 def openapi_names(document: object) -> set[str]:
-    """Every property name and parameter name in an OpenAPI document."""
+    """Every property name and parameter name in an OpenAPI document.
+
+    Header and cookie parameters follow their own protocols' naming (HTTP
+    headers are conventionally dash-cased, e.g. ``X-Vault-Token``), so only
+    query and path parameters -- the URL-facing identifiers -- are checked,
+    along with schema properties.
+    """
     names: set[str] = set()
 
     def walk(node: object) -> None:
@@ -143,7 +149,11 @@ def openapi_names(document: object) -> set[str]:
             properties = node.get("properties")
             if isinstance(properties, dict):
                 names.update(str(key) for key in properties)
-            if isinstance(node.get("in"), str) and isinstance(node.get("name"), str):
+            location = node.get("in")
+            if (
+                location in ("query", "path")
+                and isinstance(node.get("name"), str)
+            ):
                 names.add(node["name"])
             for value in node.values():
                 walk(value)
@@ -225,6 +235,30 @@ class ApiNamingTest(SimpleTestCase):
             if not SNAKE_CASE.match(name) and name not in LEGACY_CAMEL_CASE_FIELDS
         }
         self.assertEqual(sorted(bad), [])
+
+    def test_header_and_cookie_params_are_exempt_from_snake_case(self) -> None:
+        # HTTP headers and cookies follow their own naming conventions
+        # (X-Vault-Token, etc.); only query/path params and properties are
+        # checked, so a new header param must not fail the suite.
+        document = {
+            "paths": {
+                "/x": {
+                    "get": {
+                        "parameters": [
+                            {"in": "header", "name": "X-Vault-Token"},
+                            {"in": "cookie", "name": "sessionId"},
+                            {"in": "query", "name": "page_size"},
+                            {"in": "path", "name": "photo_id"},
+                        ]
+                    }
+                }
+            },
+            "components": {"schemas": {"A": {"properties": {"created_at": {}}}}},
+        }
+        self.assertEqual(
+            sorted(openapi_names(document)),
+            ["created_at", "page_size", "photo_id"],
+        )
 
     def test_views_write_no_camel_case_dict_keys(self) -> None:
         found = project_dict_keys()

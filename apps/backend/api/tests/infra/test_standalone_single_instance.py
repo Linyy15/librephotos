@@ -430,6 +430,15 @@ def fake_pystray():
 
 
 class TrayTest(SimpleTestCase):
+    def setUp(self) -> None:
+        # Pin the tray to English: its labels follow the Windows display
+        # language, and this machine is Chinese, so without the override the
+        # status text gets translated and the English assertions below fail.
+        # test_tray_language covers the zh behaviour separately.
+        self._env = patch.dict(os.environ, {"LIBREPHOTOS_TRAY_LANGUAGE": "en"})
+        self._env.start()
+        self.addCleanup(self._env.stop)
+
     def tray(self, on_quit=lambda: None):
         from librephotos.tray import Tray
 
