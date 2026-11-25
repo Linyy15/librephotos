@@ -2216,6 +2216,7 @@
     "updatecheck_locked": "Turned off by the server configuration: <code>UPDATE_CHECK=false</code>. Change it in your compose or .env file and restart to use it.",
     "updatecheck_off": "Off. LibrePhotos does not contact github.com.",
     "updatecheck_development": "Development build (commit {{hash}}): there is no release to compare, so nothing is checked.",
+    "updatecheck_local": "Local build ({{current}}): official updates are off, so nothing is downloaded over it. Install a newer local release over this folder by hand.",
     "updatecheck_not_checked": "Not checked yet. The first check runs in the background.",
     "updatecheck_failed": "The last check, {{when}}, failed ({{error}}). LibrePhotos tries again tomorrow.",
     "updatecheck_up_to_date": "Up to date: {{current}} is the newest release. Checked {{when}}.",

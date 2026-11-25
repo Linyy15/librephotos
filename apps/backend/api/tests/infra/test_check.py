@@ -61,3 +61,37 @@ class CheckTest(SimpleTestCase):
             _make_db(data / "db" / "librephotos.sqlite3")
             with patch.object(check, "_free_gb", return_value=0.5):
                 self.assertEqual(check.run(str(data)), 1)
+
+    def test_a_local_build_says_updates_are_manual(self):
+        import contextlib
+        import io
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            (data / "db").mkdir(parents=True)
+            _make_db(data / "db" / "librephotos.sqlite3")
+            root = Path(tmp) / "root"
+            root.mkdir()
+            (root / "LOCAL_VERSION.txt").write_text("1.6.0.30", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check.run(str(data), str(root))
+        self.assertIn("Update path : manual (local build", out.getvalue())
+
+    def test_an_official_version_says_nothing_about_manual_updates(self):
+        import contextlib
+        import io
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            (data / "db").mkdir(parents=True)
+            _make_db(data / "db" / "librephotos.sqlite3")
+            root = Path(tmp) / "root"
+            root.mkdir()
+            (root / "LOCAL_VERSION.txt").write_text("1.6.0", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check.run(str(data), str(root))
+        self.assertNotIn("Update path", out.getvalue())

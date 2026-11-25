@@ -19,6 +19,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from librephotos.versioning import is_local_build
+
 VERSION_FILE = "LOCAL_VERSION.txt"
 BUILD_INFO_FILE = "build_info.json"
 DB_RELATIVE = Path("db") / "librephotos.sqlite3"
@@ -87,6 +89,9 @@ def run(data_dir: str, root: str | None = None) -> int:
 
     version = _read_version(Path(root) if root else Path(sys.executable).parent)
     print(f"Version     : {version or '(unknown)'}")
+    if is_local_build(version):
+        # 1.6.0.22: a local fork build does not follow the official updater.
+        print("Update path : manual (local build; official auto-update is off)")
     print(f"Data dir    : {data}")
 
     if not data.is_dir():

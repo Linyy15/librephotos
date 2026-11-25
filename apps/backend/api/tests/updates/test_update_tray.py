@@ -201,6 +201,10 @@ class CheckAnswerTest(TestCase):
         site_config.UPDATE_CHECK = True
         with override_settings(IMAGE_TAG="dev"):
             self.assertIn("development build", self.answer()[1])
+        with override_settings(IMAGE_TAG="1.6.0.30"):
+            # 1.6.0.22: a local fork build is not a development build.
+            self.assertIn("local build", self.answer()[1])
+            self.assertNotIn("development build", self.answer()[1])
 
     def test_a_skipped_release_is_still_named_when_asked(self):
         check_for_updates(session_answering())
@@ -212,6 +216,16 @@ class CheckAnswerTest(TestCase):
 
 
 class TrayMenuTest(TestCase):
+    def setUp(self):
+        # The tray's labels follow the Windows display language; pin English so
+        # the label assertions do not depend on the machine (test_tray_language
+        # covers the zh behaviour).
+        import os
+
+        self._env = patch.dict(os.environ, {"LIBREPHOTOS_TRAY_LANGUAGE": "en"})
+        self._env.start()
+        self.addCleanup(self._env.stop)
+
     def tray(self):
         from librephotos.tray import Tray
 

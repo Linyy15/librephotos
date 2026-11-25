@@ -38,6 +38,7 @@ from .check import (
     AVAILABLE,
     DEVELOPMENT,
     FAILED,
+    LOCAL,
     LOCKED,
     NOT_CHECKED,
     OFF,
@@ -139,6 +140,11 @@ CHECK_ANSWERS: dict[str, Notice] = {
     DEVELOPMENT: (
         "Update checks are off",
         "This is a development build, which has no release to compare.",
+    ),
+    LOCAL: (
+        "Update checks are off",
+        "This is a local build of LibrePhotos ({current}). Official updates are"
+        " off: a newer local release is copied over the program folder by hand.",
     ),
 }
 

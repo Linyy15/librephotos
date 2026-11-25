@@ -31604,7 +31604,7 @@
           },
           "status": {
             "type": "string",
-            "description": "locked, off, development (no version to compare), not_checked, failed, up_to_date, available or skipped"
+            "description": "locked, off, local (a local fork build, updated by hand), development (no version to compare), not_checked, failed, up_to_date, available or skipped"
           },
           "current": {
             "type": "string",

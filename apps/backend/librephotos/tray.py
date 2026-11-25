@@ -150,11 +150,6 @@ class Tray:
                 ),
                 *lan_items,
                 pystray.MenuItem(
-                    self._autostart_text,
-                    toggle_autostart,
-                    visible=self._autostart_shown,
-                ),
-                pystray.MenuItem(
                     self._update_text,
                     lambda icon, item: self._run_update(),
                     visible=self._update_shown,
@@ -167,6 +162,11 @@ class Tray:
                 ),
                 pystray.MenuItem(menu_text("Open data folder"), open_folder(data_folder)),
                 pystray.MenuItem(menu_text("Open logs"), open_folder(logs_folder)),
+                pystray.MenuItem(
+                    self._autostart_text,
+                    toggle_autostart,
+                    visible=self._autostart_shown,
+                ),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem(menu_text("Quit LibrePhotos"), quit_app),
             ),

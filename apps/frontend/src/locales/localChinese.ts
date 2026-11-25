@@ -52,6 +52,10 @@ const overlay = {
     unlockedExplanation: "这些相册不会出现在时间线、相册、搜索或共享里，没有口令就打不开。",
   },
   mediafilter: { title: "媒体类型", photos: "仅照片", videos: "仅视频" },
+  sitesettings: {
+    updatecheck_local:
+      "本地定制版 {{current}}：官方更新检查已关闭，不会下载官方版本覆盖本地改动。新版本请手动覆盖安装。",
+  },
   selectionactions: {
     removefromalbum: "仅移出相册…",
     removephotostitle_one: "从「{{title}}」移出 {{count}} 项？",
