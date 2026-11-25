@@ -386,10 +386,10 @@ export const VideoPlayer = memo(function VideoPlayer({
             position: "absolute",
             inset: 0,
             zIndex: 1,
-            backgroundImage: posterUrl ? `url(${posterUrl})` : undefined,
-            backgroundSize: "contain",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
+            // A faint scrim, never an opaque poster: the <video> element under
+            // it already shows the poster (or the first frame), and a covering
+            // layer hid the picture while a paused video loaded (1.6.0.25).
+            background: "var(--app-scrim-black-25)",
             borderRadius: "8px",
           }}
         >
