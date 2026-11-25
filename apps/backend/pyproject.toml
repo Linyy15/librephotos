@@ -127,6 +127,13 @@ allow-star-arg-any = true
 # The update's folder swap: it starts the new release with the environment
 # the old one was started with (issue #2788).
 "librephotos/updater.py" = ["TID251"]
+# The notification-area icon: it is the GUI integration layer, so it reads
+# BASE_DATA for the autostart command and pipes the LAN address to clip.exe
+# (1.6.0.20). No Django or external-tool paths here.
+"librephotos/tray.py" = ["TID251", "PLR0913"]
+# It writes CSRF_TRUSTED_ORIGINS into the environment before Django imports
+# the settings, so the value is set when settings.py evaluates it (1.6.0.20).
+"librephotos/lan.py" = ["TID251"]
 # They pick DJANGO_SETTINGS_MODULE from DEBUG before any settings exist.
 "manage.py" = ["TID251"]
 "librephotos/wsgi.py" = ["TID251"]

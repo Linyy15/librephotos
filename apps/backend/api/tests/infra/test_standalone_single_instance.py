@@ -215,7 +215,7 @@ class StartupStatusTest(SimpleTestCase):
             patch.object(standalone, "check_port"),
             patch.object(standalone, "_take_children_down_with_us"),
             patch.object(
-                startup, "show_tray", side_effect=lambda url: order.append("tray")
+                startup, "show_tray", side_effect=lambda url, **_: order.append("tray")
             ),
             patch.object(
                 startup,

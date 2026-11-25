@@ -10,18 +10,24 @@ update that was minutes of nothing, and users double-clicked again.
 Once the server runs, the menu also has Check for updates, and an update
 item while a newer release is known: it downloads it, then restarts into it
 (#2311, #2788, api/updates/tray.py).
+
+1.6.0.20 (LAN sharing): when the server binds the LAN the tray shows the
+LAN address, can copy it to the clipboard, offers a firewall-help message
+box, and can toggle Windows "run at logon" (HKCU Run key) so the phone keeps
+reaching LibrePhotos after a reboot.
 """
 
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import threading
 import webbrowser
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from librephotos.tray_text import menu_text, status_text
+from librephotos.tray_text import menu_text, status_text, tr
 
 if TYPE_CHECKING:
     import pystray
@@ -32,6 +38,24 @@ APP_NAME = "LibrePhotos"
 _TOOLTIP_LIMIT = 127
 # How long a notification waits for the icon to be shown at all.
 _SHOWN_TIMEOUT_SECONDS = 5.0
+
+_FIREWALL_HELP = tr(
+    (
+        "If your phone cannot open LibrePhotos, Windows Firewall is probably "
+        "blocking it.\n\n"
+        "Open Windows Security -> Firewall & network protection -> "
+        "Allow an app through firewall -> Change settings -> find LibrePhotos "
+        "(or librephotos.exe) and tick Private.\n\n"
+        "Then open the LAN address from the tray menu on your phone."
+    ),
+    (
+        "如果手机打不开 LibrePhotos，多半是 Windows 防火墙拦截了。\n\n"
+        "打开：Windows 安全中心 -> 防火墙和网络保护 -> "
+        "允许应用通过防火墙 -> 更改设置 -> 找到 LibrePhotos（或 librephotos.exe），"
+        "勾选「专用」。\n\n"
+        "然后在手机上打开托盘菜单里的局域网地址。"
+    ),
+)
 
 
 def tray_image(candidates: tuple[str, ...]) -> Image.Image:
@@ -48,9 +72,10 @@ class Tray:
     """The icon, its status line and its menu.
 
     Menu: the status (greyed), Open LibrePhotos (the default, a plain click),
-    the update item (while a newer release is known), Check for updates
-    (once Django is set up), Open data folder, Open logs, Quit LibrePhotos.
-    Every method is safe to call from any thread.
+    the LAN section (when bound to the LAN), the autostart toggle, the update
+    item (while a newer release is known), Check for updates (once Django is
+    set up), Open data folder, Open logs, Quit LibrePhotos. Every method is
+    safe to call from any thread.
     """
 
     def __init__(
@@ -60,6 +85,7 @@ class Tray:
         status: str,
         on_quit: Callable[[], None],
         folders: tuple[str, str],
+        lan_urls: list[str] | None = None,
     ) -> None:
         import pystray
 
@@ -67,8 +93,11 @@ class Tray:
         self._status = status
         self._update_label: str | None = None
         self._update_action: Callable[[], None] | None = None
-        self._on_check_updates: Callable[[], None] | None = None
+        self._on_check_updates: Callable[[], None] = None
         self._shown = threading.Event()
+        self._lan_urls = list(lan_urls or [])
+        self._autostart = self._read_autostart()
+        self._on_quit = on_quit
         data_folder, logs_folder = folders
 
         def open_folder(path: str) -> Callable[[object, object], None]:
@@ -79,9 +108,33 @@ class Tray:
 
             return open_it
 
+        def copy_lan(icon: object, item: object) -> None:
+            if self._lan_urls:
+                self._copy_to_clipboard(self._lan_urls[0])
+
+        def firewall_help(icon: object, item: object) -> None:
+            self._show_firewall_help()
+
+        def toggle_autostart(icon: object, item: object) -> None:
+            self._toggle_autostart()
+
         def quit_app(icon: pystray.Icon, item: pystray.MenuItem) -> None:
             on_quit()
             icon.stop()
+
+        lan_items: list[object] = []
+        if self._lan_urls:
+            primary = self._lan_urls[0]
+            lan_items = [
+                pystray.MenuItem(
+                    lambda item, addr=primary: menu_text("LAN address: ") + addr,
+                    None,
+                    enabled=False,
+                ),
+                pystray.MenuItem(menu_text("Copy LAN address"), copy_lan),
+                pystray.MenuItem(menu_text("Firewall help"), firewall_help),
+                pystray.Menu.SEPARATOR,
+            ]
 
         self.icon = pystray.Icon(
             "librephotos",
@@ -94,6 +147,12 @@ class Tray:
                     menu_text("Open LibrePhotos"),
                     lambda icon, item: webbrowser.open(url),
                     default=True,
+                ),
+                *lan_items,
+                pystray.MenuItem(
+                    self._autostart_text,
+                    toggle_autostart,
+                    visible=self._autostart_shown,
                 ),
                 pystray.MenuItem(
                     self._update_text,
@@ -122,7 +181,10 @@ class Tray:
         self._shown.set()
 
     def _tooltip(self) -> str:
-        return f"{APP_NAME}: {self._status}"[:_TOOLTIP_LIMIT]
+        text = f"{APP_NAME}: {self._status}"
+        if self._lan_urls:
+            text = f"{text} | LAN {self._lan_urls[0]}"
+        return text[:_TOOLTIP_LIMIT]
 
     @property
     def status(self) -> str:
@@ -186,6 +248,65 @@ class Tray:
         """A Windows notification ("toast") from the icon."""
         self._shown.wait(_SHOWN_TIMEOUT_SECONDS)
         self.icon.notify(message, title)
+
+    # --- 1.6.0.20 LAN sharing helpers ---
+
+    @staticmethod
+    def _read_autostart() -> bool:
+        from librephotos import autostart
+
+        return autostart.is_enabled()
+
+    def _autostart_text(self, item: object) -> str:
+        if self._autostart:
+            return menu_text("Stop starting LibrePhotos when Windows starts")
+        return menu_text("Start LibrePhotos when Windows starts")
+
+    def _autostart_shown(self, item: object) -> bool:
+        # Only meaningful once the binary path is known (compiled build); from
+        # source the toggle is harmless but hidden to avoid confusing devs.
+        from librephotos.standalone import standalone_executable
+
+        return standalone_executable() is not None
+
+    def _copy_to_clipboard(self, text: str) -> None:
+        if sys.platform != "win32":
+            return
+        try:
+            with subprocess.Popen(
+                ["clip.exe"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            ) as proc:
+                proc.communicate(text.encode("utf-16le"))
+        except OSError:
+            pass
+
+    def _show_firewall_help(self) -> None:
+        if sys.platform != "win32":
+            return
+        import ctypes
+
+        info = 0x40
+        ctypes.windll.user32.MessageBoxW(None, _FIREWALL_HELP, APP_NAME, info)
+
+    def _toggle_autostart(self) -> None:
+        from librephotos import autostart
+        from librephotos.standalone import standalone_executable
+
+        exe = standalone_executable()
+        if exe is None:
+            return
+        lan = bool(self._lan_urls)
+        if self._autostart:
+            autostart.disable()
+            self._autostart = False
+        else:
+            data_dir = os.environ.get("BASE_DATA")
+            autostart.enable(exe, data_dir, lan=lan)
+            self._autostart = True
+        self.icon.update_menu()
 
     def stop(self) -> None:
         self.icon.stop()

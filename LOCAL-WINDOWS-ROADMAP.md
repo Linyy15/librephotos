@@ -60,6 +60,7 @@
 | 1.6.0.17 | 中文排版观感：主题 fontFamily 前置系统中文字体（微软雅黑/PingFang/Noto CJK），全局 `text-autospace` 让中英数字混排自动留间隙、`text-spacing-trim` 修正行首标点；全 UI 走查 |
 | 1.6.0.18 | GPU 基准：真实图库子集（100 张）实测 CUDA vs WebGPU vs CPU（openclip 视觉编码器）；结论见下，本版不改二进制 |
 | 1.6.0.19 | GPU 落地：默认 provider 改为 `CUDA → CPU`，WebGPU 改为 `ONNX_PROVIDERS` 显式 opt-in（修正了发布包默认走 WebGPU 比 CPU 慢 8–37 倍的性能回归）；`IMAGE_BATCH_SIZE` 16→8 避开 8GB 卡 batch=16 退化区；插件保留随包 |
+| 1.6.0.20 | 局域网共享：`LIBREPHOTOS_LAN=1` 绑 `0.0.0.0`；`librephotos/lan.py` 在 Django 加载前自动把本机局域网 IP 写进 `CSRF_TRUSTED_ORIGINS`（手机 POST 不再 403，是唯一缺口）；托盘显示局域网地址/复制/防火墙帮助/开机自启切换（HKCU Run key）；手机端到端为用户执行项 |
 
 1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。以后安装目录一律放在工作区之外（如 `D:\librephotos-app\`），发布 zip 本身不带标签。
 

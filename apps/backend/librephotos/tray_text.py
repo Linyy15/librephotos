@@ -43,6 +43,13 @@ MENU = {
     "Open data folder": "打开数据文件夹",
     "Open logs": "打开日志",
     "Quit LibrePhotos": "退出 LibrePhotos",
+    # 1.6.0.20 LAN sharing
+    "LAN address: ": "局域网地址：",
+    "Copy LAN address": "复制局域网地址",
+    "Open on this phone/device": "在本机/其他设备打开",
+    "Firewall help": "防火墙帮助",
+    "Start LibrePhotos when Windows starts": "开机自启 LibrePhotos",
+    "Stop starting LibrePhotos when Windows starts": "取消开机自启 LibrePhotos",
 }
 
 _STATUS_PREFIXES = (

@@ -634,7 +634,7 @@ class Startup:
     def cancelled(self) -> bool:
         return self._cancelled.is_set()
 
-    def show_tray(self, url: str, status: str = STATUS_STARTING) -> None:
+    def show_tray(self, url: str, status: str = STATUS_STARTING, lan_urls: list[str] | None = None) -> None:
         """The notification area icon (Windows only; nothing elsewhere)."""
         if sys.platform != "win32" or self.tray is not None:
             return
@@ -647,6 +647,7 @@ class Startup:
                 status,
                 self.quit,
                 (os.environ["BASE_DATA"], os.environ["BASE_LOGS"]),
+                lan_urls=lan_urls,
             )
         except Exception as error:
             # pystray missing, no desktop session: LibrePhotos runs anyway.
@@ -1008,6 +1009,10 @@ def run_server(
     startup = startup or Startup()
     shown_host = "localhost" if host in ("0.0.0.0", "::") else host
     url = f"http://{shown_host}:{port}/"
+    # 1.6.0.20: the LAN addresses to advertise in the tray when bound to the LAN.
+    from librephotos import lan
+
+    lan_urls = lan.lan_urls(port) if lan.binds_lan(host) else []
     data_dir = os.environ["BASE_DATA"]
     # Held until this process ends; the OS drops it then, however it ends.
     lock = instance_lock.acquire(data_dir, url)
@@ -1027,7 +1032,7 @@ def run_server(
     # still not ours to take (#2323): say so before doing any work.
     check_port(host, port)
     if tray:
-        startup.show_tray(url)
+        startup.show_tray(url, lan_urls=lan_urls)
     startup.show_page(host, port)
     if open_browser:
         webbrowser.open(url)
@@ -1349,6 +1354,12 @@ def main(argv: list[str] | None = None) -> None:
         startup = Startup()
         startup.launch = launch
         try:
+            # 1.6.0.20: write CSRF_TRUSTED_ORIGINS (loopback + LAN) before any
+            # Django import, so the settings evaluate it and the migrate /
+            # startup child processes inherit it. Phones POST from a LAN origin.
+            from librephotos import lan
+
+            lan.configure(args.host, args.port)
             run_server(
                 args.host, args.port, not args.no_browser, not args.no_tray, startup
             )
