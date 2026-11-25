@@ -2648,6 +2648,10 @@
   "storagetooltip": "{{usedstorage}} of {{totalstorage}} used",
   "storagedisk": "Disk {{label}}",
   "storageunavailable": "Disk unavailable",
+  "library.offline.title": "A photo folder is unavailable",
+  "library.offline.text_one": "{{folders}} cannot be read right now. Its photos are kept; plug the disk back in and scan again.",
+  "library.offline.text_other": "{{count}} folders cannot be read right now: {{folders}}. Their photos are kept; plug the disks back in and scan again.",
+  "library.offline.rescan": "Scan again",
   "version": "Version: {{version}}",
   "largefiles": {
     "title": "Largest files",

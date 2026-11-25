@@ -1,0 +1,5 @@
+/* Under the app shell's header, over the page: the library's disk is not there right now. */
+.banner {
+  border-radius: 0;
+  border-width: 0 0 1px 0;
+}

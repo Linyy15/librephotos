@@ -4,7 +4,9 @@ import { DateTime } from "luxon";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useFetchCountStatsQuery } from "../../api_client/stats/hooks/useFetchCountStatsQuery";
+import { useFormatLocale } from "../../hooks/useFormatLocale";
 import { TRANSLATE_LINK } from "../../uiConstants";
+import { formatCount } from "../../util/formatCount";
 import { CLOUD_PRICES_CHECKED, librarySize, plansFor, planSize, usd } from "./cloudPrices";
 import { SupportButtons } from "./SupportButtons";
 import classes from "./ThankYouModal.module.css";
@@ -38,10 +40,10 @@ function Stat({ value, label }: Readonly<{ value: string; label: string }>) {
 
 /** What keeping the library in a commercial cloud would cost, plan for plan; nothing for a free tier. */
 function CloudPrices({ bytes }: Readonly<{ bytes: number }>) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useFormatLocale();
   const plans = plansFor(bytes);
   if ((plans[0]?.yearlyUsd ?? 0) === 0) return null;
-  const locale = i18n.language;
   return (
     <Paper withBorder radius="md" className={classes.prices} data-testid="cloud-prices">
       <Group justify="space-between" gap="xs" className={classes.pricesHeader}>
@@ -83,9 +85,9 @@ function CloudPrices({ bytes }: Readonly<{ bytes: number }>) {
  * of its links, remembers that it was seen.
  */
 export function ThankYouModal({ onClose }: ThankYouModalProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useFormatLocale();
   const { data: stats } = useFetchCountStatsQuery();
-  const number = new Intl.NumberFormat(i18n.language);
   return (
     <Modal
       opened
@@ -111,10 +113,10 @@ export function ThankYouModal({ onClose }: ThankYouModalProps) {
         </Text>
         {stats ? (
           <SimpleGrid cols={{ base: 1, xs: 3 }} spacing="xs">
-            <Stat value={number.format(stats.num_photos)} label={t("support.thankyou.photos")} />
-            <Stat value={number.format(stats.num_people)} label={t("support.thankyou.people")} />
+            <Stat value={formatCount(stats.num_photos, locale)} label={t("support.thankyou.photos")} />
+            <Stat value={formatCount(stats.num_people, locale)} label={t("support.thankyou.people")} />
             {stats.num_places === undefined ? null : (
-              <Stat value={number.format(stats.num_places)} label={t("support.thankyou.places")} />
+              <Stat value={formatCount(stats.num_places, locale)} label={t("support.thankyou.places")} />
             )}
           </SimpleGrid>
         ) : null}

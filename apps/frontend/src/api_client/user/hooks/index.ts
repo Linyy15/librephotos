@@ -10,3 +10,4 @@ export * from "./useUpdateAvatarMutation";
 export * from "./useUpdateUserMutation";
 export * from "./useUpdateUserScanDirectoryMutation";
 export * from "./usePhotoOrder";
+export * from "./useOwnLibraryFoldersPolling";

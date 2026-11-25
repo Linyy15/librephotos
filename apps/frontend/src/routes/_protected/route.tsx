@@ -4,6 +4,7 @@ import React from "react";
 import { useIsAuthenticatedQuery } from "../../api_client/auth";
 import { ErrorReportingPrompt } from "../../components/errorReports/ErrorReportingPrompt";
 import { LoggedOutHome } from "../../components/gallery/LoggedOutHome";
+import { LibraryOfflineBanner } from "../../components/libraryfolders/LibraryOfflineBanner";
 import shellClasses from "../../components/menubars/AppShellChrome.module.css";
 import { FooterMenu } from "../../components/menubars/FooterMenu";
 import { SideMenuNarrow } from "../../components/menubars/SideMenuNarrow";
@@ -64,6 +65,9 @@ function AppShellProtected() {
                   <SideMenuNarrow />
                 </AppShell.Navbar>
                 <AppShell.Main>
+                  {/* A disk that is unplugged, over every page: the scan skips that folder and
+                      keeps its photos, and this says so instead of leaving a silent gap. */}
+                  <LibraryOfflineBanner />
                   <div className={shellClasses.content}>
                     <Outlet />
                   </div>
