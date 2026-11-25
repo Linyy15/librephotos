@@ -46,6 +46,7 @@
 | 1.6.0.11 | 安全增量补扫：扫描失败按四类计数（读不到/已消失/格式不支持/可重试）记入 `result.error_kinds`，任务页「部分失败」按类别说明；补扫只处理差异（按 `indexed_mtime_ns` 比较，1.6.0.11 前已具备） |
 | 1.6.0.12 | 队列可见性：`/api/rqavailable/` 新增 `queue_waiting` 与 `queue_by_type`（ORM 队列按 job_id 反查类型），设置页忙碌提示显示积压数量；取消后自动刷新（此前已具备） |
 | 1.6.0.13 | 入库即显示：缩略图行创建时写方形占位比例 `Thumbnail.PLACEHOLDER_ASPECT_RATIO`，照片立刻出现在网格；渲染后由真实比例替换，失败则停在占位但**不再隐藏**；`backfill_missing_aspect_ratios` 同时重试占位值。哈希逻辑未改动 |
+| 1.6.0.14 | 深扫入队顺序原生化（`api/jobs/file_order.py`）：≥300MB 任务入队后 lock 推后、20 秒步进、上限 20 分钟（参数同 tune_queue.py），小文件自然在前；`enqueue_task_later` 承载延迟，worker 只取 lock 已过期的任务 |
 
 1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。以后安装目录一律放在工作区之外（如 `D:\librephotos-app\`），发布 zip 本身不带标签。
 

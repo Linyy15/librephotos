@@ -32,7 +32,7 @@ import inspect
 import logging
 import uuid
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import NamedTuple
 
 from django.db import IntegrityError, transaction
@@ -234,6 +234,49 @@ def enqueue_task(func: TaskFunc, *args: object, **kwargs: object) -> None:
     maintenance work. django-q options such as ``group=`` pass through.
     """
     AsyncTask(func, *args, **kwargs).run()
+
+
+def enqueue_task_later(
+    func: TaskFunc, *args: object, delay_seconds: int, **kwargs: object
+) -> None:
+    """Queue ``func(*args, **kwargs)``, held back for ``delay_seconds``.
+
+    A worker takes it only after that long: the ORM broker hands out a task
+    whose ``lock`` is in the past, so the queued row is pushed that far forward.
+    A scan uses this to keep one large video from blocking every photo behind
+    it (``api.jobs.file_order``).
+
+    Separate from ``enqueue_task`` on purpose: its keyword arguments are the
+    task's own, and a ``delay_seconds`` there would be taken as one of them.
+    """
+    task = AsyncTask(func, *args, **kwargs)
+    task_id = task.run()
+    if task_id:
+        _hold_back(str(task_id), delay_seconds)
+
+
+def _hold_back(task_id: str, delay_seconds: int) -> None:
+    """Move a queued task's lock into the future, so no worker takes it yet.
+
+    ``OrmQ.key`` is the queue's name, not the task's id, so the row is found by
+    opening each queued payload and comparing its id -- the same walk
+    ``remove_queued_tasks`` does, and bounded by ``Q_CLUSTER["queue_limit"]``.
+    """
+    try:
+        for queued in OrmQ.objects.filter(
+            lock__gte=timezone.now() - timedelta(minutes=1)
+        ):
+            try:
+                if str(queued.task.get("id")) == task_id:
+                    queued.lock = timezone.now() + timedelta(seconds=delay_seconds)
+                    queued.save(update_fields=["lock"])
+                    return
+            except Exception:
+                logger.exception("Could not read queued task %s", queued.id)
+    except Exception:
+        # The task then runs at once, which is what would have happened
+        # without the ordering; never fail a scan over it.
+        logger.exception("Could not hold back queued task %s", task_id)
 
 
 def schedule_once(func: str, *args: object, at: datetime) -> None:

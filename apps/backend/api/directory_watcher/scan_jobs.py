@@ -50,7 +50,14 @@ from api.directory_watcher.utils import (
     walk_directory,
     walk_files,
 )
-from api.jobs.queue import JobStep, enqueue_chain, enqueue_followup, enqueue_task
+from api.jobs import file_order
+from api.jobs.queue import (
+    JobStep,
+    enqueue_chain,
+    enqueue_followup,
+    enqueue_task,
+    enqueue_task_later,
+)
 from api.metadata import takeout
 from api.metadata.reader import existing_sidecars
 from api.mime import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, extension
@@ -304,7 +311,14 @@ def photo_scanner(
     ):
         # Queue processing for this file. Metadata is queued here without grouping on purpose,
         # because grouping is managed at the higher-level scan phase to ensure images complete first.
-        enqueue_task(handle_new_image, user, path, job_id)
+        # A large video is held back so it cannot block the photos behind it (1.6.0.14).
+        delay = file_order.delay_seconds(path)
+        if delay:
+            enqueue_task_later(
+                handle_new_image, user, path, job_id, delay_seconds=delay
+            )
+        else:
+            enqueue_task(handle_new_image, user, path, job_id)
     else:
         update_scan_counter(job_id)
 
@@ -805,6 +819,9 @@ def scan_photos(
     # Only a list of files is ever forced: a forced walk would read the whole
     # library again without being a full scan.
     force_files = force_files and bool(scan_files)
+    # Each scan holds its own large files back from the first step again
+    # (1.6.0.14); the counter would otherwise carry over from the last one.
+    file_order.reset()
     thumbnail_dirs = [
         os.path.join(settings.MEDIA_ROOT, "square_thumbnails_small"),
         os.path.join(settings.MEDIA_ROOT, "square_thumbnails"),
