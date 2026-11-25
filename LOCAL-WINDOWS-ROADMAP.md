@@ -58,7 +58,36 @@
 | 1.6.0.15 | 中文术语定稿：导航「图库」、计数「照片和视频」、单条按类型、设置保持「扫描目录」；补齐导航「大文件/私密空间」回落英文的键；术语表写入路线图 |
 | 1.6.0.16 | 词条覆盖率 100%（补齐 largefiles/vault/selectionactions 共 46 个缺失键）；报错 toast 汉化：`api_client/translateServerMessage.ts` 按 backend `serverCode`/精确消息映射 71 条，仅 zh_Hans 替换，英文与其它语言保持原文 |
 | 1.6.0.17 | 中文排版观感：主题 fontFamily 前置系统中文字体（微软雅黑/PingFang/Noto CJK），全局 `text-autospace` 让中英数字混排自动留间隙、`text-spacing-trim` 修正行首标点；全 UI 走查 |
+| 1.6.0.18 | GPU 基准：真实图库子集（100 张）实测 CUDA vs WebGPU vs CPU（openclip 视觉编码器）；结论见下，本版不改二进制 |
 
 1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。以后安装目录一律放在工作区之外（如 `D:\librephotos-app\`），发布 zip 本身不带标签。
+
+## GPU 基准（1.6.0.18 实测）
+
+机型：RTX 3070 8GB，驱动 610.60，Windows，ONNX Runtime 1.31.1。模型：`openclip_vitb32/visual.onnx`（扫描主负载，335 MB）。输入：真实图库的 100 张照片，224×224，ImageNet 归一化；每个 provider 独立进程、先暖机再计时。脚本与原始日志在 `.local-build\gpu_benchmark*.py`、`bench-results*.log`（未入库）。
+
+**单图（batch=1）每图耗时，越小越好：**
+
+| Provider | 耗时 | 相对 CPU |
+|---|---|---|
+| **CPU** | **27 ms** | 基准 |
+| CUDA（暖机后） | 3.9 ms | 快 7× |
+| CUDA（冷启动首次） | 708 ms | 慢 26×（模型编译一次性成本） |
+| WebGPU | 731 ms | 慢 27× |
+
+**批处理每图耗时（生产侧车 `IMAGE_BATCH_SIZE = 16`，最右列是真实负载）：**
+
+| batch | 1 | 4 | 8 | 16 | 32 |
+|---|---|---|---|---|---|
+| CPU | 30 ms | 25 ms | 21 ms | 20 ms | 20 ms |
+| CUDA | 3.9 ms | 2.6 ms | 2.1 ms | **101 ms** ⚠ | 94 ms ⚠ |
+| WebGPU | 737 ms | 258 ms | 251 ms | 249 ms | 199 ms |
+
+### 结论
+
+1. **WebGPU 在这台机器上全程比 CPU 慢 8–37 倍**（200–740 ms vs 20–30 ms）。当前发布包只带普通 `onnxruntime` + WebGPU 插件、不带 `onnxruntime-gpu`，所以 `DEFAULT_PROVIDERS = (CUDA, WebGPU, CPU)` 实际命中 WebGPU——**发布包的 ML 推理比纯 CPU 还慢一个数量级**，这是真实的性能回归。
+2. **CUDA 在 batch ≤ 8 时比 CPU 快 7–15 倍**（2–4 ms），但 8GB 卡在 batch = 16/32 出现退化（94–101 ms，比 batch=8 慢 50 倍、比 CPU 慢 5 倍；显存 6.5/8 GB，疑似回退/抖动）。生产侧车 `IMAGE_BATCH_SIZE = 16` 正好落在不稳定区，即使装了 onnxruntime-gpu 也不能无脑开。
+3. **1.6.0.19 落地决策**：默认 provider 改为 `CUDA → CPU`，WebGPU 退为通过 `ONNX_PROVIDERS` 显式 opt-in。这样装了 onnxruntime-gpu 的 NVIDIA 机器走 CUDA（快），其余机器走 CPU（27 ms，比当前 WebGPU 快一个数量级）；想试 WebGPU 的用户可自行设置环境变量。同时评估把 `IMAGE_BATCH_SIZE` 降到 8 以避开 8GB 卡的退化区（需验证质量与吞吐）。
+4. 本结论基于一台 8GB 卡；WebGPU 的 D3D12 后端在更高版本 ort 或 AMD/Intel 核显上表现可能不同。opt-in 默认是保守且可验证的选择，不锁死未来。
 
 每个版本都在 `D:\librephotos\发布\` 下带着 zip、SHA256 和发行说明；冒烟测试与针对功能的端到端脚本见 `.local-build\`（未入库）。构建中间文件的清理时机与保留清单见 `D:\librephotos\本地版本说明.md`。
