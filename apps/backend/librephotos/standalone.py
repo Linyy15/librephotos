@@ -63,7 +63,7 @@ CONSOLE_LOG_NAME = "console.log"
 # The previous start's console.log, kept so a failed start can still be
 # explained after the next attempt (#2316).
 PREVIOUS_CONSOLE_LOG_NAME = "console.previous.log"
-SUBCOMMANDS = ("run", "manage", "service", "finish-update")
+SUBCOMMANDS = ("run", "manage", "service", "finish-update", "check")
 # Written next to the binary by scripts/build_standalone.py: the release and
 # commit it was built from, which the Docker images get from build arguments.
 BUILD_INFO_NAME = "build_info.json"
@@ -1320,6 +1320,11 @@ def build_parser() -> argparse.ArgumentParser:
     finish.add_argument("--log", type=Path, required=True)
     finish.add_argument("--cwd", default="")
     finish.add_argument("--relaunch", default="[]")
+
+    sub.add_parser(
+        "check",
+        help="print an install/health report without starting the server",
+    )
     return parser
 
 
@@ -1345,6 +1350,12 @@ def main(argv: list[str] | None = None) -> None:
 
     launch = Launch.capture(argv)
     prepare_environment(args.data_dir, args.photos)
+
+    if args.command == "check":
+        # 1.6.0.21: post-install health report, no server, no Django import.
+        from librephotos import check as check_mod
+
+        raise SystemExit(check_mod.run(os.environ["BASE_DATA"], install_root()))
 
     if args.command == "manage":
         run_manage(args.argv)

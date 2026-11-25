@@ -134,6 +134,9 @@ allow-star-arg-any = true
 # It writes CSRF_TRUSTED_ORIGINS into the environment before Django imports
 # the settings, so the value is set when settings.py evaluates it (1.6.0.20).
 "librephotos/lan.py" = ["TID251"]
+# The `check` console command prints its health report to the terminal on
+# purpose, like standalone.py (1.6.0.21).
+"librephotos/check.py" = ["T20"]
 # They pick DJANGO_SETTINGS_MODULE from DEBUG before any settings exist.
 "manage.py" = ["TID251"]
 "librephotos/wsgi.py" = ["TID251"]
