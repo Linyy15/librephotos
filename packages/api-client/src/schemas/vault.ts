@@ -39,6 +39,12 @@ export const VaultItem = z.object({
   media_type: z.string(),
   size: z.number(),
   created_at: z.string(),
+  // The grid draws the still, the viewer plays the file (1.6.0.27). Both
+  // addresses are signed and expire, so an <img>/<video> needs no header;
+  // `thumb_url` is null for a file nothing could read a still from.
+  has_thumb: z.boolean(),
+  thumb_url: z.string().nullable(),
+  file_url: z.string(),
 });
 export type VaultItem = z.infer<typeof VaultItem>;
 

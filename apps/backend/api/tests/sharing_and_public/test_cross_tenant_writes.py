@@ -86,6 +86,18 @@ THIRD_PARTY_PREFIXES = ("api/django-admin/", "api/accounts/")
 # that matches no mutating or function route fails the test. Keep the reason
 # next to each entry.
 NOT_PHOTO_SCOPED = {
+    # The private space's own rows, never a Photo: every route is scoped to the
+    # requester's vault and its unlock grant, and another account is refused on
+    # each of them (api/tests/vault/test_vault_security.py, test_vault_media.py).
+    "api/vault/passphrase/": "the requester's own vault space, never a photo",
+    "api/vault/unlock/": "the requester's own vault space, never a photo",
+    "api/vault/lock/": "the requester's own vault space, never a photo",
+    "api/vault/albums/": "a vault album of the requester's own, never a photo",
+    "api/vault/albums/<int:album_id>/": "the requester's own vault album, never a photo",
+    "api/vault/albums/<int:album_id>/items/": (
+        "the requester's own vault album and item, never a photo"
+    ),
+    "api/vault/items/<int:item_id>/": "the requester's own vault item, never a photo",
     "api/user/": "sign-up creates a new account; touches no existing rows",
     "api/user/(?P<pk>[^/.]+)/": "PATCH is IsAdminOrSelf: staff or the account itself",
     "api/manage/user/(?P<pk>[^/.]+)/": "admin-only user management",

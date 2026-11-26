@@ -16024,6 +16024,46 @@
         }
       }
     },
+    "/api/vault/albums/{album_id}/": {
+      "delete": {
+        "operationId": "api_vault_albums_destroy",
+        "description": "Delete an album and everything in it (confirmed by the client).",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "path",
+            "name": "album_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/vault/albums/{album_id}/items/": {
       "get": {
         "operationId": "api_vault_albums_items_retrieve",
@@ -16139,9 +16179,65 @@
         }
       }
     },
-    "/api/vault/items/{item_id}/file/": {
+    "/api/vault/items/": {
       "get": {
-        "operationId": "api_vault_items_file_retrieve",
+        "operationId": "api_vault_items_retrieve",
+        "description": "Every item of the space, across albums: the \"All\" view (1.6.0.27).",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page number (default 1)."
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Rows per page (default 100, at most 1000)."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultItemPageResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/items/{item_id}/": {
+      "delete": {
+        "operationId": "api_vault_items_destroy",
+        "description": "Delete one item: its row, its file and its thumbnail.",
         "parameters": [
           {
             "in": "header",
@@ -16172,6 +16268,53 @@
           }
         ],
         "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/vault/items/{item_id}/file/": {
+      "get": {
+        "operationId": "api_vault_items_file_retrieve",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "sig",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The signature the item's file_url or thumb_url carries."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
           "200": {
             "content": {
               "application/octet-stream": {
@@ -16182,6 +16325,54 @@
               }
             },
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/items/{item_id}/thumb/": {
+      "get": {
+        "operationId": "api_vault_items_thumb_retrieve",
+        "description": "The item's still: what the album grid draws, a few kilobytes per tile.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vault-Token",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The grant from /api/vault/unlock/."
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "sig",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The signature the item's file_url or thumb_url carries."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "No response body"
           }
         }
       }
@@ -32695,15 +32886,28 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "has_thumb": {
+            "type": "boolean"
+          },
+          "thumb_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "file_url": {
+            "type": "string"
           }
         },
         "required": [
           "album_id",
           "created_at",
+          "file_url",
+          "has_thumb",
           "id",
           "media_type",
           "name",
-          "size"
+          "size",
+          "thumb_url"
         ]
       },
       "VaultSetPassphraseRequestRequest": {

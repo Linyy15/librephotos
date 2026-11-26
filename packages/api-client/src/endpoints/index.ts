@@ -3213,11 +3213,27 @@ export async function uploadVaultItem(
   return parseResponse(S.VaultUpload, res, "vault upload");
 }
 
-/** An item's bytes, fetched with the grant; the caller turns them into an object URL. */
-export async function fetchVaultItemBlob(client: ApiClient, itemId: number, token: string): Promise<Blob> {
-  return client.request<Blob>(`/vault/items/${itemId}/file/`, {
+/** Every item of the space, across albums: the "All" view (1.6.0.27). */
+export async function fetchVaultItems(client: ApiClient, token: string): Promise<S.VaultItem[]> {
+  const res = await client.request<unknown>("/vault/items/?page_size=200", {
     method: "GET",
-    responseType: "blob",
+    headers: vaultHeaders(token),
+  });
+  return parseResponse(S.VaultItemPage, res, "vault items").results;
+}
+
+/** Delete one item: its file and its still go with it. */
+export async function deleteVaultItem(client: ApiClient, itemId: number, token: string): Promise<void> {
+  await client.request<unknown>(`/vault/items/${itemId}/`, {
+    method: "DELETE",
+    headers: vaultHeaders(token),
+  });
+}
+
+/** Delete an album and everything in it. */
+export async function deleteVaultAlbum(client: ApiClient, albumId: number, token: string): Promise<void> {
+  await client.request<unknown>(`/vault/albums/${albumId}/`, {
+    method: "DELETE",
     headers: vaultHeaders(token),
   });
 }

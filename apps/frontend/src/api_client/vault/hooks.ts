@@ -1,6 +1,5 @@
-import { endpoints, vaultKeys, type VaultItem } from "@librephotos/api-client";
+import { endpoints, vaultKeys } from "@librephotos/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 import { apiClient } from "../api";
 import { mutationErrorMeta, type MutationErrorOptions } from "../mutationErrors";
 
@@ -25,11 +24,19 @@ export const useVaultAlbumsQuery = (grant: string) =>
     enabled: grant !== "",
   });
 
-export const useVaultAlbumItemsQuery = (albumId: number | null, grant: string) =>
+/**
+ * The items on screen: one album's, or every album's when `albumId` is null
+ * (the "All" view, 1.6.0.27). The tiles draw the server-made stills, so this
+ * asks for a list of a few kilobytes per item, never for the items themselves.
+ */
+export const useVaultItemsQuery = (albumId: number | null, grant: string) =>
   useQuery({
-    queryKey: vaultKeys.items(albumId ?? 0, grant),
-    queryFn: () => endpoints.fetchVaultAlbumItems(apiClient, albumId ?? 0, grant),
-    enabled: albumId !== null && grant !== "",
+    queryKey: albumId === null ? vaultKeys.allItems(grant) : vaultKeys.items(albumId, grant),
+    queryFn: () =>
+      albumId === null
+        ? endpoints.fetchVaultItems(apiClient, grant)
+        : endpoints.fetchVaultAlbumItems(apiClient, albumId, grant),
+    enabled: grant !== "",
   });
 
 function useRefreshVault() {
@@ -69,43 +76,42 @@ export const useCreateVaultAlbumMutation = (grant: string, options: MutationErro
   });
 };
 
-export const useUploadVaultItemMutation = (albumId: number, grant: string, options: MutationErrorOptions = {}) => {
+/**
+ * Files into one album, one request each and in order (a phone's camera roll
+ * is several files, and the server reads one upload at a time). Resolves to
+ * how many went in, so the page can say so.
+ */
+export const useUploadVaultItemsMutation = (albumId: number, grant: string, options: MutationErrorOptions = {}) => {
   const refresh = useRefreshVault();
   return useMutation({
     meta: mutationErrorMeta(options),
-    mutationFn: (file: File) => endpoints.uploadVaultItem(apiClient, albumId, file, grant),
+    mutationFn: async (files: File[]) => {
+      let uploaded = 0;
+      for (const file of files) {
+        await endpoints.uploadVaultItem(apiClient, albumId, file, grant);
+        uploaded += 1;
+      }
+      return uploaded;
+    },
     onSuccess: refresh,
   });
 };
 
-/**
- * One item as an object URL, fetched with the grant; the URL is revoked when
- * the tile goes or the item changes. An <img> cannot send the grant header,
- * so the bytes are fetched here.
- */
-export function useVaultItemUrl(item: Pick<VaultItem, "id">, grant: string) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let objectUrl: string | null = null;
-    let cancelled = false;
-    setFailed(false);
-    endpoints
-      .fetchVaultItemBlob(apiClient, item.id, grant)
-      .then(blob => {
-        if (cancelled) return;
-        objectUrl = URL.createObjectURL(blob);
-        setUrl(objectUrl);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [item.id, grant]);
-  return { url, failed };
-}
+export const useDeleteVaultItemMutation = (grant: string, options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (itemId: number) => endpoints.deleteVaultItem(apiClient, itemId, grant),
+    onSuccess: refresh,
+  });
+};
 
-export type { VaultItem };
+export const useDeleteVaultAlbumMutation = (grant: string, options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (albumId: number) => endpoints.deleteVaultAlbum(apiClient, albumId, grant),
+    onSuccess: refresh,
+  });
+};
+

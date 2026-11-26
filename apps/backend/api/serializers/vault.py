@@ -67,6 +67,22 @@ class VaultAlbumResponse(serializers.Serializer[Any]):
     created_at = serializers.DateTimeField()
 
 
+class VaultMediaQuery(serializers.Serializer[Any]):
+    """The signed address of an item's file or its still (1.6.0.27).
+
+    ``<img>`` and ``<video>`` cannot send ``X-Vault-Token``, so the item's
+    payload carries a signed address instead; a request with ``sig`` is
+    authorised by that signature rather than by the header grant.
+    """
+
+    sig = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        trim_whitespace=False,
+        help_text="The signature the item's file_url or thumb_url carries.",
+    )
+
+
 class VaultItemResponse(serializers.Serializer[Any]):
     id = serializers.IntegerField()
     album_id = serializers.IntegerField()
@@ -74,6 +90,11 @@ class VaultItemResponse(serializers.Serializer[Any]):
     media_type = serializers.ChoiceField(choices=[VaultItem.PHOTO, VaultItem.VIDEO])
     size = serializers.IntegerField()
     created_at = serializers.DateTimeField()
+    # The grid draws the still, the viewer plays the file; both addresses are
+    # signed and expire, so an <img>/<video> needs no header (1.6.0.27).
+    has_thumb = serializers.BooleanField()
+    thumb_url = serializers.CharField(allow_null=True)
+    file_url = serializers.CharField()
 
 
 class VaultAlbumPageResponse(serializers.Serializer[Any]):

@@ -9,6 +9,7 @@ static root: no ordinary media route can resolve a file below it.
 from __future__ import annotations
 
 import shutil
+from collections.abc import Iterable
 from pathlib import Path
 from typing import BinaryIO
 
@@ -34,7 +35,17 @@ def item_path(owner_id: int, stored_name: object) -> Path:
     return path
 
 
-def write_item(owner_id: int, stored_name: object, chunks: list[bytes]) -> int:
+def thumb_path(owner_id: int, stored_name: object) -> Path:
+    """The item's thumbnail, beside its file in a ``thumbs`` directory."""
+    root = owner_root(owner_id).resolve()
+    path = (root / "thumbs" / f"{stored_name}.jpg").resolve()
+    if root not in path.parents:
+        raise ValueError("vault path escapes its owner's directory")
+    return path
+
+
+def write_item(owner_id: int, stored_name: object, chunks: Iterable[bytes]) -> int:
+    """Write an upload chunk by chunk: a 4 GB video never sits in memory."""
     root = owner_root(owner_id)
     root.mkdir(parents=True, exist_ok=True)
     path = item_path(owner_id, stored_name)
@@ -48,6 +59,13 @@ def write_item(owner_id: int, stored_name: object, chunks: list[bytes]) -> int:
 
 def delete_item(item: VaultItem) -> None:
     path = item_path(item.owner_id, item.stored_name)
+    if path.exists():
+        path.unlink()
+    delete_thumb(item)
+
+
+def delete_thumb(item: VaultItem) -> None:
+    path = thumb_path(item.owner_id, item.stored_name)
     if path.exists():
         path.unlink()
 

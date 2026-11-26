@@ -13,7 +13,7 @@ import os
 from typing import Any
 
 from django.db.models import Count
-from django.http import HttpResponseBase
+from django.http import FileResponse, HttpResponseBase
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -26,7 +26,7 @@ from rest_framework.views import APIView
 
 from api.accounts.throttling import VaultUnlockThrottle
 from api.drf.pagination import PAGE_PARAMETERS, PaginatedViewMixin
-from api.drf.params import parse_body
+from api.drf.params import parse_body, parse_query
 from api.drf.request_user import request_user
 from api.mime import VIDEO_EXTENSIONS, extension
 from api.models.user import User
@@ -36,13 +36,15 @@ from api.serializers.vault import (
     VaultAlbumResponse,
     VaultItemPageResponse,
     VaultItemResponse,
+    VaultMediaQuery,
     VaultSetPassphraseRequest,
     VaultStatusResponse,
     VaultUnlockRequest,
     VaultUnlockResponse,
     VaultUploadResponse,
 )
-from api.vault import storage, unlock
+from api.vault import media, storage, unlock
+from api.vault import thumbnails as vault_thumbnails
 from api.vault.models import VaultAlbum, VaultItem
 
 VAULT_TOKEN = OpenApiParameter(
@@ -57,6 +59,30 @@ MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024
 
 def token_of(request: Request) -> str | None:
     return request.headers.get("X-Vault-Token")
+
+
+def require_media(request: Request, item_id: int, kind: str) -> tuple[User, VaultItem]:
+    """The item, for a request that carries its media signature or the caller's grant.
+
+    ``<img>`` and ``<video>`` cannot send ``X-Vault-Token``, so a signed address
+    (``api.vault.media``) is accepted instead: it names this item and this owner
+    and expires, and cannot be moved to another item, another account or the
+    other kind of file. Deleting still needs the grant, never a signature.
+
+    The grant is checked before any item is looked up, so another account
+    holding someone's grant gets the locked-space 403, not a hint about ids.
+    """
+    user = request_user(request)
+    signature = parse_query(request, VaultMediaQuery).get("sig") or None
+    if signature is None:
+        unlock.require_unlocked(user, token_of(request))
+        return user, item_of(user, item_id)
+    signed = media.verify(signature, kind)
+    if signed is None or signed != (item_id, user.pk):
+        raise PermissionDenied(
+            "This media link is not valid.", code="vault_bad_signature"
+        )
+    return user, item_of(user, item_id)
 
 
 def album_of(user: User, album_id: int) -> VaultAlbum:
@@ -83,6 +109,9 @@ def album_payload(album: VaultAlbum, item_count: int) -> dict[str, Any]:
 
 
 def item_payload(item: VaultItem) -> dict[str, Any]:
+    # The addresses the grid and the viewer use: signed, so an <img>/<video> can
+    # load them without a header, and short-lived, so a copied URL is not a key.
+    has_thumb = storage.thumb_path(item.owner_id, item.stored_name).exists()
     return {
         "id": item.pk,
         "album_id": item.album_id,
@@ -90,6 +119,9 @@ def item_payload(item: VaultItem) -> dict[str, Any]:
         "media_type": item.media_type,
         "size": item.size,
         "created_at": item.created_at,
+        "has_thumb": has_thumb,
+        "thumb_url": media.media_url(item, media.THUMB) if has_thumb else None,
+        "file_url": media.media_url(item, media.FILE),
     }
 
 
@@ -251,14 +283,17 @@ class VaultAlbumItemsView(PaginatedViewMixin, APIView):
             size=upload.size,
         )
         try:
-            written = storage.write_item(
-                user.pk, item.stored_name, [chunk for chunk in upload.chunks()]
-            )
+            written = storage.write_item(user.pk, item.stored_name, upload.chunks())
         except OSError as error:
             item.delete()
             raise ValidationError({"file": "The file could not be stored."}) from error
         item.size = written
         item.save(update_fields=["size"])
+        # A still for the grid, made now so opening the album stays one small
+        # request per tile (1.6.0.27). A file nothing can read keeps none.
+        vault_thumbnails.make(
+            item, str(storage.item_path(item.owner_id, item.stored_name))
+        )
         return Response({"item": item_payload(item)}, status=status.HTTP_201_CREATED)
 
 
@@ -266,13 +301,11 @@ class VaultItemFileView(APIView):
     permission_classes = (IsAuthenticated,)
 
     @extend_schema(
-        parameters=[VAULT_TOKEN],
+        parameters=[VAULT_TOKEN, VaultMediaQuery],
         responses={(200, "application/octet-stream"): OpenApiTypes.BINARY},
     )
     def get(self, request: Request, item_id: int) -> HttpResponseBase:
-        user = request_user(request)
-        unlock.require_unlocked(user, token_of(request))
-        item = item_of(user, item_id)
+        _, item = require_media(request, item_id, media.FILE)
         try:
             handle = storage.item_open(item)
         except OSError as error:
@@ -287,3 +320,72 @@ class VaultItemFileView(APIView):
         )
         response["Cache-Control"] = "no-store"
         return response
+
+
+class VaultItemThumbView(APIView):
+    """The item's still: what the album grid draws, a few kilobytes per tile."""
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[VAULT_TOKEN, VaultMediaQuery], responses={(200, "image/jpeg"): None}
+    )
+    def get(self, request: Request, item_id: int) -> HttpResponseBase:
+        _, item = require_media(request, item_id, media.THUMB)
+        path = storage.thumb_path(item.owner_id, item.stored_name)
+        if not path.exists():
+            raise NotFound("no thumbnail")
+        response = FileResponse(open(path, "rb"), content_type="image/jpeg")
+        # Signed, short-lived addresses: a browser may keep it for a few minutes.
+        response["Cache-Control"] = "private, max-age=300"
+        return response
+
+
+class VaultItemsView(PaginatedViewMixin, APIView):
+    """Every item of the space, across albums: the "All" view (1.6.0.27)."""
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[VAULT_TOKEN, *PAGE_PARAMETERS], responses=VaultItemPageResponse
+    )
+    def get(self, request: Request) -> Response:
+        user = request_user(request)
+        unlock.require_unlocked(user, token_of(request))
+        items = VaultItem.objects.owned_by(user).all()
+        page = self.paginate_queryset(items)
+        serialized = VaultItemResponse(
+            [item_payload(item) for item in page], many=True
+        ).data
+        return self.get_paginated_response(serialized)
+
+
+class VaultItemDeleteView(APIView):
+    """Delete one item: its row, its file and its thumbnail."""
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(parameters=[VAULT_TOKEN], responses={204: None})
+    def delete(self, request: Request, item_id: int) -> Response:
+        user = request_user(request)
+        unlock.require_unlocked(user, token_of(request))
+        item = item_of(user, item_id)
+        storage.delete_item(item)
+        item.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class VaultAlbumDeleteView(APIView):
+    """Delete an album and everything in it (confirmed by the client)."""
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(parameters=[VAULT_TOKEN], responses={204: None})
+    def delete(self, request: Request, album_id: int) -> Response:
+        user = request_user(request)
+        unlock.require_unlocked(user, token_of(request))
+        album = album_of(user, album_id)
+        for item in VaultItem.objects.owned_by(user).filter(album=album):
+            storage.delete_item(item)
+        album.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

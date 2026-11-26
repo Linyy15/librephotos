@@ -533,10 +533,12 @@ export const userKeys = {
 
 const vaultRoot = ["vault"] as const;
 
-/** The private space: status, albums and one album's items. The grant is part of the key. */
+/** The private space: status, albums, one album's items and all of them. The grant is part of the key. */
 export const vaultKeys = {
   all: vaultRoot,
   status: (grant: string) => [...vaultRoot, "status", grant] as const,
   albums: (grant: string) => [...vaultRoot, "albums", grant] as const,
   items: (albumId: number, grant: string) => [...vaultRoot, "items", albumId, grant] as const,
+  /** Every item of the space, across albums: the "All" view (1.6.0.27). */
+  allItems: (grant: string) => [...vaultRoot, "allItems", grant] as const,
 };
