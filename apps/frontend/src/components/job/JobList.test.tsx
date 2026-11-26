@@ -93,10 +93,11 @@ vi.mock("../../api_client/jobs/hooks", () => ({
 }));
 
 // jsdom ships no matchMedia; MantineProvider and useMediaQuery both need it.
-// Reporting a wide viewport keeps the desktop-only columns (incl. Started by) in.
+// Reporting a wide viewport keeps the desktop-only columns (incl. Started by) in;
+// a phone answers the max-width queries the phone layout asks.
 function mockViewport(wide: boolean) {
   window.matchMedia = (query: string): MediaQueryList => ({
-    matches: wide && query.includes("min-width"),
+    matches: query.includes("max-width") ? !wide : wide && query.includes("min-width"),
     media: query,
     onchange: null,
     addListener: () => {},
@@ -244,15 +245,41 @@ describe("JobList", () => {
     await admin.unmount();
   });
 
-  it.each(["admin", "mine"] as const)("keeps the %s list's cells under their headers on a phone", async variant => {
+  it.each(["admin", "mine"] as const)("shows one row per job instead of the table on a phone (%s)", async variant => {
+    // 1.6.0.26: the table squeezed the progress column into "219毫 / 秒" on a 390px phone.
     mockViewport(false);
     const { container, unmount } = await render(<JobList variant={variant} />);
 
-    const headers = container.querySelectorAll("thead th").length;
-    expect(headers).toBe(4);
-    expect(defined(container.querySelector("tbody tr")).querySelectorAll("td")).toHaveLength(headers);
-    // The finished job is not waiting for anything.
+    expect(container.querySelector("table")).toBeNull();
+    const links = [...container.querySelectorAll("a")];
+    expect(links.map(link => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Scan photos", variant === "admin" ? "/admin/job/42" : "/jobs/42"],
+    ]);
+    // The progress and the status sit under the type, not in columns.
+    expect(container.querySelector("[data-duration]")?.textContent).toBe("55 sec");
+    expect(container.querySelector("[role='progressbar']")).toBeNull();
     expect(container.textContent).not.toContain(i18n.t("joblist.waiting"));
+
+    await click(defined(defined(container.querySelector("a")).parentElement));
+    expect(navigate).toHaveBeenCalledWith({
+      to: variant === "admin" ? "/admin/job/$id" : "/jobs/$id",
+      params: { id: "42" },
+    });
+    await unmount();
+  });
+
+  it("says the list failed on a phone too, with Retry", async () => {
+    mockViewport(false);
+    jobsData.failed = true;
+    const { container, unmount } = await render(<JobList variant="mine" />);
+
+    expect(container.textContent).not.toContain(i18n.t("joblist.empty"));
+    expect(container.textContent).toContain(i18n.t("errorstate.title"));
+    const retry = [...container.querySelectorAll("button")].find(
+      button => button.textContent === i18n.t("errorstate.retry")
+    );
+    await act(async () => defined(retry).dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    expect(refetch).toHaveBeenCalledTimes(1);
     await unmount();
   });
 

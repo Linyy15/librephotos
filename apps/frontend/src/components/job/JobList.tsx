@@ -7,11 +7,14 @@ import {
   Group,
   Loader,
   Pagination,
+  Stack,
   Table,
   Text,
   Title,
+  useMantineTheme,
   VisuallyHidden,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -60,7 +63,12 @@ function jobMeta(job: Job, withUser: boolean): string {
 
 export function JobList({ variant = "admin" }: IJobList) {
   const { t } = useTranslation();
+  const theme = useMantineTheme();
   const navigate = useNavigate();
+  // A phone gets one row per job instead of the table (1.6.0.26): the progress
+  // column squeezed "219毫秒" into "219毫 / 秒", and the four columns left the
+  // type unreadably narrow.
+  const compact = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
   const [jobCount, setJobCount] = useState(0);
   const [activePage, setActivePage] = useState(1);
   const [pageSize] = useState(10);
@@ -78,6 +86,14 @@ export function JobList({ variant = "admin" }: IJobList) {
     setJobCount(jobs.count);
   }, [jobs]);
 
+  const emptyState = isLoading ? (
+    <Loader size="sm" />
+  ) : (
+    <Text size="sm" c="dimmed">
+      {t("joblist.empty")}
+    </Text>
+  );
+
   return (
     <Card withBorder radius="lg" padding="lg">
       {/* On /jobs the page heading already says "My Jobs"; a card title repeating it read as a second page title. */}
@@ -93,86 +109,125 @@ export function JobList({ variant = "admin" }: IJobList) {
           <RemoveFinishedJobsButton />
         </Flex>
       )}
-      {/* Scrolls sideways on a phone instead of clipping the menu at the card edge */}
-      <Table.ScrollContainer minWidth={320} type="native">
-        <Table highlightOnHover className={classes.table} horizontalSpacing="xs">
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t("joblist.jobtype")}</Table.Th>
-              <Table.Th>{t("joblist.progress")}</Table.Th>
-              <Table.Th>{t("joblist.status")}</Table.Th>
-              {/* Cancel (while a job runs) and the ⋮ menu */}
-              <Table.Th>
-                <VisuallyHidden>{t("joblist.actions")}</VisuallyHidden>
-              </Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {jobs?.results.map(job => (
-              <Table.Tr
-                key={job.job_id}
-                className={classes.row}
-                // A mouse convenience: the job type is the link the keyboard reaches (#2228)
-                onClick={e => {
-                  if (isPlainRowClick(e.target)) {
-                    void navigate({ to: detailRoute, params: { id: String(job.id) } });
-                  }
-                }}
-              >
-                <Table.Td>
-                  <Anchor
-                    c="inherit"
-                    size="sm"
-                    fw={500}
-                    underline="hover"
-                    // renderRoot, not component={Link}: only this way are `to` and `params` type-checked
-                    renderRoot={props => <Link to={detailRoute} params={{ id: String(job.id) }} {...props} />}
-                  >
-                    {jobTypeLabel(job, t)}
-                  </Anchor>
-                  <Text size="xs" c="dimmed">
-                    {jobMeta(job, !mine)}
-                  </Text>
-                </Table.Td>
-                <Table.Td className={classes.progressCell}>
+      {compact ? (
+        <Stack gap={0}>
+          {jobs?.results.map(job => (
+            <Group
+              key={job.job_id}
+              wrap="nowrap"
+              justify="space-between"
+              align="flex-start"
+              gap="sm"
+              className={classes.listRow}
+              // A mouse convenience: the job type is the link the keyboard reaches (#2228)
+              onClick={e => {
+                if (isPlainRowClick(e.target)) {
+                  void navigate({ to: detailRoute, params: { id: String(job.id) } });
+                }
+              }}
+            >
+              <div className={classes.listText}>
+                <Anchor
+                  c="inherit"
+                  size="sm"
+                  fw={500}
+                  underline="hover"
+                  // renderRoot, not component={Link}: only this way are `to` and `params` type-checked
+                  renderRoot={props => <Link to={detailRoute} params={{ id: String(job.id) }} {...props} />}
+                >
+                  {jobTypeLabel(job, t)}
+                </Anchor>
+                <Text size="xs" c="dimmed">
+                  {jobMeta(job, !mine)}
+                </Text>
+                <Group gap="xs" mt={6} wrap="wrap">
                   <JobListProgress job={job} />
-                </Table.Td>
-                <Table.Td className={classes.chipCell}>
                   <JobStatusChip job={job} />
-                </Table.Td>
-                <Table.Td className={classes.actionsCell} onClick={e => e.stopPropagation()}>
-                  <Group gap={4} wrap="nowrap" justify="flex-end">
-                    <CancelJobButton job={job} />
-                    <JobActionsMenu job={job} />
-                  </Group>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-            {listFailure && (
+                </Group>
+              </div>
+              <Group gap={4} wrap="nowrap" onClick={e => e.stopPropagation()}>
+                <CancelJobButton job={job} />
+                <JobActionsMenu job={job} />
+              </Group>
+            </Group>
+          ))}
+          {listFailure && <ErrorState failure={listFailure} compact />}
+          {(isLoading || jobs?.results.length === 0) && <Center py="md">{emptyState}</Center>}
+        </Stack>
+      ) : (
+        /* Scrolls sideways on a phone instead of clipping the menu at the card edge */
+        <Table.ScrollContainer minWidth={320} type="native">
+          <Table highlightOnHover className={classes.table} horizontalSpacing="xs">
+            <Table.Thead>
               <Table.Tr>
-                <Table.Td colSpan={COLUMNS}>
-                  <ErrorState failure={listFailure} compact />
-                </Table.Td>
+                <Table.Th>{t("joblist.jobtype")}</Table.Th>
+                <Table.Th>{t("joblist.progress")}</Table.Th>
+                <Table.Th>{t("joblist.status")}</Table.Th>
+                {/* Cancel (while a job runs) and the ⋮ menu */}
+                <Table.Th>
+                  <VisuallyHidden>{t("joblist.actions")}</VisuallyHidden>
+                </Table.Th>
               </Table.Tr>
-            )}
-            {(isLoading || jobs?.results.length === 0) && (
-              <Table.Tr>
-                <Table.Td colSpan={COLUMNS}>
-                  <Center py="md">
-                    {isLoading ? (
-                      <Loader size="sm" />
-                    ) : (
-                      <Text size="sm" c="dimmed">
-                        {t("joblist.empty")}
-                      </Text>
-                    )}
-                  </Center>
-                </Table.Td>
-              </Table.Tr>
-            )}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+            </Table.Thead>
+            <Table.Tbody>
+              {jobs?.results.map(job => (
+                <Table.Tr
+                  key={job.job_id}
+                  className={classes.row}
+                  // A mouse convenience: the job type is the link the keyboard reaches (#2228)
+                  onClick={e => {
+                    if (isPlainRowClick(e.target)) {
+                      void navigate({ to: detailRoute, params: { id: String(job.id) } });
+                    }
+                  }}
+                >
+                  <Table.Td>
+                    <Anchor
+                      c="inherit"
+                      size="sm"
+                      fw={500}
+                      underline="hover"
+                      // renderRoot, not component={Link}: only this way are `to` and `params` type-checked
+                      renderRoot={props => <Link to={detailRoute} params={{ id: String(job.id) }} {...props} />}
+                    >
+                      {jobTypeLabel(job, t)}
+                    </Anchor>
+                    <Text size="xs" c="dimmed">
+                      {jobMeta(job, !mine)}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td className={classes.progressCell}>
+                    <JobListProgress job={job} />
+                  </Table.Td>
+                  <Table.Td className={classes.chipCell}>
+                    <JobStatusChip job={job} />
+                  </Table.Td>
+                  <Table.Td className={classes.actionsCell} onClick={e => e.stopPropagation()}>
+                    <Group gap={4} wrap="nowrap" justify="flex-end">
+                      <CancelJobButton job={job} />
+                      <JobActionsMenu job={job} />
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+              {listFailure && (
+                <Table.Tr>
+                  <Table.Td colSpan={COLUMNS}>
+                    <ErrorState failure={listFailure} compact />
+                  </Table.Td>
+                </Table.Tr>
+              )}
+              {(isLoading || jobs?.results.length === 0) && (
+                <Table.Tr>
+                  <Table.Td colSpan={COLUMNS}>
+                    <Center py="md">{emptyState}</Center>
+                  </Table.Td>
+                </Table.Tr>
+              )}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      )}
       <Flex justify="center" mt={20}>
         <Pagination
           total={Math.ceil(+jobCount.toFixed(1) / pageSize)}

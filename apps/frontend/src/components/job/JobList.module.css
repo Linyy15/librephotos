@@ -3,6 +3,21 @@
   cursor: pointer;
 }
 
+/* A phone: one row per job instead of the table (1.6.0.26). The type, its
+   age, the progress and the status stack; the actions stay on the right. */
+.listRow {
+  cursor: pointer;
+  padding: 12px 0;
+
+  & + & {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+}
+
+.listText {
+  min-width: 0;
+}
+
 .table {
   --table-vertical-spacing: 10px;
 }

@@ -25,6 +25,13 @@ type MenuItem = {
   icon: Icon;
   color?: MantineColor;
   display?: boolean;
+  /**
+   * A tab of the phone's bottom bar (default true). Trash and the private
+   * space are rare destinations a phone reaches from the account sheet: the
+   * bar keeps the three sections people switch between, and what is left of
+   * its width is the account button (1.6.0.26).
+   */
+  phone?: boolean;
   submenu?: Array<Partial<SubmenuItem>>;
   /** Paths whose sub-pages also highlight this entry; defaults to [link]. */
   activePrefixes?: string[];
@@ -74,13 +81,19 @@ export function getNavigationItems(t: TFunction<"translation", undefined>, isAut
       icon: Users,
       color: "red",
     },
-    { label: t("photos.deleted"), link: TRASH_LINK, icon: Trash, color: "gray" },
+    { label: t("photos.deleted"), link: TRASH_LINK, icon: Trash, color: "gray", phone: false },
     {
       label: t("sidemenu.privatespace"),
       link: "/vault",
       display: isAuthenticated,
       icon: Lock,
       color: "grape",
+      phone: false,
     },
   ];
+}
+
+/** The tabs of the phone's bottom bar: the sections, not the rare destinations. */
+export function phoneNavigationItems(items: Array<MenuItem>): Array<MenuItem> {
+  return items.filter(item => item.phone !== false);
 }

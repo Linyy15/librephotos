@@ -85,7 +85,7 @@ export function PhotosViewSwitcher({
     <Menu position="bottom-start" offset={4}>
       {/* A real button, so the view switcher is reachable from the keyboard. */}
       <Menu.Target>
-        <UnstyledButton fz="inherit">
+        <UnstyledButton fz="inherit" className={classes.trigger}>
           {title} <ChevronDown size={ICON_SIZE.toolbar} className={classes.chevron} />
         </UnstyledButton>
       </Menu.Target>

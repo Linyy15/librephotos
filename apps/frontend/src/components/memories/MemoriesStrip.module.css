@@ -48,6 +48,15 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  padding: 4px 2px;
+}
+
+/* A phone taps it with a thumb: a 20px line was the smallest target on the
+   timeline (1.6.0.26). */
+@media (max-width: 48em) {
+  .seeAll {
+    min-height: 44px;
+  }
 }
 
 /* The arrows show on hover over the row (and on keyboard focus) */

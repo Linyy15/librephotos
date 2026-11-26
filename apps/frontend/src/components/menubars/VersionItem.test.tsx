@@ -14,6 +14,8 @@ import { VersionItem } from "./VersionItem";
 
 const stubs = vi.hoisted(() => ({
   imageTag: { image_tag: "1.4.0", git_hash: "abc1234" } as { image_tag: string; git_hash: string } | undefined,
+  // The tag request still out: the line must not say "dev" for it (1.6.0.26).
+  tagPending: false,
   isSuperuser: false,
   notice: null as Pick<UpdateStatus, "latest"> | null,
   asked: [] as boolean[],
@@ -23,7 +25,7 @@ const stubs = vi.hoisted(() => ({
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => stubs.navigate }));
 vi.mock("../../api_client/server", () => ({
-  useFetchImageTagQuery: () => ({ data: stubs.imageTag }),
+  useFetchImageTagQuery: () => ({ data: stubs.imageTag, isPending: stubs.tagPending }),
   useUpdateNotice: (isAdmin: boolean) => {
     stubs.asked.push(isAdmin);
     return isAdmin ? stubs.notice : null;
@@ -42,6 +44,7 @@ beforeEach(() => {
   document.body.innerHTML = "";
   vi.clearAllMocks();
   stubs.imageTag = { image_tag: "1.4.0", git_hash: "abc1234" };
+  stubs.tagPending = false;
   stubs.isSuperuser = false;
   stubs.notice = { latest: "1.5.0" };
   stubs.asked = [];
@@ -59,6 +62,14 @@ describe("VersionItem", () => {
     stubs.imageTag = undefined;
     const { container } = await renderInMantine(<VersionItem />);
     expect(container.querySelector("button")?.textContent).toBe("Version: dev");
+  });
+
+  it("says nothing while the tag is still loading, instead of dev", async () => {
+    stubs.imageTag = undefined;
+    stubs.tagPending = true;
+    const { container } = await renderInMantine(<VersionItem />);
+    expect(container.querySelector("button")).toBeNull();
+    expect(container.textContent).not.toContain("Version");
   });
 
   it("marks a newer release for an admin and opens its card", async () => {
