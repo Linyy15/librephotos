@@ -1,18 +1,5 @@
 import type { EmailConfig, EmailConfigUpdate } from "@librephotos/api-client";
-import {
-  Alert,
-  Anchor,
-  Button,
-  Grid,
-  Group,
-  PasswordInput,
-  Select,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Alert, Anchor, Button, Grid, Group, Select, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
 import { useDisclosure } from "@mantine/hooks";
 import React, { useEffect, useEffectEvent, useState } from "react";
@@ -24,6 +11,7 @@ import {
   useUpdateEmailConfigMutation,
 } from "../../api_client/settings/hooks/useEmailConfig";
 import { notification } from "../../service/notifications";
+import { PasswordInput } from "../form/PasswordInput";
 import { ConfirmModal } from "../modals/ConfirmModal";
 import { makeEmailSettingsSchema } from "./EmailSettings.schema";
 import { ADMIN_SECTIONS } from "./sectionIds";

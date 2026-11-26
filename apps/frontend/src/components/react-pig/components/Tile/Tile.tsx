@@ -30,6 +30,10 @@ type TileProps<T extends ImageItem> = {
 };
 
 const springTransition = { type: "spring", mass: 1.5, stiffness: 400, damping: 40 } as const;
+// Below this width a tile cannot hold a duration badge ("1:07:08" needs about
+// 60px with its play glyph): a justified row with many landscape videos can get
+// this narrow, and a clipped time misleads. The image and play glyph say enough.
+const NARROW_TILE_WIDTH = 64;
 // A new layout (a day's page arrived, the width changed) moves a tile at once: the grid keeps the
 // reader's place by scrolling in the same frame, and a spring would slide the tile away and back.
 const relayoutTransition = { duration: 0 } as const;
@@ -143,6 +147,10 @@ function TileComponent<T extends ImageItem>({
         className={`${styles.pigBtn} pig-btn`}
         onClick={event => handleClick(event, item)}
         aria-label={label}
+        // A justified row can leave a tile 36px wide, where a duration like
+        // "1:07:08" is wider than the tile and gets cut to ":07:08": a wrong
+        // time is worse than none, so the corner's marks step aside (1.6.0.32).
+        data-narrow={calcWidth < NARROW_TILE_WIDTH ? "true" : undefined}
       >
         <TileMedia
           item={item}

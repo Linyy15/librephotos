@@ -1,7 +1,8 @@
-import { Group, PasswordInput, TextInput } from "@mantine/core";
+import { Group, TextInput } from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { PasswordInput } from "../form/PasswordInput";
 
 export type SignupValues = {
   username: string;

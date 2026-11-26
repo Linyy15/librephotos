@@ -1,7 +1,8 @@
-import { Alert, Button, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Button, Stack, Text, TextInput } from "@mantine/core";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSetVaultPassphraseMutation, useUnlockVaultMutation } from "../../api_client/vault/hooks";
+import { PasswordInput } from "../form/PasswordInput";
 
 /** Setting the space's passphrase for the first time, or unlocking it. */
 export function VaultUnlockPanel({

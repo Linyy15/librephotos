@@ -239,6 +239,12 @@
   display: flex;
 }
 
+/* A tile too narrow for its marks (1.6.0.32): a duration cut to ":07:08" is
+   worse than no duration at all, so the corner steps aside. */
+.pigBtn[data-narrow] .overlaysTopRight {
+  display: none;
+}
+
 .overlaysBottomLeft {
   position: absolute;
   bottom: 0px;

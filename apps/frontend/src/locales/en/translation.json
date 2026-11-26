@@ -3451,6 +3451,7 @@
     },
     "savefailed": "Your default view could not be saved. Please try again."
   },
+  "showhidepassword": "Show or hide the password",
   "numberofphotos_one": "{{count}} photo",
   "numberofphotos_other": "{{count}} photos",
   "locationpicker": {
