@@ -50,6 +50,10 @@ MENU = {
     "Firewall help": "防火墙帮助",
     "Start LibrePhotos when Windows starts": "开机自启 LibrePhotos",
     "Stop starting LibrePhotos when Windows starts": "取消开机自启 LibrePhotos",
+    # 1.6.0.29: the one-click database backup
+    "Back up database": "备份数据库",
+    "Database backed up": "数据库已备份",
+    "Backup failed": "备份失败",
 }
 
 _STATUS_PREFIXES = (

@@ -94,6 +94,8 @@ class Tray:
         self._update_label: str | None = None
         self._update_action: Callable[[], None] | None = None
         self._on_check_updates: Callable[[], None] | None = None
+        # The one-click database backup (1.6.0.29); None until the server is up.
+        self._on_backup: Callable[[], None] | None = None
         self._shown = threading.Event()
         self._lan_urls = list(lan_urls or [])
         self._autostart = self._read_autostart()
@@ -159,6 +161,11 @@ class Tray:
                     menu_text("Check for updates"),
                     lambda icon, item: self._check_updates(),
                     visible=self._check_shown,
+                ),
+                pystray.MenuItem(
+                    menu_text("Back up database"),
+                    lambda icon, item: self._backup(),
+                    visible=self._backup_shown,
                 ),
                 pystray.MenuItem(
                     menu_text("Open data folder"), open_folder(data_folder)
@@ -238,6 +245,21 @@ class Tray:
         """Show Check for updates, which runs ``on_check`` in a thread of its own."""
         self._on_check_updates = on_check
         self.icon.update_menu()
+
+    def enable_backup(self, on_backup: Callable[[], None]) -> None:
+        """Show Back up database, which runs ``on_backup`` in a thread of its own (1.6.0.29)."""
+        self._on_backup = on_backup
+        self.icon.update_menu()
+
+    def _backup_shown(self, item: object) -> bool:
+        return self._on_backup is not None
+
+    def _backup(self) -> None:
+        # It reads the whole database: never on the thread that draws the menu.
+        if self._on_backup is not None:
+            threading.Thread(
+                target=self._on_backup, daemon=True, name="tray-backup"
+            ).start()
 
     def _check_updates(self) -> None:
         # It asks GitHub: never on the thread that draws the menu.

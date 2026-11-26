@@ -15,6 +15,7 @@ from typing import BinaryIO
 
 from django.conf import settings
 
+from api.mime import JPEG_EXTENSION
 from api.vault.models import VaultItem
 
 
@@ -38,7 +39,7 @@ def item_path(owner_id: int, stored_name: object) -> Path:
 def thumb_path(owner_id: int, stored_name: object) -> Path:
     """The item's thumbnail, beside its file in a ``thumbs`` directory."""
     root = owner_root(owner_id).resolve()
-    path = (root / "thumbs" / f"{stored_name}.jpg").resolve()
+    path = (root / "thumbs" / f"{stored_name}{JPEG_EXTENSION}").resolve()
     if root not in path.parents:
         raise ValueError("vault path escapes its owner's directory")
     return path

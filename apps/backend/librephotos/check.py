@@ -17,6 +17,7 @@ import json
 import shutil
 import sqlite3
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from librephotos.versioning import is_local_build
@@ -88,6 +89,40 @@ def _free_gb(path: Path) -> float | None:
         return None
 
 
+#: This build's one-click backup folder, beside the data directory. Kept a
+#: literal here (the same name as api.runtime.db_backup.LOCAL_BACKUP_DIR_NAME)
+#: because `check` must run without Django, which that module imports.
+LOCAL_BACKUP_DIR_NAME = "备份"
+
+
+def _newest_backup(data: Path) -> Path | None:
+    """The most recent database copy this install has, wherever it was written.
+
+    Two places hold one: ``备份`` beside the data directory (1.6.0.29's
+    one-click backups, and one folder per version of the hand-made ones, so it
+    is searched a level down) and ``db/backups`` (the copies the start makes
+    before migrations).
+    """
+    candidates: list[Path] = []
+    beside = data.parent / LOCAL_BACKUP_DIR_NAME
+    if beside.is_dir():
+        candidates += [path for path in beside.rglob("*.sqlite3") if path.is_file()]
+    own = data / "db" / "backups"
+    if own.is_dir():
+        candidates += [path for path in own.glob("*.sqlite3") if path.is_file()]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda path: (path.stat().st_mtime, str(path)))
+
+
+def _backup_line(backup: Path) -> str:
+    stats = backup.stat()
+    when = datetime.fromtimestamp(stats.st_mtime)
+    size = stats.st_size / (1024**2)
+    shown = f"{size / 1024:.1f} GB" if size >= 1024 else f"{max(1, round(size))} MB"
+    return f"{when:%Y-%m-%d %H:%M}, {shown}"
+
+
 def run(data_dir: str, root: str | None = None) -> int:
     """Print the report and return the process exit code."""
     data = Path(data_dir)
@@ -122,6 +157,11 @@ def run(data_dir: str, root: str | None = None) -> int:
         print(f"Free space  : {free:.1f} GB on data drive  [{marker}]")
         if free < 2:
             status = 1
+
+    backup = _newest_backup(data)
+    if backup is not None:
+        print(f"Last backup : {_backup_line(backup)}")
+        print(f"Backup file : {backup}")
 
     print("=" * 40)
     if status == 0:

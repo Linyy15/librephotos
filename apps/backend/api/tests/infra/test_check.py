@@ -90,8 +90,46 @@ class CheckTest(SimpleTestCase):
             )
             self.assertEqual(check._read_version(Path(tmp)), "1.6.0.21")
 
-    def test_low_free_space_marks_failure(self):
+    def test_it_names_the_newest_backup(self):
+        """1.6.0.29: one line says when the database was last copied, and where.
 
+        The tray writes into ``备份`` beside the data directory; older hand-made
+        copies live one folder down there (one per version), so both are found.
+        """
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            (data / "db").mkdir(parents=True)
+            _make_db(data / "db" / "librephotos.sqlite3")
+            beside = Path(tmp) / "备份" / "db-1.6.0.8-20261126"
+            beside.mkdir(parents=True)
+            backup = beside / "librephotos.sqlite3"
+            backup.write_bytes(b"x" * 2048)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check.run(str(data))
+
+        report = out.getvalue()
+        self.assertIn("Last backup :", report)
+        self.assertIn(str(backup), report)
+
+    def test_no_backup_line_before_the_first_copy(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            (data / "db").mkdir(parents=True)
+            _make_db(data / "db" / "librephotos.sqlite3")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check.run(str(data))
+
+        self.assertNotIn("Last backup", out.getvalue())
+
+    def test_low_free_space_marks_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)
             (data / "db").mkdir()

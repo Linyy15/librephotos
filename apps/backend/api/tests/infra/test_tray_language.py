@@ -19,6 +19,9 @@ class TrayLanguageTest(SimpleTestCase):
         try:
             self.assertEqual(tray_language(), "zh")
             self.assertEqual(menu_text("Quit LibrePhotos"), "退出 LibrePhotos")
+            self.assertEqual(menu_text("Back up database"), "备份数据库")
+            self.assertEqual(menu_text("Database backed up"), "数据库已备份")
+            self.assertEqual(menu_text("Backup failed"), "备份失败")
             self.assertEqual(
                 status_text("Running at http://127.0.0.1:8000/"),
                 "运行中：http://127.0.0.1:8000/",

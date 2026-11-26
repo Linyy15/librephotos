@@ -634,7 +634,9 @@ class Startup:
     def cancelled(self) -> bool:
         return self._cancelled.is_set()
 
-    def show_tray(self, url: str, status: str = STATUS_STARTING, lan_urls: list[str] | None = None) -> None:
+    def show_tray(
+        self, url: str, status: str = STATUS_STARTING, lan_urls: list[str] | None = None
+    ) -> None:
         """The notification area icon (Windows only; nothing elsewhere)."""
         if sys.platform != "win32" or self.tray is not None:
             return
@@ -694,6 +696,15 @@ class Startup:
             from api.updates.tray import watch_updates
 
             watch_updates(self.tray, stop)
+
+    def enable_backup(self) -> None:
+        """The tray's Back up database item (1.6.0.29): one click, one copy."""
+        if self.tray is not None:
+            import functools
+
+            from librephotos import tray_backup
+
+            self.tray.enable_backup(functools.partial(tray_backup.run, self.tray))
 
     def restart_to_update(self, staged: Path, url: str) -> None:
         """Restart to update (#2788): start the prepared release's finisher,
@@ -1229,6 +1240,7 @@ def _say_when_running(
             return
     startup.status(STATUS_RUNNING.format(url=url))
     startup.watch_updates(stopped)
+    startup.enable_backup()
 
 
 def _server_start_failure(host: str, port: int) -> Exception:
