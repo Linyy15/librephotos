@@ -61,6 +61,7 @@ const overlay = {
     emptySpace: "私密空间还没有内容：先建一个相册，再往里传文件。",
   },
   mediafilter: { title: "媒体类型", photos: "仅照片", videos: "仅视频" },
+  phototile: { filesize: "文件大小 {{size}}" },
   sitesettings: {
     updatecheck_local:
       "本地定制版 {{current}}：官方更新检查已关闭，不会下载官方版本覆盖本地改动。新版本请手动覆盖安装。",

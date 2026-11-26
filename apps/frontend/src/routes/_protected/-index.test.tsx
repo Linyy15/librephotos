@@ -308,6 +308,8 @@ describe("the library sorted by size or length (1.6.0.25)", () => {
     expect(params.descending).toBe(true);
     expect(params.page).toBe(1);
     expect(params.filter).toEqual({ media: "all", hideScreenshots: true, hideDocuments: false, favorite: false });
+    // The sorted grid is the cleanup view: its tiles say how big each file is.
+    expect(props.sizeBadge).toBe(true);
   });
 
   it("counts videos as videos when the filter keeps only them", async () => {
@@ -324,6 +326,8 @@ describe("the library sorted by size or length (1.6.0.25)", () => {
     await renderTimeline();
     expect(defined(stubs.orderCalls.at(-1)).options?.skip).toBe(true);
     expect(listProps().photoset).not.toBe(listProps().idx2hash);
+    // The day grid keeps its bottom-right corner for whose photo it is.
+    expect(listProps().sizeBadge).toBe(false);
   });
 
   it("says how the flat list is ordered under the counter", async () => {

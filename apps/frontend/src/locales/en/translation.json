@@ -1600,6 +1600,7 @@
     "spheretaken": "360° photo taken {{date}}",
     "spherebadge": "360° photo: open it and turn on 360° view to look around",
     "rating": "Rated {{rating}} of 5 stars",
+    "filesize": "File size {{size}}",
     "withlength": "{{label}}, {{length}}"
   },
   "trash": {

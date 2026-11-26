@@ -114,4 +114,3 @@ export const useDeleteVaultAlbumMutation = (grant: string, options: MutationErro
     onSuccess: refresh,
   });
 };
-

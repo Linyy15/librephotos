@@ -280,6 +280,8 @@ function TimestampPhotos() {
       selectable
       // "3,062 videos", not photos, when the filter keeps only videos.
       countsVideos={filter.media === "videos"}
+      // The sorted grid is the cleanup view: each tile says how big it is.
+      sizeBadge={sorted}
       emptyStateConfig={emptyStateConfig}
       error={(sorted ? orderFailure : listFailure) ?? filterFailure}
       photosetQuery={photosetQuery}

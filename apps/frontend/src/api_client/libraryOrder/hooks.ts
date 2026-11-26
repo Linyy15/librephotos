@@ -21,6 +21,9 @@ export type LibraryOrderParams = Readonly<{
   page: number;
 }>;
 
+/** A grid tile that also carries the size the list is ordered by (1.6.0.28). */
+type SizedPigPhoto = PigPhoto & { size: number | null };
+
 /** The server's media kind in the grid's enum: every member named, no default. */
 const MEDIA_KIND: Record<OrderedPhoto["type"], Media> = {
   image: Media.IMAGE,
@@ -33,8 +36,9 @@ const MEDIA_KIND: Record<OrderedPhoto["type"], Media> = {
  * names (`aspect_ratio`, `is_hdr`, ...), and `date` only for a capture time: a
  * file's modification time or an import time is a real instant, and a tile
  * reads `date` as a wall clock, so it would date the tile wrong near midnight.
+ * `size` rides along for the tile's badge: it is what the list sorts by.
  */
-function toPigPhoto(row: OrderedPhoto): PigPhoto {
+function toPigPhoto(row: OrderedPhoto): SizedPigPhoto {
   return {
     id: row.id,
     image_hash: row.image_hash,
@@ -50,6 +54,7 @@ function toPigPhoto(row: OrderedPhoto): PigPhoto {
     shared_to: [],
     isTemp: false,
     has_raw_variant: false,
+    size: row.size,
   };
 }
 
