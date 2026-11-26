@@ -129,6 +129,48 @@ class CheckTest(SimpleTestCase):
 
         self.assertNotIn("Last backup", out.getvalue())
 
+    def test_it_names_the_off_disk_copy_when_one_is_set(self):
+        """1.6.0.31: the second backup folder, and what is in it."""
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            (data / "db").mkdir(parents=True)
+            _make_db(data / "db" / "librephotos.sqlite3")
+            off_disk = Path(tmp) / "usb" / "备份"
+            off_disk.mkdir(parents=True)
+            copy = off_disk / "librephotos-1.6.0.31-20261127T010000Z.sqlite3"
+            copy.write_bytes(b"x" * 2048)
+            (data / check.DESTINATION_FILE).write_text(str(off_disk), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = check.run(str(data))
+
+        report = out.getvalue()
+        self.assertIn("Off-disk    :", report)
+        self.assertIn(str(copy), report)
+        self.assertEqual(status, 0)
+
+    def test_a_configured_off_disk_folder_with_nothing_in_it_is_flagged(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            (data / "db").mkdir(parents=True)
+            _make_db(data / "db" / "librephotos.sqlite3")
+            empty = Path(tmp) / "usb"
+            empty.mkdir()
+            (data / check.DESTINATION_FILE).write_text(str(empty), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = check.run(str(data))
+
+        report = out.getvalue()
+        self.assertIn("Off-disk    : MISSING", report)
+        self.assertEqual(status, 1)
+
     def test_low_free_space_marks_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)

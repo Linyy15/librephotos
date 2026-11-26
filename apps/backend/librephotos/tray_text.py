@@ -54,6 +54,8 @@ MENU = {
     "Back up database": "备份数据库",
     "Database backed up": "数据库已备份",
     "Backup failed": "备份失败",
+    # 1.6.0.31: the copy to another disk
+    "Backed up, but not copied off the disk": "已备份，但没能复制到另一位置",
 }
 
 _STATUS_PREFIXES = (

@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 def run(tray: object) -> None:
-    """Back up the database now and tell the user; the tray's menu item."""
+    """Back up the database now, copy it off the data disk when asked, and tell the user."""
     notify = getattr(tray, "notify")
     try:
         connection = connections[DEFAULT_DB_ALIAS]
@@ -39,7 +39,20 @@ def run(tray: object) -> None:
             directory=directory,
         )
         target = db_backup.newest_backup(source) if source is not None else None
-        notify(menu_text("Database backed up"), str(target) if target else "")
+        message = str(target) if target else ""
+        # The local copy is on the same disk as the database; when the user
+        # named another folder, the same backup goes there too (1.6.0.31).
+        destination = db_backup.read_destination(source) if source is not None else None
+        if destination is not None and target is not None:
+            try:
+                copied = db_backup.copy_to_destination(
+                    target, destination, settings.DB_BACKUP_KEEP
+                )
+            except db_backup.BackupError as error:
+                notify(menu_text("Backed up, but not copied off the disk"), str(error))
+                return
+            message = f"{message}\nAlso copied to {copied}"
+        notify(menu_text("Database backed up"), message)
     except db_backup.BackupError as error:
         notify(menu_text("Backup failed"), str(error))
     except Exception:

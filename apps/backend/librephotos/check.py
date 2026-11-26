@@ -93,6 +93,26 @@ def _free_gb(path: Path) -> float | None:
 #: literal here (the same name as api.runtime.db_backup.LOCAL_BACKUP_DIR_NAME)
 #: because `check` must run without Django, which that module imports.
 LOCAL_BACKUP_DIR_NAME = "备份"
+#: The file that names the second, off-disk backup folder (1.6.0.31).
+DESTINATION_FILE = "backup_destination.txt"
+
+
+def _off_disk_destination(data: Path) -> Path | None:
+    """The second backup folder the user named, or None (1.6.0.31)."""
+    try:
+        text = (data / DESTINATION_FILE).read_text(encoding="utf-8").strip()
+    except OSError, UnicodeDecodeError:
+        return None
+    return Path(text) if text else None
+
+
+def _newest_in(folder: Path) -> Path | None:
+    if not folder.is_dir():
+        return None
+    copies = [path for path in folder.glob("*.sqlite3") if path.is_file()]
+    if not copies:
+        return None
+    return max(copies, key=lambda path: (path.stat().st_mtime, str(path)))
 
 
 def _newest_backup(data: Path) -> Path | None:
@@ -121,6 +141,26 @@ def _backup_line(backup: Path) -> str:
     size = stats.st_size / (1024**2)
     shown = f"{size / 1024:.1f} GB" if size >= 1024 else f"{max(1, round(size))} MB"
     return f"{when:%Y-%m-%d %H:%M}, {shown}"
+
+
+def _report_backups(data: Path) -> int:
+    """Print the backup lines; 1 when a configured off-disk folder has no copy (1.6.0.31)."""
+    backup = _newest_backup(data)
+    if backup is not None:
+        print(f"Last backup : {_backup_line(backup)}")
+        print(f"Backup file : {backup}")
+
+    destination = _off_disk_destination(data)
+    if destination is None:
+        return 0
+    off_disk = _newest_in(destination)
+    if off_disk is None:
+        # A folder the user set and that now has no copy: worth a look.
+        print(f"Off-disk    : MISSING - no backup in {destination}")
+        return 1
+    print(f"Off-disk    : {_backup_line(off_disk)}")
+    print(f"Off-disk at : {off_disk}")
+    return 0
 
 
 def run(data_dir: str, root: str | None = None) -> int:
@@ -158,10 +198,8 @@ def run(data_dir: str, root: str | None = None) -> int:
         if free < 2:
             status = 1
 
-    backup = _newest_backup(data)
-    if backup is not None:
-        print(f"Last backup : {_backup_line(backup)}")
-        print(f"Backup file : {backup}")
+    if _report_backups(data):
+        status = 1
 
     print("=" * 40)
     if status == 0:

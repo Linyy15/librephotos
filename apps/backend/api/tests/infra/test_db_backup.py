@@ -377,6 +377,47 @@ class OneClickBackupTest(BackupTestCase):
         self.assertIsNone(db_backup.newest_backup(database))
 
 
+class OffDiskCopyTest(BackupTestCase):
+    """The second, off-disk copy (1.6.0.31): the tray copies each backup there."""
+
+    def setUp(self):
+        super().setUp()
+        self.workspace = self.root / "workspace"
+        self.database = self.workspace / "data" / "db" / "librephotos.sqlite3"
+        self.database.parent.mkdir(parents=True)
+        make_database(self.database)
+        self.off_disk = self.root / "usb" / "备份"
+        self.off_disk.mkdir(parents=True)
+        self.local = self.workspace / "data" / "备份"
+        self.local.mkdir(parents=True)
+
+    def test_the_destination_is_remembered_and_can_be_forgotten(self):
+        self.assertIsNone(db_backup.read_destination(self.database))
+        db_backup.write_destination(self.database, self.off_disk)
+        self.assertEqual(db_backup.read_destination(self.database), self.off_disk)
+        db_backup.write_destination(self.database, None)
+        self.assertIsNone(db_backup.read_destination(self.database))
+
+    def test_each_backup_is_copied_and_the_newest_few_are_kept(self):
+        kept = []
+        for index in range(4):
+            backup = self.local / f"librephotos-1.6.0.31-2026112{index}T010000Z.sqlite3"
+            backup.write_bytes(b"x" * (100 + index))
+            kept.append(backup)
+            copied = db_backup.copy_to_destination(backup, self.off_disk, 3)
+            self.assertEqual(copied.read_bytes(), backup.read_bytes())
+
+        names = sorted(path.name for path in self.off_disk.glob("*.sqlite3"))
+        self.assertEqual(names, sorted(backup.name for backup in kept[1:]))
+
+    def test_a_destination_that_is_not_there_is_a_plain_error(self):
+        backup = self.local / "librephotos-1.6.0.31-20261127T010000Z.sqlite3"
+        backup.write_bytes(b"x" * 10)
+        with self.assertRaises(BackupError) as caught:
+            db_backup.copy_to_destination(backup, self.root / "missing-usb", 3)
+        self.assertIn("drive connected", str(caught.exception))
+
+
 class MigrationStateTest(TestCase):
     """Against the test database, which is fully migrated."""
 
