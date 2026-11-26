@@ -13,7 +13,7 @@ import io
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
-from api.tests.vault.test_vault_security import PASSPHRASE, VaultTestCase
+from api.tests.vault.test_vault_security import VaultTestCase
 from api.vault import media, storage
 from api.vault.models import VaultItem
 
@@ -42,6 +42,35 @@ class VaultMediaTestCase(VaultTestCase):
 
 
 class VaultThumbnailTest(VaultMediaTestCase):
+    def test_the_still_comes_back_to_a_request_with_no_credentials_at_all(self) -> None:
+        """A browser's <img> sends neither Authorization nor the grant (1.6.0.30).
+
+        The view used to be IsAuthenticated, so every still answered 401 for
+        the one kind of request it exists for; the signed address is the
+        authorisation.
+        """
+        self.client.force_authenticate(user=None)
+        response = self.client.get(str(self.item["thumb_url"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+
+    def test_an_unsigned_address_from_an_anonymous_request_is_refused(self) -> None:
+        self.client.force_authenticate(user=None)
+        response = self.client.get(f"/api/vault/items/{self.item_id}/thumb/")
+        # No session either: the grant check is the first thing to answer.
+        self.assertEqual(response.status_code, 401)
+
+    def test_a_tampered_address_from_an_anonymous_request_is_refused(self) -> None:
+        self.client.force_authenticate(user=None)
+        url = str(self.item["thumb_url"])
+        response = self.client.get(url[:-4] + "AAAA")
+        self.assertEqual(response.status_code, 403)
+
+    def test_the_list_still_needs_a_session(self) -> None:
+        self.client.force_authenticate(user=None)
+        response = self.client.get("/api/vault/items/")
+        self.assertEqual(response.status_code, 401)
+
     def test_an_upload_makes_a_still_beside_the_item(self) -> None:
         self.assertTrue(self.item["has_thumb"])
         self.assertIsNotNone(self.item["thumb_url"])

@@ -27,10 +27,20 @@ const ListAnswer = z.union([
  *
  * A bare array (a list the server does not paginate) is returned as it is.
  * The rows are not parsed: callers parse them with the list's zod schema.
+ *
+ * ``headers`` go with every page: a list behind a header (the vault's
+ * ``X-Vault-Token``) needs them on the second request as much as the first.
  */
-export async function fetchAllPages(client: ApiClient, endpoint: string): Promise<unknown[]> {
-  return (await fetchAllPagesWithFirst(client, endpoint)).rows;
+export async function fetchAllPages(
+  client: ApiClient,
+  endpoint: string,
+  options: PageOptions = {}
+): Promise<unknown[]> {
+  return (await fetchAllPagesWithFirst(client, endpoint, options)).rows;
 }
+
+/** What a page read may carry besides its URL (1.6.0.30: the vault's grant). */
+export type PageOptions = { headers?: Record<string, string> };
 
 /**
  * fetchAllPages, plus the first answer as the server sent it, for a list whose
@@ -39,7 +49,8 @@ export async function fetchAllPages(client: ApiClient, endpoint: string): Promis
  */
 export async function fetchAllPagesWithFirst(
   client: ApiClient,
-  endpoint: string
+  endpoint: string,
+  options: PageOptions = {}
 ): Promise<{ first: unknown; rows: unknown[] }> {
   const path = endpoint.split("?")[0] ?? endpoint;
   const rows: unknown[] = [];
@@ -51,7 +62,9 @@ export async function fetchAllPagesWithFirst(
       throw new ResponseParseError(endpoint, `next repeats ${current}`);
     }
     seen.add(current);
-    const raw = await client.get<unknown>(current);
+    const raw = options.headers
+      ? await client.request<unknown>(current, { method: "GET", headers: options.headers })
+      : await client.get<unknown>(current);
     if (current === endpoint) first = raw;
     const parsed = ListAnswer.safeParse(raw);
     if (!parsed.success) {

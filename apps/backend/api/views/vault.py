@@ -19,7 +19,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serial
 from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -72,17 +72,31 @@ def require_media(request: Request, item_id: int, kind: str) -> tuple[User, Vaul
     The grant is checked before any item is looked up, so another account
     holding someone's grant gets the locked-space 403, not a hint about ids.
     """
-    user = request_user(request)
     signature = parse_query(request, VaultMediaQuery).get("sig") or None
     if signature is None:
+        user = request_user(request)
         unlock.require_unlocked(user, token_of(request))
         return user, item_of(user, item_id)
+    # A signed address is the whole authorisation: the request itself may carry
+    # no session at all, which is what an <img> or a <video> tag looks like
+    # (1.6.0.30). The signature names the item and its owner, and ``media``
+    # checks both against the address, so no lookup runs before it.
     signed = media.verify(signature, kind)
-    if signed is None or signed != (item_id, user.pk):
+    if signed is None or signed[0] != item_id:
         raise PermissionDenied(
             "This media link is not valid.", code="vault_bad_signature"
         )
-    return user, item_of(user, item_id)
+    # A request that names another account may not use this item's address,
+    # even with the signature: the address is the owner's, not a shared link.
+    signed_in = request.user
+    if isinstance(signed_in, User) and signed_in.pk != signed[1]:
+        raise PermissionDenied(
+            "This media link belongs to another account.", code="vault_bad_signature"
+        )
+    item = VaultItem.objects.filter(pk=item_id, owner_id=signed[1]).first()
+    if item is None:
+        raise NotFound("item not found")
+    return item.owner, item
 
 
 def album_of(user: User, album_id: int) -> VaultAlbum:
@@ -298,7 +312,18 @@ class VaultAlbumItemsView(PaginatedViewMixin, APIView):
 
 
 class VaultItemFileView(APIView):
-    permission_classes = (IsAuthenticated,)
+    """The item's own bytes, at a signed address or with the grant header.
+
+    ``<img>`` and ``<video>`` send no ``Authorization`` header, so a signed
+    address has to be accepted from a request the authentication layer cannot
+    identify; the signature names the item, its owner and its kind, and
+    ``require_media`` refuses anything unsigned (1.6.0.30, found on a real
+    browser: the view was ``IsAuthenticated`` and every still came back 401).
+    The default authenticators stay, so a signed address fetched with a Bearer
+    token or the session cookie still works, and so does the grant header.
+    """
+
+    permission_classes = (AllowAny,)
 
     @extend_schema(
         parameters=[VAULT_TOKEN, VaultMediaQuery],
@@ -323,9 +348,14 @@ class VaultItemFileView(APIView):
 
 
 class VaultItemThumbView(APIView):
-    """The item's still: what the album grid draws, a few kilobytes per tile."""
+    """The item's still: what the album grid draws, a few kilobytes per tile.
 
-    permission_classes = (IsAuthenticated,)
+    AllowAny for the same reason as the file view: a signed address is what a
+    grid of ``<img>`` tiles can present, and nothing unsigned passes
+    ``require_media`` (1.6.0.30).
+    """
+
+    permission_classes = (AllowAny,)
 
     @extend_schema(
         parameters=[VAULT_TOKEN, VaultMediaQuery], responses={(200, "image/jpeg"): None}

@@ -3169,13 +3169,15 @@ export async function lockVault(client: ApiClient): Promise<void> {
   await client.post<unknown>("/vault/lock/");
 }
 
-/** The vault's albums. Small enough to read in one page. */
+/**
+ * The vault's albums, every page (1.6.0.30: an album list longer than one page
+ * was cut short). The grant goes with each page, not only the first.
+ */
 export async function fetchVaultAlbums(client: ApiClient, token: string): Promise<S.VaultAlbum[]> {
-  const res = await client.request<unknown>("/vault/albums/?page_size=200", {
-    method: "GET",
+  const rows = await fetchAllPages(client, "/vault/albums/?page_size=200", {
     headers: vaultHeaders(token),
   });
-  return parseResponse(S.VaultAlbumPage, res, "vault albums").results;
+  return parseResponse(S.VaultAlbum.array(), rows, "vault albums");
 }
 
 export async function createVaultAlbum(client: ApiClient, title: string, token: string): Promise<S.VaultAlbum> {
@@ -3187,13 +3189,12 @@ export async function createVaultAlbum(client: ApiClient, title: string, token: 
   return parseResponse(S.VaultAlbum, res, "vault album");
 }
 
-/** One album's items. */
+/** One album's items, every page (1.6.0.30). */
 export async function fetchVaultAlbumItems(client: ApiClient, albumId: number, token: string): Promise<S.VaultItem[]> {
-  const res = await client.request<unknown>(`/vault/albums/${albumId}/items/?page_size=200`, {
-    method: "GET",
+  const rows = await fetchAllPages(client, `/vault/albums/${albumId}/items/?page_size=200`, {
     headers: vaultHeaders(token),
   });
-  return parseResponse(S.VaultItemPage, res, "vault items").results;
+  return parseResponse(S.VaultItem.array(), rows, "vault items");
 }
 
 /** Copy one file into the album. The upload's own name is kept for display only. */
@@ -3213,13 +3214,12 @@ export async function uploadVaultItem(
   return parseResponse(S.VaultUpload, res, "vault upload");
 }
 
-/** Every item of the space, across albums: the "All" view (1.6.0.27). */
+/** Every item of the space, across albums: the "All" view, every page (1.6.0.30). */
 export async function fetchVaultItems(client: ApiClient, token: string): Promise<S.VaultItem[]> {
-  const res = await client.request<unknown>("/vault/items/?page_size=200", {
-    method: "GET",
+  const rows = await fetchAllPages(client, "/vault/items/?page_size=200", {
     headers: vaultHeaders(token),
   });
-  return parseResponse(S.VaultItemPage, res, "vault items").results;
+  return parseResponse(S.VaultItem.array(), rows, "vault items");
 }
 
 /** Delete one item: its file and its still go with it. */

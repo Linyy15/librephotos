@@ -16277,6 +16277,7 @@
     "/api/vault/items/{item_id}/file/": {
       "get": {
         "operationId": "api_vault_items_file_retrieve",
+        "description": "The item's own bytes, at a signed address or with the grant header.\n\n``<img>`` and ``<video>`` send no ``Authorization`` header, so a signed\naddress has to be accepted from a request the authentication layer cannot\nidentify; the signature names the item, its owner and its kind, and\n``require_media`` refuses anything unsigned (1.6.0.30, found on a real\nbrowser: the view was ``IsAuthenticated`` and every still came back 401).\nThe default authenticators stay, so a signed address fetched with a Bearer\ntoken or the session cookie still works, and so does the grant header.",
         "parameters": [
           {
             "in": "header",
@@ -16312,7 +16313,8 @@
           },
           {
             "basicAuth": []
-          }
+          },
+          {}
         ],
         "responses": {
           "200": {
@@ -16332,7 +16334,7 @@
     "/api/vault/items/{item_id}/thumb/": {
       "get": {
         "operationId": "api_vault_items_thumb_retrieve",
-        "description": "The item's still: what the album grid draws, a few kilobytes per tile.",
+        "description": "The item's still: what the album grid draws, a few kilobytes per tile.\n\nAllowAny for the same reason as the file view: a signed address is what a\ngrid of ``<img>`` tiles can present, and nothing unsigned passes\n``require_media`` (1.6.0.30).",
         "parameters": [
           {
             "in": "header",
@@ -16368,7 +16370,8 @@
           },
           {
             "basicAuth": []
-          }
+          },
+          {}
         ],
         "responses": {
           "200": {
