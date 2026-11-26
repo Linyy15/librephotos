@@ -61,7 +61,7 @@
 | 1.6.0.23 | 手机端适配（用户指定优先）：大文件视图手机布局（筛选移标题下方换行、5 列表格改行式列表：缩略图+名称截断+大小·时长·日期元信息行），桌面 ≥768px 表格保留；真实手机视口实测（Edge 390×844、中文界面，独立测试后端 8123 + vite 5173，未碰用户实例）：登录/时间线/大文件/私密空间/设置五页横向溢出全为 0px，筛选控件在标题下方且在视口内；装机后又在真实实例复检（手机视口 0px 溢出）。顺带修 fork 预存前端规约漂移：`servererror_keys.generated.ts` 改名 `serverErrorKeys.ts`（去下划线、类型提为 `Partial<Record<string, ParseKeys>>`、去掉不安全断言）、`routeTree.gen.ts`/`App.tsx`/`api.ts` 格式化，前端 eslint/tsc/prettier/vitest 全绿 |
 | 1.6.0.24 | 每个文件都有时间 + 文件大小补齐（用户反馈）：`Photo.file_modified`（迁移 0227）记录文件修改时间，扫描写入、`manage backfill_file_modified` 回填存量；大文件页按 `Coalesce(拍摄时间, 文件修改时间, 入库时间)` 排序，接口新增 `time`/`time_source`（exif/modified/added），前端注明「文件时间/入库时间」；对真实库执行 `backfill_file_sizes`（3264 条，0 缺失）与 `backfill_file_modified`（3201 条） |
 
-1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。以后安装目录一律放在工作区之外（如 `D:\librephotos-app\`），发布 zip 本身不带标签。
+1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）根目录内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。**2026-11-26 目录整理后的现状**：D 盘只剩 `D:\librephotos` 一个项目文件夹（`_source` 源码、`app` 程序、`data` 数据、`发布`、`备份`、`_archive`）。其中 `app\`、`data\` 是从工作区外移入的，实测新建文件**不带**标签（`icacls` 无 Mandatory Label 行），因此可以解压新版本到 `app\librephotos`；**唯一禁止的是把程序解压到工作区根目录**（根目录仍带 Low 标签）。
 
 ## GPU 基准（1.6.0.18 实测）
 
