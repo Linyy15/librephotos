@@ -42,6 +42,18 @@ vi.mock("../../api_client/albums/hooks", () => ({
   useFetchDateAlbumsQuery: () => stubs.emptyTimeline,
   useFetchDateAlbumQuery: () => ({}),
 }));
+// The sorted view's own list (1.6.0.25): never asked for here (the URL has no sort),
+// and it needs a query client the empty-state tests do not mount.
+vi.mock("../../api_client/libraryOrder/hooks", () => ({
+  useLibraryOrderQuery: () => ({
+    data: undefined,
+    isPending: true,
+    isPlaceholderData: false,
+    isError: false,
+    isFetching: false,
+    refetch: () => {},
+  }),
+}));
 vi.mock("../../api_client/photos/hooks/useFetchRecentlyAddedPhotosQuery", () => ({
   useFetchRecentlyAddedPhotosQuery: () => stubs.emptyRecent,
 }));

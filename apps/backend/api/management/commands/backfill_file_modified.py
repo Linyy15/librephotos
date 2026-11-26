@@ -41,8 +41,13 @@ class Command(BaseCommand):
         updated = 0
         batch: list[Photo] = []
         for photo in pending.iterator(chunk_size=BATCH_SIZE):
+            main_file = photo.main_file
+            # The queryset needs the time to back-fill from, but the type says
+            # the relation may be absent: skip rather than crash on such a row.
+            if main_file is None or main_file.indexed_mtime_ns is None:
+                continue
             photo.file_modified = datetime.datetime.fromtimestamp(
-                photo.main_file.indexed_mtime_ns / 1_000_000_000, tz=datetime.UTC
+                main_file.indexed_mtime_ns / 1_000_000_000, tz=datetime.UTC
             )
             batch.append(photo)
             if len(batch) >= BATCH_SIZE:

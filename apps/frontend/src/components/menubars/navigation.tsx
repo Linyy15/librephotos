@@ -4,7 +4,6 @@ import {
   IconAlbum as Album,
   IconLock as Lock,
   IconPhoto as Photo,
-  IconArrowsSort as Sort,
   IconTrash as Trash,
   IconUsers as Users,
 } from "@tabler/icons-react";
@@ -76,13 +75,6 @@ export function getNavigationItems(t: TFunction<"translation", undefined>, isAut
       color: "red",
     },
     { label: t("photos.deleted"), link: TRASH_LINK, icon: Trash, color: "gray" },
-    {
-      label: t("sidemenu.largefiles"),
-      link: "/large-files",
-      display: isAuthenticated,
-      icon: Sort,
-      color: "yellow",
-    },
     {
       label: t("sidemenu.privatespace"),
       link: "/vault",

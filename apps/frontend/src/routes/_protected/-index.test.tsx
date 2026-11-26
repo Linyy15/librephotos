@@ -15,6 +15,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { useFetchDateAlbumQuery, useFetchDateAlbumsQuery } from "../../api_client/albums/hooks";
+import type { useLibraryOrderQuery } from "../../api_client/libraryOrder/hooks";
 import type { useSaveDefaultTimelineFilterMutation } from "../../api_client/user/hooks";
 import type { PhotoListView } from "../../components/photolist/PhotoListView";
 import { TimelineFilterPopover } from "../../components/photolist/TimelineFilterPopover";
@@ -23,6 +24,7 @@ import { defined } from "../../util/defined.test-utils";
 
 type ListArgs = Parameters<typeof useFetchDateAlbumsQuery>;
 type DayArgs = Parameters<typeof useFetchDateAlbumQuery>;
+type OrderArgs = Parameters<typeof useLibraryOrderQuery>;
 type PhotoListViewProps = React.ComponentProps<typeof PhotoListView>;
 type SaveDefaultRequest = Parameters<ReturnType<typeof useSaveDefaultTimelineFilterMutation>["mutate"]>[0];
 /** The callbacks the timeline hands the save mutation, as these tests invoke them. */
@@ -36,6 +38,17 @@ const stubs = vi.hoisted(() => ({
   navigate: vi.fn<UseNavigateResult<string>>(),
   saveDefault: vi.fn<(request: SaveDefaultRequest, callbacks: SaveDefaultCallbacks) => void>(),
   listCalls: [] as { options: ListArgs[0]; queryOptions: ListArgs[1] }[],
+  // The flat sorted list: only asked for when the view is sorted (1.6.0.25).
+  orderCalls: [] as { params: OrderArgs[0]; options: OrderArgs[1] }[],
+  orderResult: {
+    data: undefined as { count: number; results: PigPhoto[] } | undefined,
+    isPending: true,
+    isPlaceholderData: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn<() => Promise<unknown>>(),
+  },
+  refresh: vi.fn<() => void>(),
   // One object, like the query cache: a fresh one per render loops the
   // route's effect that flattens it.
   listResult: {
@@ -77,6 +90,12 @@ vi.mock("../../api_client/albums/hooks", () => ({
     return {};
   },
 }));
+vi.mock("../../api_client/libraryOrder/hooks", () => ({
+  useLibraryOrderQuery: (...[params, options]: OrderArgs) => {
+    stubs.orderCalls.push({ params, options });
+    return stubs.orderResult;
+  },
+}));
 vi.mock("../../hooks/useWorkerStatus", () => ({ useWorkerStatus: () => ({ workerRunningJob: undefined }) }));
 vi.mock("../../components/photolist/useScanEmptyStateAction", () => ({
   useHasNoScanDirectory: () => stubs.noScanDirectory,
@@ -104,6 +123,8 @@ beforeEach(() => {
   stubs.saveDefault.mockReset();
   stubs.listCalls = [];
   stubs.dayCalls = [];
+  stubs.orderCalls = [];
+  stubs.orderResult = { ...stubs.orderResult, data: undefined, isPending: true };
   stubs.listProps = undefined;
   stubs.noScanDirectory = false;
 });
@@ -266,6 +287,73 @@ describe("the main timeline filter", () => {
       root.render(<Timeline />);
     });
     expect(defined(stubs.dayCalls.at(-1)).queryOptions?.skip).toBe(true);
+  });
+});
+
+describe("the library sorted by size or length (1.6.0.25)", () => {
+  it("shows the whole library in one flat grid instead of the days", async () => {
+    stubs.search = { sort: "size" };
+    await renderTimeline();
+    const props = listProps();
+    // Flat: PhotoListView gets the same list as its groups and its flat list.
+    expect(props.photoset).toBe(props.idx2hash);
+    expect(props.updateGroups).toBeUndefined();
+    expect(typeof props.updateItems).toBe("function");
+    // The days are not asked for at all.
+    expect(defined(stubs.listCalls.at(-1)).queryOptions?.skip).toBe(true);
+    // The flat list carries the filter on screen and the sort.
+    const { params, options } = defined(stubs.orderCalls.at(-1));
+    expect(options?.skip).toBe(false);
+    expect(params.orderBy).toBe("size");
+    expect(params.descending).toBe(true);
+    expect(params.page).toBe(1);
+    expect(params.filter).toEqual({ media: "all", hideScreenshots: true, hideDocuments: false, favorite: false });
+  });
+
+  it("counts videos as videos when the filter keeps only them", async () => {
+    stubs.search = { media: "videos" };
+    await renderTimeline();
+    expect(listProps().countsVideos).toBe(true);
+
+    stubs.search = {};
+    await renderTimeline();
+    expect(listProps().countsVideos).toBe(false);
+  });
+
+  it("asks for no flat list in the day view", async () => {
+    await renderTimeline();
+    expect(defined(stubs.orderCalls.at(-1)).options?.skip).toBe(true);
+    expect(listProps().photoset).not.toBe(listProps().idx2hash);
+  });
+
+  it("says how the flat list is ordered under the counter", async () => {
+    stubs.user = { id: 1, default_timeline_filter: {} };
+    stubs.search = { sort: "length", desc: false };
+    await renderTimeline();
+    const summary = listProps().additionalSubHeader;
+    expect(React.isValidElement<{ children?: React.ReactNode }>(summary) && summary.props.children).toBe(
+      "Sorted by Duration, Shortest first"
+    );
+  });
+
+  it("keeps the sort when the filter changes, and the filter when the sort changes", async () => {
+    stubs.search = { sort: "size", media: "videos" };
+    await renderTimeline();
+    const popover = popoverProps();
+
+    await act(async () => {
+      popover.onChange({ media: "all", hide_screenshots: true, hide_documents: false, favorites: false });
+    });
+    expect(stubs.navigate).toHaveBeenCalledWith({ to: "/", search: { sort: "size", desc: true }, replace: true });
+
+    await act(async () => {
+      popover.onSortChange({ key: "length", descending: false });
+    });
+    expect(stubs.navigate).toHaveBeenLastCalledWith({
+      to: "/",
+      search: { media: "videos", sort: "length", desc: false },
+      replace: true,
+    });
   });
 });
 

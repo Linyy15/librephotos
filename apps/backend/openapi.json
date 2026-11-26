@@ -6012,86 +6012,6 @@
         }
       }
     },
-    "/api/large-files/": {
-      "get": {
-        "operationId": "api_large_files_retrieve",
-        "description": "The requester's photos, ordered by file size, video length or date taken.",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "desc",
-            "schema": {
-              "type": "boolean",
-              "default": true
-            },
-            "description": "Largest, longest or newest first; on unless spelled off."
-          },
-          {
-            "in": "query",
-            "name": "order",
-            "schema": {
-              "enum": [
-                "size",
-                "video_length",
-                "exif_timestamp"
-              ],
-              "type": "string",
-              "default": "size",
-              "minLength": 1
-            },
-            "description": "What the list is ordered by.\n\n* `size` - size\n* `video_length` - video_length\n* `exif_timestamp` - exif_timestamp"
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "Page number (default 1)."
-          },
-          {
-            "in": "query",
-            "name": "page_size",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "Rows per page (default 100, at most 1000)."
-          },
-          {
-            "in": "query",
-            "name": "videos_only",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            },
-            "description": "List videos only."
-          }
-        ],
-        "tags": [
-          "api"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "basicAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LargeFilePage"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/library-folders/": {
       "get": {
         "operationId": "api_library_folders_retrieve",
@@ -6447,6 +6367,119 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LibraryDiskUsage"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/library/ordered/": {
+      "get": {
+        "operationId": "api_library_ordered_retrieve",
+        "description": "The requester's timeline, in one flat order: by size, length or time.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "desc",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Largest, longest or newest first; on unless spelled off."
+          },
+          {
+            "in": "query",
+            "name": "favorite",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Only favorites (at or above the user's favorite rating)."
+          },
+          {
+            "in": "query",
+            "name": "hide_documents",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Leave documents out."
+          },
+          {
+            "in": "query",
+            "name": "hide_screenshots",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Leave screenshots out."
+          },
+          {
+            "in": "query",
+            "name": "media",
+            "schema": {
+              "enum": [
+                "all",
+                "photos",
+                "videos"
+              ],
+              "type": "string",
+              "default": "all",
+              "minLength": 1
+            },
+            "description": "all, photos (no videos) or videos.\n\n* `all` - all\n* `photos` - photos\n* `videos` - videos"
+          },
+          {
+            "in": "query",
+            "name": "order_by",
+            "schema": {
+              "enum": [
+                "size",
+                "video_length",
+                "exif_timestamp"
+              ],
+              "type": "string",
+              "default": "size",
+              "minLength": 1
+            },
+            "description": "What the list is ordered by: file size, video length, or the time it was taken (else the file's modification time, else when it was imported).\n\n* `size` - size\n* `video_length` - video_length\n* `exif_timestamp` - exif_timestamp"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page number (default 1)."
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Rows per page (default 100, at most 1000)."
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderedPhotoPage"
                 }
               }
             },
@@ -21107,97 +21140,6 @@
         "type": "string",
         "description": "* `USER` - User Labelled\n* `CLUSTER` - Cluster ID\n* `UNKNOWN` - Unknown Person"
       },
-      "LargeFile": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "image_hash": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "size": {
-            "type": "integer",
-            "nullable": true
-          },
-          "video": {
-            "type": "boolean"
-          },
-          "video_length": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "exif_timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "time": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "time_source": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "exif_timestamp",
-          "id",
-          "image_hash",
-          "name",
-          "size",
-          "time",
-          "time_source",
-          "video",
-          "video_length"
-        ]
-      },
-      "LargeFilePage": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer"
-          },
-          "next": {
-            "type": "string",
-            "nullable": true
-          },
-          "previous": {
-            "type": "string",
-            "nullable": true
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LargeFile"
-            }
-          },
-          "page": {
-            "type": "integer"
-          },
-          "page_size": {
-            "type": "integer"
-          },
-          "num_pages": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "count",
-          "next",
-          "num_pages",
-          "page",
-          "page_size",
-          "previous",
-          "results"
-        ]
-      },
       "LeaveSharedAlbumRequestRequest": {
         "type": "object",
         "properties": {
@@ -22673,6 +22615,116 @@
       "NullEnum": {
         "enum": [
           null
+        ]
+      },
+      "OrderedPhoto": {
+        "type": "object",
+        "description": "One tile of the flat list: what a day's photo summary gives a grid, plus\nthe size it is ordered by and the time it shows.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "image_hash": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The main file's size in bytes, if measured"
+          },
+          "video": {
+            "type": "boolean"
+          },
+          "video_length": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "description": "image or video, the tile's media kind"
+          },
+          "aspect_ratio": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "Width over height, from the thumbnail: the tile's shape"
+          },
+          "is_hdr": {
+            "type": "boolean",
+            "description": "A video in HDR"
+          },
+          "animated_preview": {
+            "type": "boolean",
+            "description": "A video whose grid square is a clip, not a still frame"
+          },
+          "video_poster": {
+            "type": "boolean",
+            "description": "A video with a still poster beside its clip"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "time_source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "animated_preview",
+          "aspect_ratio",
+          "id",
+          "image_hash",
+          "is_hdr",
+          "size",
+          "time",
+          "time_source",
+          "type",
+          "video",
+          "video_length",
+          "video_poster"
+        ]
+      },
+      "OrderedPhotoPage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderedPhoto"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "num_pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "next",
+          "num_pages",
+          "page",
+          "page_size",
+          "previous",
+          "results"
         ]
       },
       "OutcomeEnum": {

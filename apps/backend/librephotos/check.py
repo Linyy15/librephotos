@@ -25,13 +25,17 @@ VERSION_FILE = "LOCAL_VERSION.txt"
 BUILD_INFO_FILE = "build_info.json"
 DB_RELATIVE = Path("db") / "librephotos.sqlite3"
 
-# Tables that exist from 1.6.0.1 onward; only present tables are counted.
+# What the report counts, by the tables that hold it. The names are the ones
+# the ORM creates (api_photo, api_file, api_user, ...: the app label is `api`,
+# not `auth`), and an album is one of four tables, so the label sums them. A
+# table missing from an older database is skipped, never an error (1.6.0.25:
+# three of the five names used to be wrong, so only Photos and People printed).
 _COUNTS = (
-    ("api_photo", "Photos"),
-    ("api_photo_metadata", "Files (metadata)"),
-    ("auth_user", "Users"),
-    ("api_album", "Albums"),
-    ("api_person", "People (faces)"),
+    ("Photos", ("api_photo",)),
+    ("Files", ("api_file",)),
+    ("Users", ("api_user",)),
+    ("Albums", ("api_albumuser", "api_albumauto", "api_albumthing", "api_albumplace")),
+    ("People", ("api_person",)),
 )
 
 
@@ -43,7 +47,7 @@ def _read_version(root: Path) -> str | None:
     if build_info.is_file():
         try:
             return json.loads(build_info.read_text(encoding="utf-8")).get("version")
-        except (OSError, json.JSONDecodeError):
+        except OSError, json.JSONDecodeError:
             return None
     return None
 
@@ -58,17 +62,20 @@ def _count_rows(db_path: Path) -> dict[str, int] | None:
     try:
         tables = {
             row[0]
-            for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            )
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
         }
         out: dict[str, int] = {}
-        for table, label in _COUNTS:
-            if table in tables:
-                try:
-                    out[label] = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-                except sqlite3.Error:
-                    pass
+        for label, group in _COUNTS:
+            present = [table for table in group if table in tables]
+            if not present:
+                continue
+            try:
+                out[label] = sum(
+                    conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                    for table in present
+                )
+            except sqlite3.Error:
+                pass
         return out
     finally:
         conn.close()
@@ -95,7 +102,7 @@ def run(data_dir: str, root: str | None = None) -> int:
     print(f"Data dir    : {data}")
 
     if not data.is_dir():
-        print("Data dir    : MISSING — LibrePhotos has not been started yet.")
+        print("Data dir    : MISSING - LibrePhotos has not been started yet.")
         print("Start it once; re-run `librephotos.exe check` afterwards.")
         return 2
 
@@ -120,5 +127,5 @@ def run(data_dir: str, root: str | None = None) -> int:
     if status == 0:
         print("Checks passed.")
     else:
-        print("Some checks need attention — see above.")
+        print("Some checks need attention - see above.")
     return status

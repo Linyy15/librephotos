@@ -93,7 +93,7 @@ class Tray:
         self._status = status
         self._update_label: str | None = None
         self._update_action: Callable[[], None] | None = None
-        self._on_check_updates: Callable[[], None] = None
+        self._on_check_updates: Callable[[], None] | None = None
         self._shown = threading.Event()
         self._lan_urls = list(lan_urls or [])
         self._autostart = self._read_autostart()
@@ -160,7 +160,9 @@ class Tray:
                     lambda icon, item: self._check_updates(),
                     visible=self._check_shown,
                 ),
-                pystray.MenuItem(menu_text("Open data folder"), open_folder(data_folder)),
+                pystray.MenuItem(
+                    menu_text("Open data folder"), open_folder(data_folder)
+                ),
                 pystray.MenuItem(menu_text("Open logs"), open_folder(logs_folder)),
                 pystray.MenuItem(
                     self._autostart_text,

@@ -12,12 +12,24 @@ from librephotos import check
 
 
 def _make_db(path: Path) -> None:
+    """A database with the tables the ORM really creates (app label `api`).
+
+    The old fixture invented `auth_user` and `api_album`, which this code then
+    queried: the test passed while the real report counted three of five rows
+    as missing (1.6.0.25).
+    """
     conn = sqlite3.connect(str(path))
-    conn.execute("CREATE TABLE api_photo (id INTEGER PRIMARY KEY)")
-    conn.execute("CREATE TABLE auth_user (id INTEGER PRIMARY KEY)")
-    conn.execute("CREATE TABLE api_album (id INTEGER PRIMARY KEY)")
+    for table in ("api_photo", "api_file", "api_user", "api_person"):
+        conn.execute(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY)")
+    for table in ("api_albumuser", "api_albumauto", "api_albumthing", "api_albumplace"):
+        conn.execute(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY)")
     conn.executemany("INSERT INTO api_photo VALUES (?)", [(1,), (2,), (3,)])
-    conn.execute("INSERT INTO auth_user VALUES (1)")
+    conn.executemany("INSERT INTO api_file VALUES (?)", [(1,), (2,), (3,), (4,)])
+    conn.execute("INSERT INTO api_user VALUES (1)")
+    conn.execute("INSERT INTO api_person VALUES (1)")
+    # Two albums, in the two tables that hold this library's albums.
+    conn.execute("INSERT INTO api_albumauto VALUES (1)")
+    conn.execute("INSERT INTO api_albumthing VALUES (1)")
     conn.commit()
     conn.close()
 
@@ -33,6 +45,31 @@ class CheckTest(SimpleTestCase):
             (data / "db").mkdir()
             _make_db(data / "db" / "librephotos.sqlite3")
             self.assertEqual(check.run(str(data)), 0)
+
+    def test_the_report_says_every_count_it_documents(self):
+        """Each row the report documents is printed from the table that really
+        holds it: Photos, Files, Users, Albums (four tables summed) and People
+        (1.6.0.25 — `auth_user`, `api_album` and `api_photo_metadata` do not
+        exist in a real database, so these three rows never printed)."""
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "db").mkdir()
+            _make_db(data / "db" / "librephotos.sqlite3")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check.run(str(data))
+        report = out.getvalue()
+        for label, count in (
+            ("Photos", 3),
+            ("Files", 4),
+            ("Users", 1),
+            ("Albums", 2),
+            ("People", 1),
+        ):
+            self.assertIn(f"{label:14}: {count}", report)
 
     def test_missing_database_is_not_started_yet(self):
 

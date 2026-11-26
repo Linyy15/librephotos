@@ -34,12 +34,17 @@ import {
   type TimelineFilter,
 } from "./timelineFilter";
 import classes from "./TimelineFilterPopover.module.css";
+import { isTimelineSortKey, sortDirectionOptions, sortKeyLabel, type TimelineSort } from "./timelineSort";
 
 type Props = Readonly<{
   // The filter on screen and the user's saved default, both fully resolved.
   current: TimelineFilter;
   saved: TimelineFilter;
   onChange: (filter: TimelineFilter) => void;
+  // The view's sort: the day view (the default) or one flat grid by size or
+  // length. Not part of the saved default, so it has no reset or save.
+  sort: TimelineSort;
+  onSortChange: (sort: TimelineSort) => void;
   onReset: () => void;
   onSaveDefault: () => void;
   saving?: boolean;
@@ -56,12 +61,16 @@ function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
   );
 }
 
-// The main timeline's Filter button and popover (issue #2130): media type,
-// screenshots and documents to hide, favorites only, and the saved default.
+// The main timeline's Filter button and popover (issue #2130): the view's sort,
+// media type, screenshots and documents to hide, favorites only, and the saved
+// default. A media or sort change closes the panel (the view on screen changes
+// under it); a switch keeps it open, as those are read while adjusting.
 export function TimelineFilterPopover({
   current,
   saved,
   onChange,
+  sort,
+  onSortChange,
   onReset,
   onSaveDefault,
   saving = false,
@@ -79,9 +88,53 @@ export function TimelineFilterPopover({
   const activeLabel = active > 0 ? t("timelinefilter.activecount", { count: active }) : undefined;
   const buttonLabel = activeLabel ? `${t("timelinefilter.button")}, ${activeLabel}` : t("timelinefilter.button");
   const [sheetOpened, sheet] = useDisclosure(false);
+  // Controlled, not defaultOpened: a media or sort change has to close the
+  // panel itself, and closing from the outside goes through `onChange`.
+  const [panelOpened, panel] = useDisclosure(false);
+  const close = () => {
+    panel.close();
+    sheet.close();
+  };
+  const changeMedia = (filter: Partial<TimelineFilter>) => {
+    set(filter);
+    close();
+  };
+  const changeSort = (next: TimelineSort) => {
+    onSortChange(next);
+    close();
+  };
 
-  const panel = (
+  const panelContent = (
     <Stack gap="sm">
+      <SectionLabel>{t("timelinefilter.sortlabel")}</SectionLabel>
+      <SegmentedControl
+        fullWidth
+        aria-label={t("timelinefilter.sortlabel")}
+        value={sort.key}
+        onChange={value => {
+          // The options are the three sort keys.
+          if (isTimelineSortKey(value)) changeSort({ key: value, descending: sort.descending });
+        }}
+        disabled={saving}
+        data={[
+          { value: "date", label: t("timelinefilter.sort.date") },
+          { value: "size", label: t("timelinefilter.sort.size") },
+          { value: "length", label: t("timelinefilter.sort.length") },
+        ]}
+      />
+      {sort.key !== "date" && (
+        <SegmentedControl
+          fullWidth
+          size="xs"
+          aria-label={sortKeyLabel(sort.key, t)}
+          value={sort.descending ? "desc" : "asc"}
+          onChange={value => changeSort({ ...sort, descending: value === "desc" })}
+          disabled={saving}
+          data={sortDirectionOptions(sort, t)}
+        />
+      )}
+
+      <Divider />
       <SectionLabel>{t("timelinefilter.mediatype")}</SectionLabel>
       <SegmentedControl
         fullWidth
@@ -89,7 +142,7 @@ export function TimelineFilterPopover({
         value={current.media}
         onChange={value => {
           // The options below are the three media types.
-          if (isTimelineMedia(value)) set({ media: value });
+          if (isTimelineMedia(value)) changeMedia({ media: value });
         }}
         disabled={saving}
         data={[
@@ -172,13 +225,14 @@ export function TimelineFilterPopover({
             disabled={!ready}
             aria-label={buttonLabel}
             aria-haspopup="dialog"
+            aria-expanded={sheetOpened}
             onClick={sheet.open}
           >
             <Filter size={ICON_SIZE.toolbar} />
           </ActionIcon>
         </Indicator>
         <BottomSheet opened={sheetOpened} onClose={sheet.close} title={t("timelinefilter.title")}>
-          <div className={classes.sheetBody}>{panel}</div>
+          <div className={classes.sheetBody}>{panelContent}</div>
         </BottomSheet>
       </>
     );
@@ -187,13 +241,23 @@ export function TimelineFilterPopover({
   return (
     // The dropdown is portaled: trap focus in it and hand it back to the
     // button on close, so keyboard users can reach the controls.
-    <Popover width={320} position="bottom-end" shadow="md" withinPortal trapFocus returnFocus>
+    <Popover
+      opened={panelOpened}
+      onChange={next => (next ? panel.open() : panel.close())}
+      width={320}
+      position="bottom-end"
+      shadow="md"
+      withinPortal
+      trapFocus
+      returnFocus
+    >
       <Popover.Target>
         <Button
           {...toolbarLook(active > 0)}
           h={TOOLBAR_CONTROL_HEIGHT}
           leftSection={<Filter size={ICON_SIZE.toolbar} />}
           disabled={!ready}
+          onClick={panel.toggle}
           rightSection={
             active > 0 ? (
               <Badge size="sm" circle aria-label={activeLabel}>
@@ -206,7 +270,7 @@ export function TimelineFilterPopover({
         </Button>
       </Popover.Target>
       <Popover.Dropdown aria-label={t("timelinefilter.title")} style={{ maxWidth: "calc(100vw - 2rem)" }}>
-        {panel}
+        {panelContent}
       </Popover.Dropdown>
     </Popover>
   );

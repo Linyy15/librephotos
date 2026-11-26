@@ -1,4 +1,4 @@
-import { Button, Divider, FileButton, Group, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Button, Divider, FileButton, Group, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -23,14 +23,7 @@ export function VaultBrowser({ grant, onLock }: Readonly<{ grant: string; onLock
 
   return (
     <Stack gap="md">
-      <Group justify="space-between" align="center">
-        <Title order={2}>{t("vault.title")}</Title>
-        <Group gap="xs">
-          <Button variant="default" onClick={onLock}>
-            {t("vault.lock")}
-          </Button>
-        </Group>
-      </Group>
+      {/* No title row: the page header carries the name and the Lock button. */}
       <Text size="sm" c="dimmed">
         {t("vault.unlockedExplanation")}
       </Text>

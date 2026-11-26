@@ -123,6 +123,9 @@ type Props = Readonly<{
   // the current selection (from the route's `?media` param) — passing it keeps
   // the memoized grid re-rendering when the filter changes.
   mediaType?: MediaType;
+  // The count line says "videos" rather than "photos": a videos-only view, from
+  // `mediaType` or from the timeline filter's media type (1.6.0.25).
+  countsVideos?: boolean;
   // Extra controls for the header's right-hand toolbar, before the display
   // options (the main timeline's Filter button). Shown even when the view is
   // empty, so a filter that matches nothing can always be changed back, and on
@@ -205,6 +208,7 @@ function PhotoListViewComponent({
   error,
   photosetQuery,
   mediaType,
+  countsVideos,
   headerActions,
   headerMenu,
   filterBar,
@@ -305,7 +309,7 @@ function PhotoListViewComponent({
                 additionalSubHeader={additionalSubHeader}
                 hasEmptyState={!!emptyStateConfig && !isFirstTimeSetup}
                 isPublic={isPublic}
-                countsVideos={mediaType === "videos" || location.pathname.startsWith("/videos")}
+                countsVideos={countsVideos ?? (mediaType === "videos" || location.pathname.startsWith("/videos"))}
                 titleOrder={titleOrder}
                 filterHint={mediaType === undefined ? undefined : <MediaTypeHint />}
                 oldestFirst={showsOldestFirst(photoOrder, preferences.photoOrder)}

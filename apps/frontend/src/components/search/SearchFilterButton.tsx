@@ -81,7 +81,14 @@ export function SearchFilterButton(props: Props) {
     return (
       <>
         <Indicator label={active} size={16} disabled={active === 0}>
-          <ActionIcon {...look} size="lg" aria-label={name} onClick={toggle}>
+          <ActionIcon
+            {...look}
+            size="lg"
+            aria-label={name}
+            aria-haspopup="dialog"
+            aria-expanded={opened}
+            onClick={toggle}
+          >
             <IconFilter size={ICON_SIZE.toolbar} />
           </ActionIcon>
         </Indicator>

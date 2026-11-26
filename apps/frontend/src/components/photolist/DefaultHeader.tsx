@@ -9,7 +9,6 @@ import { useFetchUserListQuery, useFetchUserSelfDetailsQuery } from "../../api_c
 import { parseInstant } from "../../util/dateUtils";
 import { PageHeader } from "../PageHeader";
 import { isPhotosView, PhotosViewSwitcher } from "./PhotosViewSwitcher";
-import { isPrimaryPhotoView, PrimaryPhotoViews } from "./PrimaryPhotoViews";
 import { ScanDirectoryWelcome } from "./ScanDirectoryWelcome";
 
 type Props = Readonly<{
@@ -198,12 +197,14 @@ export function DefaultHeader(props: Props) {
     return <ScanDirectoryWelcome userSelfDetails={userSelfDetails} userList={userList} />;
   }
 
-  const hasPrimaryViews = !isPublic && !!auth?.access && isPrimaryPhotoView(location.pathname);
   const extra = belowHeader({ loading, numPhotosetItems, filterHint, additionalSubHeader });
-  // The view switcher on the views that have one; otherwise the plain title
+  // The view switcher on the views that have one; otherwise the plain title. The
+  // views it switches between (timeline, photos, videos) are in its dropdown, not
+  // a second row of pills: the Filter's media type is the one media control here
+  // (1.6.0.25).
   let titleNode: React.ReactNode =
     auth?.access && isPhotosView(location.pathname) ? (
-      <PhotosViewSwitcher title={title} publicName={auth.access.name} hidePrimaryViews={hasPrimaryViews} />
+      <PhotosViewSwitcher title={title} publicName={auth.access.name} hidePrimaryViews={false} />
     ) : (
       title
     );
@@ -233,16 +234,7 @@ export function DefaultHeader(props: Props) {
         />
       }
       size={collection ? "collection" : "page"}
-      below={
-        hasPrimaryViews ? (
-          <>
-            {extra}
-            <PrimaryPhotoViews pathname={location.pathname} />
-          </>
-        ) : (
-          extra
-        )
-      }
+      below={extra}
       actions={actions}
     />
   );

@@ -6,22 +6,26 @@ is the right model. The command re-launches the binary with the same data
 folder and (if it was bound to the LAN) --host 0.0.0.0, so the phone can
 always reach it after a reboot. Windows-only; elsewhere the functions are
 no-ops so tests and source runs stay green.
+
+The registry module is imported at run time, not at the top of the file: mypy
+checks this tree with ``platform = "linux"`` (what CI reports), where typeshed
+marks ``winreg`` unavailable, so a direct import is untyped there. Nothing but
+a Windows start reaches it.
 """
 
 from __future__ import annotations
 
+import importlib
 import sys
+import types
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALUE_NAME = "LibrePhotos"
 
 
-def _key():  # pragma: no cover - thin platform shim
-    import winreg
-
-    return winreg.OpenKey(
-        winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE
-    )
+def _winreg() -> types.ModuleType:  # pragma: no cover - thin platform shim
+    """The Windows registry module, looked up on a Windows start only."""
+    return importlib.import_module("winreg")
 
 
 def build_command(executable: str, data_dir: str | None, lan: bool) -> str:
@@ -39,32 +43,59 @@ def build_command(executable: str, data_dir: str | None, lan: bool) -> str:
 def enable(executable: str, data_dir: str | None = None, lan: bool = False) -> None:
     if sys.platform != "win32":
         return
-    import winreg
-
-    with _key() as key:
-        winreg.SetValueEx(key, VALUE_NAME, 0, winreg.REG_SZ, build_command(executable, data_dir, lan))
+    winreg = _winreg()
+    key = winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER,
+        RUN_KEY,
+        0,
+        winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE,
+    )
+    try:
+        winreg.SetValueEx(
+            key, VALUE_NAME, 0, winreg.REG_SZ, build_command(executable, data_dir, lan)
+        )
+    finally:
+        winreg.CloseKey(key)
 
 
 def disable() -> None:
     if sys.platform != "win32":
         return
-    import winreg
-
+    winreg = _winreg()
     try:
-        with _key() as key:
-            winreg.DeleteValue(key, VALUE_NAME)
+        key = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            RUN_KEY,
+            0,
+            winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE,
+        )
     except FileNotFoundError:
         return
+    try:
+        winreg.DeleteValue(key, VALUE_NAME)
+    except FileNotFoundError:
+        return
+    finally:
+        winreg.CloseKey(key)
 
 
 def is_enabled() -> bool:
     if sys.platform != "win32":
         return False
-    import winreg
-
+    winreg = _winreg()
     try:
-        with _key() as key:
-            winreg.QueryValueEx(key, VALUE_NAME)
-    except (FileNotFoundError, OSError):
+        key = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            RUN_KEY,
+            0,
+            winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE,
+        )
+    except FileNotFoundError, OSError:
         return False
+    try:
+        winreg.QueryValueEx(key, VALUE_NAME)
+    except FileNotFoundError, OSError:
+        return False
+    finally:
+        winreg.CloseKey(key)
     return True

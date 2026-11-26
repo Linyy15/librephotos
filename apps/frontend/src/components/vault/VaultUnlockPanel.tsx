@@ -1,4 +1,4 @@
-import { Alert, Button, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSetVaultPassphraseMutation, useUnlockVaultMutation } from "../../api_client/vault/hooks";
@@ -47,7 +47,7 @@ export function VaultUnlockPanel({
 
   return (
     <Stack gap="sm" maw={420}>
-      <Title order={2}>{t("vault.title")}</Title>
+      {/* No title of its own: the page's header names the space, once. */}
       <Text size="sm" c="dimmed">
         {hasPassphrase ? t("vault.unlockExplanation") : t("vault.setupExplanation")}
       </Text>

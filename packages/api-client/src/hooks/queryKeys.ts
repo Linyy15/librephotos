@@ -5,6 +5,7 @@ import type {
   FaceOrderBy,
   GalleryFilter,
   JobListParams,
+  LibraryOrderQuery,
   MetadataValueField,
   Photoset,
   ReviewStatus,
@@ -66,7 +67,8 @@ type PhotoGridKind =
   | "sharedWithMe"
   | "sharedWithMeGroup"
   | "galleryDays"
-  | "galleryDay";
+  | "galleryDay"
+  | "libraryOrder";
 
 const gridRoot = ["photoGrid"] as const;
 const gridKind = <K extends PhotoGridKind>(kind: K) => [...gridRoot, kind] as const;
@@ -156,6 +158,22 @@ export const photoGridKeys = {
   /** One page of one day of the gallery's timeline under one filter. */
   galleryDay: (filter: GalleryFilter, day: number, page: number) =>
     [...photoGridKeys.galleryDayPages(filter), day, page] as const,
+  /**
+   * The library in one flat order (1.6.0.25): the timeline's photos by size,
+   * length or time instead of by day, narrowed by the timeline filter. A grid
+   * like any other, so deleting or favouriting a photo refreshes it.
+   */
+  libraryOrder: (query: LibraryOrderQuery) =>
+    [
+      ...gridKind("libraryOrder"),
+      query.orderBy,
+      query.desc,
+      query.media,
+      query.hideScreenshots,
+      query.hideDocuments,
+      query.favorite,
+      query.page ?? 1,
+    ] as const,
 };
 
 const photoRoot = ["photos"] as const;
@@ -521,13 +539,4 @@ export const vaultKeys = {
   status: (grant: string) => [...vaultRoot, "status", grant] as const,
   albums: (grant: string) => [...vaultRoot, "albums", grant] as const,
   items: (albumId: number, grant: string) => [...vaultRoot, "items", albumId, grant] as const,
-};
-
-const largeFileRoot = ["largeFiles"] as const;
-
-/** The Largest files view, by its ordering and filters. */
-export const largeFileKeys = {
-  all: largeFileRoot,
-  list: (query: { order: string; desc: boolean; videosOnly: boolean }) =>
-    [...largeFileRoot, query.order, query.desc, query.videosOnly] as const,
 };

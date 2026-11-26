@@ -685,7 +685,6 @@
     "recentlyadded": "Recently added",
     "hidden": "Hidden",
     "privatespace": "Private space",
-    "largefiles": "Largest files",
     "archive": "Archive",
     "favorites": "Favorites",
     "mypublicphotos": "My public photos",
@@ -2667,25 +2666,6 @@
   "library.offline.text_other": "{{count}} folders cannot be read right now: {{folders}}. Their photos are kept; plug the disks back in and scan again.",
   "library.offline.rescan": "Scan again",
   "version": "Version: {{version}}",
-  "largefiles": {
-    "title": "Largest files",
-    "subtitle": "Your library ordered by size, length or time, not by day",
-    "bySize": "Size",
-    "byLength": "Length",
-    "byDate": "Time",
-    "descending": "Largest first",
-    "ascending": "Smallest first",
-    "videosOnly": "Videos only",
-    "name": "File",
-    "size": "Size",
-    "length": "Length",
-    "taken": "Time",
-    "more": "Show more",
-    "empty": "No files match",
-    "emptyDescription": "Turn the filters off, or scan your library.",
-    "modifiedTime": "file time",
-    "addedTime": "imported"
-  },
   "vault": {
     "title": "Private space",
     "passphrase": "Passphrase",
@@ -3416,6 +3396,16 @@
     "activecount_one": "{{count}} filter active",
     "activecount_other": "{{count}} filters active",
     "mediatype": "Media type",
+    "sortlabel": "Sort by",
+    "sort": {
+      "date": "Date",
+      "size": "File size",
+      "length": "Duration",
+      "largest": "Largest first",
+      "smallest": "Smallest first",
+      "longest": "Longest first",
+      "shortest": "Shortest first"
+    },
     "media": {
       "photos": "Photos",
       "videos": "Videos"
@@ -3436,7 +3426,8 @@
       "favorites": "favorites only",
       "noscreenshots": "no screenshots",
       "nodocuments": "no documents",
-      "everything": "everything"
+      "everything": "everything",
+      "sortedby": "Sorted by {{what}}"
     },
     "empty": {
       "title": "Nothing matches this filter",

@@ -118,7 +118,14 @@ describe("managing users (admin)", () => {
           used_storage: 312345678901,
           free_storage: 187762183115,
         },
-        { volume: "H:", path: "H:/videos", available: false, total_storage: null, used_storage: null, free_storage: null },
+        {
+          volume: "H:",
+          path: "H:/videos",
+          available: false,
+          total_storage: null,
+          used_storage: null,
+          free_storage: null,
+        },
       ],
     };
     const { client, requests } = fakeServer(answer);

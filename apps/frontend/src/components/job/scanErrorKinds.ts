@@ -7,7 +7,7 @@
 import type { ParseKeys } from "i18next";
 
 /** The four kinds, in the order the page shows them: what the user can act on first. */
-export const SCAN_ERROR_KINDS = ["unreadable", "missing", "unsupported", "retry"] as const;
+const SCAN_ERROR_KINDS = ["unreadable", "missing", "unsupported", "retry"] as const;
 
 export type ScanErrorKind = (typeof SCAN_ERROR_KINDS)[number];
 

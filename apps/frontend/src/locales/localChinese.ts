@@ -2,27 +2,19 @@ import { merge } from "lodash-es";
 import legacy from "./localChineseLegacy.json";
 
 const overlay = {
-  sidemenu: { privatespace: "私密空间", largefiles: "大文件" },
-  largefiles: {
-    title: "大文件",
-    subtitle: "按大小、时长或时间排列，而不是按天",
-    bySize: "按大小",
-    byLength: "按时长",
-    byDate: "按时间",
-    descending: "从大到小",
-    ascending: "从小到大",
-    videosOnly: "只看视频",
-    name: "文件",
-    size: "大小",
-    length: "时长",
-    taken: "时间",
-    modifiedTime: "文件时间",
-    addedTime: "入库时间",
-    video: "视频",
-    more: "显示更多",
-    empty: "没有符合条件的文件",
-    emptyDescription: "关闭筛选，或先扫描图库。",
-    failed: "列表加载失败。",
+  sidemenu: { privatespace: "私密空间" },
+  timelinefilter: {
+    sortlabel: "排序",
+    sort: {
+      date: "按日期",
+      size: "按文件大小",
+      length: "按时长",
+      largest: "从大到小",
+      smallest: "从小到大",
+      longest: "从长到短",
+      shortest: "从短到长",
+    },
+    summary: { sortedby: "排序：{{what}}" },
   },
   vault: {
     title: "私密空间",

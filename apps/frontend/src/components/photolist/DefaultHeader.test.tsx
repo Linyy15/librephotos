@@ -121,24 +121,19 @@ describe("DefaultHeader counter", () => {
 });
 
 describe("DefaultHeader view switcher", () => {
-  it.each(["/", "/photos", "/videos"])("links to the primary views without opening the dropdown on %s", async path => {
-    route.pathname = path;
-    const el = await render({ loading: true });
-    const nav = defined(el.querySelector('nav[aria-label="Media type"]'));
-    const links = [...nav.querySelectorAll("a")];
-    expect(links.map(link => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Timeline", "/"],
-      ["Photos only", "/photos"],
-      ["Videos", "/videos"],
-    ]);
-    const current = [...nav.querySelectorAll('a[aria-current="page"]')];
-    expect(current.map(link => link.getAttribute("href"))).toEqual([path]);
+  it.each(["/", "/photos", "/videos"])(
+    "keeps the primary views in the title's dropdown on %s, not in a second row (1.6.0.25)",
+    async path => {
+      route.pathname = path;
+      const el = await render({ loading: true });
+      // No pills under the title: the Filter's media type is the one media control here.
+      expect(el.querySelector('nav[aria-label="Media type"]')).toBeNull();
 
-    await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
-    const labels = [...document.querySelectorAll('[role="menuitem"]')].map(item => item.textContent);
-    expect(labels.filter(label => links.some(link => link.textContent === label))).toEqual([]);
-    expect(labels).toContain("Screenshots");
-  });
+      await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
+      const labels = [...document.querySelectorAll('[role="menuitem"]')].map(item => item.textContent);
+      expect(labels).toEqual(expect.arrayContaining(["Timeline", "Photos only", "Videos"]));
+    }
+  );
 
   it("opens from a button inside the heading, so the keyboard can reach it", async () => {
     const el = await render({});

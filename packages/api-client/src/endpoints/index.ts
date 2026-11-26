@@ -3222,19 +3222,23 @@ export async function fetchVaultItemBlob(client: ApiClient, itemId: number, toke
   });
 }
 
-/* ---- largest files ------------------------------------------------------ */
+/* ---- the library in one flat order -------------------------------------- */
 
-/** The library ordered by size, video length or date taken, one page at a time. */
-export async function fetchLargeFiles(
-  client: ApiClient,
-  query: { order: "size" | "video_length" | "exif_timestamp"; desc: boolean; videosOnly: boolean; page?: number }
-): Promise<S.LargeFilePage> {
+/**
+ * The timeline's photos ordered by size, video length or time, one page at a
+ * time: the sorted view of the main library page (1.6.0.25). The filters are
+ * the timeline's, so the sorted list holds what the day list holds.
+ */
+export async function fetchOrderedLibrary(client: ApiClient, query: S.LibraryOrderQuery): Promise<S.OrderedPhotoPage> {
   const params = buildQuery({
-    order: query.order,
+    order_by: query.orderBy,
     desc: query.desc ? "true" : "false",
-    videos_only: query.videosOnly ? "true" : "false",
+    media: query.media,
+    hide_screenshots: query.hideScreenshots ? "true" : undefined,
+    hide_documents: query.hideDocuments ? "true" : undefined,
+    favorite: query.favorite ? "true" : undefined,
     page: query.page,
   });
-  const res = await client.get<unknown>(`/large-files/${params}`);
-  return parseResponse(S.LargeFilePage, res, "large files");
+  const res = await client.get<unknown>(`/library/ordered/${params}`);
+  return parseResponse(S.OrderedPhotoPage, res, "the ordered library");
 }
