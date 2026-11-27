@@ -80,6 +80,12 @@ vi.mock("../../api_client/user/hooks", () => ({
       : { data: stubs.user, isError: false, isFetching: false, refetch: stubs.userRefetch },
   useSaveDefaultTimelineFilterMutation: () => ({ mutate: stubs.saveDefault, isPending: false }),
 }));
+// The day order lives in the timeline's filter (1.6.0.34): the popover reads it
+// and saves it. These tests are about the filter and the empty states.
+vi.mock("../../api_client/user/hooks/usePhotoOrder", () => ({
+  usePhotoOrder: () => ({ order: "newest", ready: true }),
+  useSetPhotoOrderMutation: () => ({ mutate: () => {} }),
+}));
 vi.mock("../../api_client/albums/hooks", () => ({
   useFetchDateAlbumsQuery: (...[options, queryOptions]: ListArgs) => {
     stubs.listCalls.push({ options, queryOptions });
@@ -101,7 +107,6 @@ vi.mock("../../components/photolist/useScanEmptyStateAction", () => ({
   useHasNoScanDirectory: () => stubs.noScanDirectory,
 }));
 // Pulls in the slideshow and its lightbox, which these tests never open.
-vi.mock("../../components/memories/MemoriesStrip", () => ({ MemoriesStrip: () => null }));
 vi.mock("../../components/photolist/PhotoListView", () => ({
   PhotoListView: (props: PhotoListViewProps) => {
     stubs.listProps = props;

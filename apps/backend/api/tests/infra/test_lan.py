@@ -57,7 +57,9 @@ class TrustedOriginsTest(SimpleTestCase):
             )
 
     def test_lan_host_adds_lan_origins(self):
-        with patch.object(lan, "lan_ipv4_addresses", return_value=["192.168.1.5", "10.0.0.2"]):
+        with patch.object(
+            lan, "lan_ipv4_addresses", return_value=["192.168.1.5", "10.0.0.2"]
+        ):
             self.assertEqual(
                 lan.trusted_origins("0.0.0.0", 8000),
                 [
@@ -80,7 +82,9 @@ class TrustedOriginsTest(SimpleTestCase):
             )
 
     def test_manual_origins_are_kept_and_deduplicated(self):
-        os.environ["CSRF_TRUSTED_ORIGINS"] = "http://localhost:8000,http://nas.local:8000"
+        os.environ["CSRF_TRUSTED_ORIGINS"] = (
+            "http://localhost:8000,http://nas.local:8000"
+        )
         with patch.object(lan, "lan_ipv4_addresses", return_value=[]):
             self.assertEqual(
                 lan.trusted_origins("0.0.0.0", 8000),

@@ -11,12 +11,10 @@ import {
   IconFileText as FileText,
   IconGlobe as Globe,
   IconMapPinOff as MapPinOff,
-  IconPhoto as Photo,
   IconScreenshot as Screenshot,
   IconSparkles as Sparkles,
   IconLayersSubtract as Stacks,
   IconStar as Star,
-  IconVideo as Video,
 } from "@tabler/icons-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import React from "react";
@@ -161,16 +159,9 @@ export function PhotosViewSwitcher({
           {t("sidemenu.favorites")}
         </Menu.Item>
 
-        {!hidePrimaryViews && (
-          <>
-            <Menu.Item leftSection={<Photo size={ICON_SIZE.menu} />} onClick={() => void navigate({ to: "/photos" })}>
-              {t("mediafilter.photos")}
-            </Menu.Item>
-            <Menu.Item leftSection={<Video size={ICON_SIZE.menu} />} onClick={() => void navigate({ to: "/videos" })}>
-              {t("sidemenu.videos")}
-            </Menu.Item>
-          </>
-        )}
+        {/* Media type lives in the timeline's filter alone (1.6.0.34): "Only
+            photos" and "Videos" here were the same view twice, reached two
+            ways. The pages stay, for links made before this. */}
 
         <Menu.Item
           leftSection={<Screenshot size={ICON_SIZE.menu} />}

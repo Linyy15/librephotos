@@ -193,6 +193,19 @@ class User(AbstractUser):
         choices=ScrubberStyle.choices, default=ScrubberStyle.THUMB
     )
 
+    # How a date-grouped list lays its days out (1.6.0.34): "compact" shares a
+    # screen's short days on their lines so no width is left empty (what every
+    # list did before the setting), "standard" starts each day on its own line so
+    # every date sits on the content's left edge. See
+    # apps/frontend/src/components/react-pig/computeLayoutGroups.ts.
+    class GridLayout(models.TextChoices):
+        STANDARD = "standard"
+        COMPACT = "compact"
+
+    grid_layout = models.TextField(
+        choices=GridLayout.choices, default=GridLayout.COMPACT
+    )
+
     # Which end of the date-grouped photo lists comes first (#2712): the
     # newest day or the oldest, by date taken. See api.timeline.days.
     class PhotoOrder(models.TextChoices):

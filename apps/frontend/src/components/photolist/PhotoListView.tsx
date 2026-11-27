@@ -240,7 +240,7 @@ function PhotoListViewComponent({
   const isFirstTimeSetup = isFirstTimeSetupView(isLoading, location.pathname, auth, userSelfDetails);
 
   const preferences = usePhotoListPreferences(userSelfDetails);
-  const { localImageScale, localTextAlignment, localHeaderSize, localScrubberStyle } = preferences;
+  const { localImageScale, localTextAlignment, localHeaderSize, localGridLayout, localScrubberStyle } = preferences;
 
   const lightbox = usePhotoListLightbox(idx2hash, pigRef, gridRef, { ready: !isLoading, isPublic });
   const slideshowState = usePhotoListSlideshow(idx2hash, lightbox, { slideshow, ready: !isLoading, onSlideshowClose });
@@ -328,7 +328,6 @@ function PhotoListViewComponent({
                       hasPhotos={getNumPhotos() > 0}
                       mediaFilter={mediaType !== undefined}
                       preferences={preferences}
-                      photoOrder={photoOrder}
                       selectMode={
                         selectable
                           ? {
@@ -396,6 +395,7 @@ function PhotoListViewComponent({
               bgColor="inherit"
               textAlignment={localTextAlignment}
               headerSize={localHeaderSize}
+              gridLayout={localGridLayout}
             />
           </Box>
         </ScrollScrubber>

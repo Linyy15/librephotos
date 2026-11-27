@@ -5,6 +5,9 @@
  * offers Reset / Save as default only when the view differs from the default.
  * Closing from the outside (a click elsewhere, Escape) goes through the same
  * panel, which used to stay open until the button was pressed again.
+ *
+ * Since 1.6.0.34 the day view's direction row is the day order (newest or
+ * oldest first), which the view options used to carry.
  */
 import { MantineProvider } from "@mantine/core";
 import React, { act } from "react";
@@ -20,6 +23,7 @@ type PopoverProps = React.ComponentProps<typeof TimelineFilterPopover>;
 
 const onChange = vi.fn<PopoverProps["onChange"]>();
 const onSortChange = vi.fn<PopoverProps["onSortChange"]>();
+const onOrderChange = vi.fn<PopoverProps["onOrderChange"]>();
 const onReset = vi.fn<PopoverProps["onReset"]>();
 const onSaveDefault = vi.fn<PopoverProps["onSaveDefault"]>();
 
@@ -49,6 +53,7 @@ beforeEach(() => {
   document.body.innerHTML = "";
   onChange.mockReset();
   onSortChange.mockReset();
+  onOrderChange.mockReset();
   onReset.mockReset();
   onSaveDefault.mockReset();
 });
@@ -58,7 +63,8 @@ async function renderPopover(
   saved: TimelineFilter = SHOW_EVERYTHING,
   ready = true,
   saving = false,
-  sort: TimelineSort = DEFAULT_TIMELINE_SORT
+  sort: TimelineSort = DEFAULT_TIMELINE_SORT,
+  order: PopoverProps["order"] = "newest"
 ) {
   const container = document.createElement("div");
   document.body.appendChild(container);
@@ -72,6 +78,8 @@ async function renderPopover(
           onChange={onChange}
           sort={sort}
           onSortChange={onSortChange}
+          order={order}
+          onOrderChange={onOrderChange}
           onReset={onReset}
           onSaveDefault={onSaveDefault}
           ready={ready}
@@ -182,6 +190,18 @@ describe("TimelineFilterPopover", () => {
       segmentedOption("asc").click();
     });
     expect(onSortChange).toHaveBeenCalledWith({ key: "length", descending: false });
+    expect(panelOpened()).toBe(false);
+  });
+
+  it("shows the day order in the day view, hands it up and closes", async () => {
+    await renderPopover(SHOW_EVERYTHING, SHOW_EVERYTHING, true, false, DEFAULT_TIMELINE_SORT, "oldest");
+    await open();
+    expect(document.body.textContent).toContain("Oldest first");
+    expect(document.body.textContent).not.toContain("Largest first");
+    await act(async () => {
+      segmentedOption("newest").click();
+    });
+    expect(onOrderChange).toHaveBeenCalledWith("newest");
     expect(panelOpened()).toBe(false);
   });
 

@@ -1,6 +1,6 @@
-import { Skeleton, Stack, Text } from "@mantine/core";
+import { Skeleton, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconFolder, IconSettingsAutomation, IconTag, IconTags } from "@tabler/icons-react";
+import { IconAlbum, IconFolder, IconSettingsAutomation, IconTag, IconTags } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 import React, { useState } from "react";
@@ -13,7 +13,12 @@ import {
   useFetchUserAlbumsQuery,
 } from "../../../api_client/albums/hooks";
 import { useFetchTagsQuery } from "../../../api_client/tags/hooks";
-import { AlbumSection, AlbumSectionHeading, HUB_CARD_WIDTH } from "../../../components/album/AlbumSection";
+import {
+  AlbumSection,
+  AlbumSectionHeading,
+  HUB_CARD_WIDTH,
+  SectionEmpty,
+} from "../../../components/album/AlbumSection";
 import classes from "../../../components/album/AlbumSection.module.css";
 import { HubPeopleRow } from "../../../components/album/HubPeopleRow";
 import { PlacesMapCard } from "../../../components/album/PlacesMapCard";
@@ -141,15 +146,12 @@ function AlbumExplore() {
             ) : userAlbumsFailure ? (
               <ErrorState failure={userAlbumsFailure} compact />
             ) : !userAlbums || userAlbums.length === 0 ? (
-              <div className={classes.emptyState}>
-                <Stack gap={4} align="center">
-                  <Text c="dimmed">{t("explore.noAlbums")}</Text>
-                  {/* How to make one: there is no "new album" button */}
-                  <Text c="dimmed" size="sm" ta="center">
-                    {t("emptystate.useralbums.description")}
-                  </Text>
-                </Stack>
-              </div>
+              <SectionEmpty
+                icon={<IconAlbum size={20} stroke={1.5} />}
+                title={t("explore.noAlbums")}
+                // How to make one: there is no "new album" button
+                description={t("emptystate.useralbums.description")}
+              />
             ) : (
               // The same grid as the Collections under it, first line only: one card width on the hub
               // (a phone scrolls the row sideways through more of them)

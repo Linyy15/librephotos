@@ -122,7 +122,7 @@ describe("DefaultHeader counter", () => {
 
 describe("DefaultHeader view switcher", () => {
   it.each(["/", "/photos", "/videos"])(
-    "keeps the primary views in the title's dropdown on %s, not in a second row (1.6.0.25)",
+    "keeps the ways back to the timeline in the title's dropdown on %s, not in a second row (1.6.0.25, 1.6.0.34)",
     async path => {
       route.pathname = path;
       const el = await render({ loading: true });
@@ -131,7 +131,11 @@ describe("DefaultHeader view switcher", () => {
 
       await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
       const labels = [...document.querySelectorAll('[role="menuitem"]')].map(item => item.textContent);
-      expect(labels).toEqual(expect.arrayContaining(["Timeline", "Photos only", "Videos"]));
+      expect(labels).toEqual(expect.arrayContaining(["Timeline"]));
+      // 1.6.0.34: "Photos only" and "Videos" left the dropdown, since the
+      // Filter's media type is the same view reached one other way.
+      expect(labels).not.toContain("Photos only");
+      expect(labels).not.toContain("Videos");
     }
   );
 

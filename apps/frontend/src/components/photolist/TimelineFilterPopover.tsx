@@ -1,3 +1,4 @@
+import type { PhotoOrder } from "@librephotos/api-client";
 import {
   ActionIcon,
   Badge,
@@ -45,6 +46,10 @@ type Props = Readonly<{
   // length. Not part of the saved default, so it has no reset or save.
   sort: TimelineSort;
   onSortChange: (sort: TimelineSort) => void;
+  // Which end of the day view comes first (#2712, 1.6.0.34): the one ordering
+  // control left, now that the view options no longer carry it.
+  order: PhotoOrder;
+  onOrderChange: (order: PhotoOrder) => void;
   onReset: () => void;
   onSaveDefault: () => void;
   saving?: boolean;
@@ -71,6 +76,8 @@ export function TimelineFilterPopover({
   onChange,
   sort,
   onSortChange,
+  order,
+  onOrderChange,
   onReset,
   onSaveDefault,
   saving = false,
@@ -103,6 +110,13 @@ export function TimelineFilterPopover({
     onSortChange(next);
     close();
   };
+  // The day order is the direction of the date sort, so it lives in this panel
+  // beside the sort it belongs to (1.6.0.34); the flat sorts own their
+  // direction, which the row below swaps in for them.
+  const changeOrder = (next: PhotoOrder) => {
+    onOrderChange(next);
+    close();
+  };
 
   const panelContent = (
     <Stack gap="sm">
@@ -122,7 +136,25 @@ export function TimelineFilterPopover({
           { value: "length", label: t("timelinefilter.sort.length") },
         ]}
       />
-      {sort.key !== "date" && (
+      {/* The direction of the sort on screen: the day order when the days are
+          on screen, the flat sort's own direction otherwise. */}
+      {sort.key === "date" ? (
+        <SegmentedControl
+          fullWidth
+          size="xs"
+          aria-label={t("photodisplay.order")}
+          value={order}
+          onChange={value => {
+            // The options below are the two orders.
+            if (value === "newest" || value === "oldest") changeOrder(value);
+          }}
+          disabled={saving}
+          data={[
+            { value: "newest", label: t("photodisplay.newestFirst") },
+            { value: "oldest", label: t("photodisplay.oldestFirst") },
+          ]}
+        />
+      ) : (
         <SegmentedControl
           fullWidth
           size="xs"

@@ -106,12 +106,30 @@
   object-fit: cover;
 }
 
-.emptyState {
+/* A hub section with nothing in it (SectionEmpty): one quiet row on the page's left edge, so an
+   empty section costs a line instead of a block of page. */
+.sectionEmpty {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 100px;
+  gap: var(--mantine-spacing-md);
+  min-height: 56px;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-lg);
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  color: var(--mantine-color-text);
+}
+
+.sectionEmptyIcon {
+  display: inline-flex;
+  flex-shrink: 0;
   color: var(--mantine-color-dimmed);
+}
+
+.sectionEmptyText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .loadingContainer {

@@ -21075,6 +21075,14 @@
         ],
         "type": "string"
       },
+      "GridLayoutEnum": {
+        "enum": [
+          "standard",
+          "compact"
+        ],
+        "type": "string",
+        "description": "* `standard` - Standard\n* `compact` - Compact"
+      },
       "GroupStats": {
         "type": "object",
         "description": "How many groups there are and their members per group: photos per\nalbum, faces per person (``api.dataviz.stats._aggregate_stats``).\n\nmin, max and mean are null when there is no group or every group is\nempty; median is null only when there is no group.",
@@ -24824,6 +24832,9 @@
           },
           "scrubber_style": {
             "$ref": "#/components/schemas/ScrubberStyleEnum"
+          },
+          "grid_layout": {
+            "$ref": "#/components/schemas/GridLayoutEnum"
           },
           "photo_order": {
             "$ref": "#/components/schemas/PhotoOrderEnum"
@@ -32441,6 +32452,9 @@
           "scrubber_style": {
             "$ref": "#/components/schemas/ScrubberStyleEnum"
           },
+          "grid_layout": {
+            "$ref": "#/components/schemas/GridLayoutEnum"
+          },
           "photo_order": {
             "$ref": "#/components/schemas/PhotoOrderEnum"
           },
@@ -32567,6 +32581,7 @@
           "email",
           "favorite_min_rating",
           "first_name",
+          "grid_layout",
           "header_size",
           "id",
           "image_scale",

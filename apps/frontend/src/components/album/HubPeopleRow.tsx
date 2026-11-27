@@ -1,11 +1,12 @@
-import { Skeleton, Text } from "@mantine/core";
+import { Skeleton } from "@mantine/core";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
+import { IconUsers } from "@tabler/icons-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { Person } from "../../api_client/albums/hooks";
 import { ErrorState } from "../common/ErrorState";
 import type { ListFailure } from "../common/useListFailure";
-import { AlbumSectionHeading } from "./AlbumSection";
+import { AlbumSectionHeading, SectionEmpty } from "./AlbumSection";
 import classes from "./AlbumSection.module.css";
 import { PersonCard } from "./PersonCard";
 
@@ -55,11 +56,7 @@ export function HubPeopleRow({ people, isLoading, error, total }: Props) {
   } else if (error) {
     body = <ErrorState failure={error} compact />;
   } else if (!people || people.length === 0) {
-    body = (
-      <div className={classes.emptyState}>
-        <Text c="dimmed">{t("emptystate.people.title")}</Text>
-      </div>
-    );
+    body = <SectionEmpty icon={<IconUsers size={20} stroke={1.5} />} title={t("emptystate.people.title")} />;
   } else if (isPhone) {
     // A phone swipes sideways through more of them, as Google Photos' People row does
     body = (

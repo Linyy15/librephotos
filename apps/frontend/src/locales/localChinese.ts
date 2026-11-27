@@ -3,6 +3,13 @@ import legacy from "./localChineseLegacy.json";
 
 const overlay = {
   sidemenu: { privatespace: "私密空间" },
+  photodisplay: {
+    // 1.6.0.34：日期的两种排法。旧词条（order/newestFirst 等）在 legacy 里，方向行复用它们。
+    dayLayout: "日期布局",
+    layoutStandard: "标准",
+    layoutCompact: "紧凑",
+    layoutHint: "标准：每个日期独占一行；紧凑：较短的日期并排，不留空白。",
+  },
   timelinefilter: {
     sortlabel: "排序",
     sort: {

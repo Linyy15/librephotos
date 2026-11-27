@@ -139,6 +139,38 @@ export function AlbumSectionHeading({ title, summary, viewAllLink, action }: Hea
   );
 }
 
+type SectionEmptyProps = Readonly<{
+  icon?: React.ReactNode;
+  title: string;
+  description?: string;
+}>;
+
+/**
+ * A hub section with nothing in it: one quiet row on the page's left edge instead of a centred
+ * block of empty page (1.6.0.34). Three 100px blocks of air pushed the Collections below a phone's
+ * first screen; the row says the same in 56px and keeps the section's own left edge.
+ */
+export function SectionEmpty({ icon, title, description }: SectionEmptyProps) {
+  return (
+    <div className={classes.sectionEmpty}>
+      {icon ? (
+        <span className={classes.sectionEmptyIcon} aria-hidden>
+          {icon}
+        </span>
+      ) : null}
+      <span className={classes.sectionEmptyText}>
+        <Text size="sm" fw={500}>
+          {title}
+        </Text>
+        {description ? (
+          <Text size="xs" c="dimmed">
+            {description}
+          </Text>
+        ) : null}
+      </span>
+    </div>
+  );
+}
 export function AlbumSection({
   title,
   icon,
@@ -190,9 +222,7 @@ export function AlbumSection({
       {error ? (
         <ErrorState failure={error} compact />
       ) : albums.length === 0 ? (
-        <div className={classes.emptyState}>
-          <Text c="dimmed">{emptyMessage ?? t("explore.noAlbums")}</Text>
-        </div>
+        <SectionEmpty title={emptyMessage ?? t("explore.noAlbums")} />
       ) : (
         <div className={classes.scrollContainer}>
           {albums.slice(0, itemLimit).map(album => (

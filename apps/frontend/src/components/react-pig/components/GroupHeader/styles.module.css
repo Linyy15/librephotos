@@ -43,26 +43,33 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* A day label names what is under it; the photos are the content, so it sits a step back from
+     the page's own text instead of shouting over it (1.6.0.34). Tabular figures keep the dates of
+     a row of days the same width, so their columns line up. */
+  color: light-dark(var(--mantine-color-gray-8), var(--mantine-color-dark-1));
+  font-variant-numeric: tabular-nums;
 }
 
 /* Header sizes: every date and location carries one of these (GroupHeader's headerSize), and they
    are the only rules that set its font size. The date is a quiet semibold label like Google
-   Photos' and Immich's day headers; the place sits next to it, dimmed. */
+   Photos' and Immich's day headers, the place sits beside it, dimmed. The steps are close together
+   on purpose: the date labels the photos under it, so it is a section label, not a page title
+   (1.6.0.34 brought the large step down from 22px, which competed with the page's own h1). */
 .large.date {
-  font-size: 18px;
-}
-
-.normal.date {
   font-size: 15px;
 }
 
-.small.date {
+.normal.date {
   font-size: 14px;
+}
+
+.small.date {
+  font-size: 13px;
 }
 
 .large.location,
 .large.note {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .normal.location,
@@ -77,16 +84,15 @@
 
 @media (min-width: 36em) {
   .large.date {
-    font-size: 22px;
-    letter-spacing: -0.01em;
+    font-size: 17px;
   }
 
   .normal.date {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .small.date {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .large.location,

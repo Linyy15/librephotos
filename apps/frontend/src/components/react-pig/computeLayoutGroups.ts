@@ -4,22 +4,21 @@ import getMinAspectRatio from "./utils/getMinAspectRatio";
 
 type ComputeLayoutGroupsParams<T extends ImageItem> = {
   imageData: readonly GroupedImageItem<T>[];
-  settings: Pick<PigSettings, "gridGap" | "headerSize" | "breakpoint" | "groupGapSm" | "groupGapLg">;
+  settings: Pick<PigSettings, "gridGap" | "headerSize" | "breakpoint" | "groupGapSm" | "groupGapLg" | "gridLayout">;
   wrapperWidth: number;
   scaleOfImages: number;
 };
 
-// A day whose photos fit on one line at the target row height shares that line with the days next
-// to it while they fit (each under its own header), as in Immich, instead of leaving the rest of the
-// line empty. Longer days get justified rows of their own.
-// The space between two days on one line, and the least width a day takes there so its header fits.
+type Settings = ComputeLayoutGroupsParams<ImageItem>["settings"];
+
+// The compact layout (1.6.0.34): a short day shares its line with the next one while they fit,
+// each under its own header, so no width is left empty. The space between two such days, and the
+// least width a day takes there so its header fits.
 const INLINE_GROUP_GAP = 24;
 const INLINE_GROUP_MIN_WIDTH = 170;
 
-type Settings = ComputeLayoutGroupsParams<ImageItem>["settings"];
-
 // The header's line plus about 10px down to its photos: a day header belongs to the photos under
-// it (Google Photos, Immich), with the larger space above it, between days (groupGapFor).
+// it (Google Photos, Immich), with the larger space above it, between days.
 function groupTitleHeightFor(settings: Settings, wrapperWidth: number): number {
   const narrow = wrapperWidth < settings.breakpoint;
   if (settings.headerSize === "small") return narrow ? 28 : 30;
@@ -34,13 +33,13 @@ function groupGapFor(settings: Settings, wrapperWidth: number): number {
   return narrow ? settings.groupGapSm : settings.groupGapLg;
 }
 
-/** Justified rows of a whole-width group whose first row starts at `top`; returns the rows' height. */
+/** Justified rows of a whole-width day whose first row starts at `top`; returns the rows' height. */
 function layOutRows<T extends ImageItem>(
   items: readonly T[],
   top: number,
   wrapperWidth: number,
   minAspectRatio: number,
-  gridGap: number,
+  tileGap: number,
   out: LaidOutTile<T>[]
 ): number {
   let row: T[] = [];
@@ -51,34 +50,47 @@ function layOutRows<T extends ImageItem>(
     rowAspectRatio += image.aspectRatio;
     // When the row's aspect ratio reaches the minimum, or the images run out, the row is complete.
     if (rowAspectRatio < minAspectRatio && index + 1 < items.length) return;
-    const totalDesiredWidthOfImages = wrapperWidth - gridGap * (row.length - 1);
+    const totalDesiredWidthOfImages = wrapperWidth - tileGap * (row.length - 1);
     // A last row too short to fill the width keeps the target height instead of growing.
     const rowHeight = totalDesiredWidthOfImages / Math.max(rowAspectRatio, minAspectRatio);
     let translateX = 0;
     row.forEach(img => {
       const imageWidth = rowHeight * img.aspectRatio;
       out.push({ ...img, style: { width: imageWidth, height: rowHeight, translateX, translateY: top + height } });
-      translateX += Math.round(imageWidth + gridGap);
+      translateX += Math.round(imageWidth + tileGap);
     });
     row = [];
     rowAspectRatio = 0;
-    height += Math.round(rowHeight + gridGap);
+    height += Math.round(rowHeight + tileGap);
   });
   return height;
 }
 
-export default function computeLayoutGroups<T extends ImageItem>({
+type DayMetrics = {
+  groupTitleHeight: number;
+  /** The gap between two days (the tile gap is `tileGap`). */
+  dayGap: number;
+  /** The gap between two tiles in a row. */
+  tileGap: number;
+};
+
+/**
+ * The compact layout: a short day (its photos fit one line at the target height) takes only the
+ * width it needs on a line it shares with the next short days, under its own header.
+ */
+function layOutCompact<T extends ImageItem>({
   imageData,
-  settings,
   wrapperWidth,
-  scaleOfImages,
-}: ComputeLayoutGroupsParams<T>): { imageData: LaidOutGroup<T>[]; newTotalHeight: number } {
-  // The minimum aspect ratio of a row; a lone row at it is the target row height.
-  const minAspectRatio = getMinAspectRatio(wrapperWidth, scaleOfImages);
+  minAspectRatio,
+  metrics,
+}: {
+  imageData: readonly GroupedImageItem<T>[];
+  wrapperWidth: number;
+  minAspectRatio: number;
+  metrics: DayMetrics;
+}): { groups: LaidOutGroup<T>[]; totalHeight: number } {
+  const { groupTitleHeight, dayGap, tileGap } = metrics;
   const targetRowHeight = wrapperWidth / minAspectRatio;
-  const groupTitleHeight = groupTitleHeightFor(settings, wrapperWidth);
-  const groupGap = groupGapFor(settings, wrapperWidth);
-  const { gridGap } = settings;
 
   const groups: LaidOutGroup<T>[] = [];
   // The top of the next group's header.
@@ -87,16 +99,13 @@ export default function computeLayoutGroups<T extends ImageItem>({
   let lineRight: number | null = null;
   const closeLine = () => {
     if (lineRight === null) return;
-    top += groupTitleHeight + Math.round(targetRowHeight + gridGap) + groupGap;
+    top += groupTitleHeight + Math.round(targetRowHeight + tileGap) + dayGap;
     lineRight = null;
   };
 
   imageData.forEach(g => {
-    // Skip empty groups (and an entry from untyped data whose `items` is unset)
-    if (!g.items || g.items.length === 0) return;
-
     const aspectRatioSum = g.items.reduce((sum, item) => sum + item.aspectRatio, 0);
-    const shortWidth = aspectRatioSum * targetRowHeight + gridGap * (g.items.length - 1);
+    const shortWidth = aspectRatioSum * targetRowHeight + tileGap * (g.items.length - 1);
     if (shortWidth <= wrapperWidth) {
       const width = Math.max(shortWidth, INLINE_GROUP_MIN_WIDTH);
       if (lineRight !== null && lineRight + INLINE_GROUP_GAP + width > wrapperWidth) closeLine();
@@ -109,7 +118,7 @@ export default function computeLayoutGroups<T extends ImageItem>({
           ...img,
           style: { width: imageWidth, height: targetRowHeight, translateX, translateY: top + groupTitleHeight },
         });
-        translateX += Math.round(imageWidth + gridGap);
+        translateX += Math.round(imageWidth + tileGap);
       });
       groups.push({
         ...g,
@@ -117,7 +126,7 @@ export default function computeLayoutGroups<T extends ImageItem>({
         groupTranslateX: left,
         width: Math.min(width, wrapperWidth - left),
         items,
-        height: groupTitleHeight + Math.round(targetRowHeight + gridGap),
+        height: groupTitleHeight + Math.round(targetRowHeight + tileGap),
       });
       lineRight = left + width;
       return;
@@ -125,12 +134,72 @@ export default function computeLayoutGroups<T extends ImageItem>({
 
     closeLine();
     const items: LaidOutTile<T>[] = [];
-    const rowsHeight = layOutRows(g.items, top + groupTitleHeight, wrapperWidth, minAspectRatio, gridGap, items);
+    const rowsHeight = layOutRows(g.items, top + groupTitleHeight, wrapperWidth, minAspectRatio, tileGap, items);
     groups.push({ ...g, groupTranslateY: top, items, height: rowsHeight + groupTitleHeight });
-    top += groupTitleHeight + rowsHeight + groupGap;
+    top += groupTitleHeight + rowsHeight + dayGap;
   });
   closeLine();
 
+  return { groups, totalHeight: top - dayGap - tileGap };
+}
+
+/**
+ * The standard layout: every day on its own whole-width block, so each date sits on the content's
+ * left edge and every row of photos against the same margins. The width a short day leaves empty
+ * is the price, and it is the date's own space.
+ */
+function layOutStandard<T extends ImageItem>({
+  imageData,
+  wrapperWidth,
+  minAspectRatio,
+  metrics,
+}: {
+  imageData: readonly GroupedImageItem<T>[];
+  wrapperWidth: number;
+  minAspectRatio: number;
+  metrics: DayMetrics;
+}): { groups: LaidOutGroup<T>[]; totalHeight: number } {
+  const { groupTitleHeight, dayGap, tileGap } = metrics;
+  const groups: LaidOutGroup<T>[] = [];
+  let top = 0;
+  imageData.forEach(g => {
+    const items: LaidOutTile<T>[] = [];
+    const rowsHeight = layOutRows(g.items, top + groupTitleHeight, wrapperWidth, minAspectRatio, tileGap, items);
+    groups.push({
+      ...g,
+      groupTranslateY: top,
+      groupTranslateX: 0,
+      width: wrapperWidth,
+      items,
+      height: rowsHeight + groupTitleHeight,
+    });
+    top += groupTitleHeight + rowsHeight + dayGap;
+  });
+  return { groups, totalHeight: top - dayGap - tileGap };
+}
+
+export default function computeLayoutGroups<T extends ImageItem>({
+  imageData,
+  settings,
+  wrapperWidth,
+  scaleOfImages,
+}: ComputeLayoutGroupsParams<T>): { imageData: LaidOutGroup<T>[]; newTotalHeight: number } {
+  // The minimum aspect ratio of a row; a lone row at it is the target row height.
+  const minAspectRatio = getMinAspectRatio(wrapperWidth, scaleOfImages);
+  const metrics: DayMetrics = {
+    groupTitleHeight: groupTitleHeightFor(settings, wrapperWidth),
+    dayGap: groupGapFor(settings, wrapperWidth),
+    tileGap: settings.gridGap,
+  };
+
+  // Skip empty groups (and an entry from untyped data whose `items` is unset)
+  const days = imageData.filter(g => g.items && g.items.length > 0);
+
+  const { groups, totalHeight } =
+    settings.gridLayout === "compact"
+      ? layOutCompact({ imageData: days, wrapperWidth, minAspectRatio, metrics })
+      : layOutStandard({ imageData: days, wrapperWidth, minAspectRatio, metrics });
+
   // No space below the last image
-  return { imageData: groups, newTotalHeight: top - groupGap - gridGap };
+  return { imageData: groups, newTotalHeight: totalHeight };
 }

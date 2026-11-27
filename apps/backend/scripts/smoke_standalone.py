@@ -492,13 +492,31 @@ def process_names(processes: Iterable[psutil.Process]) -> set[str]:
     return names
 
 
-def check_process_names(program: Path, services: Iterable[str]) -> None:
+def check_process_names(
+    program: Path, services: Iterable[str], still_running: Callable[[], bool]
+) -> None:
+    """Every role runs from its own copy of the executable in the program folder.
+
+    The copies are made while the app starts, a little after its sidecars answer /health, so this
+    waits for them like the checks before it instead of reading the process table once.
+    """
     expected = expected_process_names(services)
+
+    def missing() -> list[str] | None:
+        seen = process_names(processes_in(program))
+        return sorted(expected - seen) or None
+
+    wait_until(
+        lambda: missing() is None,
+        SERVICE_TIMEOUT_SECONDS,
+        "the sidecar processes under their own names",
+        still_running,
+    )
     seen = process_names(processes_in(program))
     step(f"processes running from {program}: {', '.join(sorted(seen))}")
-    missing = sorted(expected - seen)
-    if missing:
-        raise SmokeError(f"processes not running under their own name: {missing}")
+    remaining = sorted(expected - seen)
+    if remaining:
+        raise SmokeError(f"processes not running under their own name: {remaining}")
 
 
 def thumbnailed_photos(api: Api, expected: int) -> list[dict[str, Any]] | None:
@@ -683,7 +701,7 @@ def run_checks(app: App, program: Path | None, tag: str | None) -> None:
     services = check_services(app, api, ports)
     check_perceptual_hash(app)
     if program is not None:
-        check_process_names(program, services)
+        check_process_names(program, services, app.running)
     scan_samples(app, api, user_id)
     check_shutdown(app, program)
 

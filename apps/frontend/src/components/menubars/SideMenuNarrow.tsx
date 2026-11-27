@@ -1,5 +1,5 @@
-import { ActionIcon, Menu, Text, useComputedColorScheme, useMantineTheme } from "@mantine/core";
-import { IconChevronRight as ChevronRight, IconCopy as Copy, IconHeart as Heart } from "@tabler/icons-react";
+import { ActionIcon, Menu, Text, Tooltip, useComputedColorScheme, useMantineTheme } from "@mantine/core";
+import { IconChevronRight as ChevronRight, IconCopy as Copy, IconHeart as Heart, IconBook } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -184,17 +184,40 @@ export function SideMenuNarrow(): React.JSX.Element {
             Immich's navigation: the numbers are on the card, not in a tooltip. One row per disk
             the library lives on, the real capacity of the photo disk. */}
         <StorageCard />
-        {/* Version, docs and support as a quiet stack of small links, as Immich ends its sidebar
-            with a status line: secondary to the navigation above. */}
+        {/* Version, then docs and support as two icon buttons: one quiet line, as Immich ends its
+            sidebar with a status line (1.6.0.34). */}
         <div className={classes.footer_line}>
           <VersionItem />
-          <a href={DOCUMENTATION_LINK} target="_blank" rel="noreferrer" className={classes.footer_link}>
-            {t("docs")}
-          </a>
-          <a href={SUPPORT_LINK} target="_blank" rel="noreferrer" className={classes.footer_link}>
-            <Heart size={12} stroke={2} aria-hidden />
-            {t("supportus")}
-          </a>
+          <div className={classes.footer_actions}>
+            <Tooltip label={t("docs")}>
+              <ActionIcon
+                component="a"
+                href={DOCUMENTATION_LINK}
+                target="_blank"
+                rel="noreferrer"
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label={t("docs")}
+              >
+                <IconBook size={15} stroke={1.75} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label={t("supportus")}>
+              <ActionIcon
+                component="a"
+                href={SUPPORT_LINK}
+                target="_blank"
+                rel="noreferrer"
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label={t("supportus")}
+              >
+                <Heart size={15} stroke={2} />
+              </ActionIcon>
+            </Tooltip>
+          </div>
         </div>
       </div>
     </nav>

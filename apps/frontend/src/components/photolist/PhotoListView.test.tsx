@@ -589,39 +589,28 @@ describe("PhotoListView display preferences", () => {
     // The saves are silent, so tweaking the grid does not pop an "Update user" toast.
     expect(vi.mocked(useUpdateUserMutation)).toHaveBeenCalledWith({ silent: true });
   });
-});
 
-describe("PhotoListView photo order (#2712)", () => {
-  const orderControl = () => document.querySelector('[aria-label="Order"]');
-  const option = (label: string) => Array.from(document.querySelectorAll("label")).find(o => o.textContent === label);
-
-  it("saves the order picked in a date list's display menu at once", async () => {
+  // The day order is not among the display options any more (1.6.0.34): the
+  // timeline's filter owns it, so a date list's ⋯ does not offer it.
+  it("offers no order in a date list's display options, which the timeline's filter owns", async () => {
     userHooks.self = { id: 1, image_scale: 1, photo_order: "newest", scan_directory: "/data" };
     await render({});
     await openSettingsMenu();
-    expect(orderControl()).not.toBeNull();
-
-    await act(async () => defined(option("Oldest first")).click());
-
-    expect(userHooks.setOrder).toHaveBeenCalledWith({ userId: 1, order: "oldest" });
-    expect(userHooks.mutate).not.toHaveBeenCalled();
+    expect(document.querySelector('[aria-label="Order"]')).toBeNull();
   });
 
-  it("offers no order on a flat list, which is not grouped by day", async () => {
-    await render({ photoset: items, idx2hash: items });
+  it("saves the picked day layout debounced, like the other display preferences", async () => {
+    userHooks.self = { id: 1, image_scale: 1, scan_directory: "/data" };
+    await render({});
     await openSettingsMenu();
-    expect(orderControl()).toBeNull();
-  });
+    vi.useFakeTimers();
 
-  it("shows an event's order fixed, with the reason, and never saves it", async () => {
-    userHooks.self = { id: 1, image_scale: 1, photo_order: "newest", scan_directory: "/data" };
-    await render({ eventOrder: true });
-    await openSettingsMenu();
-    expect(defined(orderControl()).getAttribute("aria-disabled")).toBe("true");
-    expect(document.body.textContent).toContain("Events always read oldest first.");
+    // Compact is the default, so picking Standard is the change that saves.
+    await act(async () => defined(headerSizeButton("Standard")).click());
+    await act(async () => vi.advanceTimersByTime(600));
 
-    await act(async () => defined(option("Newest first")).click());
-    expect(userHooks.setOrder).not.toHaveBeenCalled();
+    expect(userHooks.mutate).toHaveBeenCalledTimes(1);
+    expect(defined(userHooks.mutate.mock.calls[0])[0]).toEqual({ id: 1, grid_layout: "standard" });
   });
 });
 

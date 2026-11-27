@@ -150,10 +150,7 @@ def openapi_names(document: object) -> set[str]:
             if isinstance(properties, dict):
                 names.update(str(key) for key in properties)
             location = node.get("in")
-            if (
-                location in ("query", "path")
-                and isinstance(node.get("name"), str)
-            ):
+            if location in ("query", "path") and isinstance(node.get("name"), str):
                 names.add(node["name"])
             for value in node.values():
                 walk(value)

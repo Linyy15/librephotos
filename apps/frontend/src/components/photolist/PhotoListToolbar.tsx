@@ -22,30 +22,23 @@ type Props = Readonly<{
   /** The page filters by media type (PhotoListView's `mediaType` is set). */
   mediaFilter: boolean;
   preferences: ReturnType<typeof usePhotoListPreferences>;
-  /** On a list of days: they follow the user's photo order, or always read oldest first (events). */
-  photoOrder?: "setting" | "events";
   /** The Select button (#2240), on a list whose photos can be selected. */
   selectMode?: React.ComponentProps<typeof SelectModeButton>;
 }>;
 
-function DisplayOptions({ preferences, photoOrder }: Readonly<Pick<Props, "preferences" | "photoOrder">>) {
+function DisplayOptions({ preferences }: Readonly<Pick<Props, "preferences">>) {
   return (
     <PhotoListDisplayOptions
       localImageScale={preferences.localImageScale}
       localTextAlignment={preferences.localTextAlignment}
       localHeaderSize={preferences.localHeaderSize}
+      localGridLayout={preferences.localGridLayout}
       localScrubberStyle={preferences.localScrubberStyle}
       onThumbnailSizeChange={preferences.handleThumbnailSizeChange}
       onTextAlignmentChange={preferences.handleTextAlignmentChange}
       onHeaderSizeChange={preferences.handleHeaderSizeChange}
+      onGridLayoutChange={preferences.handleGridLayoutChange}
       onScrubberStyleChange={preferences.handleScrubberStyleChange}
-      photoOrder={
-        photoOrder && {
-          order: preferences.photoOrder,
-          onChange: preferences.handlePhotoOrderChange,
-          eventOrder: photoOrder === "events",
-        }
-      }
     />
   );
 }
@@ -68,7 +61,6 @@ export function PhotoListToolbar({
   hasPhotos,
   mediaFilter,
   preferences,
-  photoOrder,
   selectMode,
 }: Props) {
   const { t } = useTranslation();
@@ -83,9 +75,7 @@ export function PhotoListToolbar({
       {listControls && mediaFilter && <MediaTypeSelector />}
       {headerActions}
       {withPhotos && selectMode && <SelectModeButton {...selectMode} />}
-      <ViewOptionsContext
-        value={withPhotos ? <DisplayOptions preferences={preferences} photoOrder={photoOrder} /> : null}
-      >
+      <ViewOptionsContext value={withPhotos ? <DisplayOptions preferences={preferences} /> : null}>
         {headerMenu ?? <HeaderActionsMenu label={t("photodisplay.more")} />}
       </ViewOptionsContext>
     </Group>

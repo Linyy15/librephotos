@@ -741,10 +741,7 @@
     "gallery": "Gallery",
     "capped": "showing the first {{count}} photos of each year",
     "emptytitle": "No memories yet",
-    "emptydescription": "Memories show photos taken around this date in earlier years. Your library has none from this month in past years, so check back next month or scan older photos.",
-    "seeall": "See all",
-    "scrollback": "Earlier memories",
-    "scrollon": "More memories"
+    "emptydescription": "Memories show photos taken around this date in earlier years. Your library has none from this month in past years, so check back next month or scan older photos."
   },
   "explore": {
     "title": "Albums",
@@ -3112,11 +3109,13 @@
     "scrubberStyle": "Scroll bar",
     "scrubberThumb": "Simple",
     "scrubberDensity": "Photo density",
+    "dayLayout": "Day layout",
+    "layoutStandard": "Standard",
+    "layoutCompact": "Compact",
+    "layoutHint": "Standard: each day on its own line. Compact: short days share a line so no width is left empty.",
     "order": "Order",
     "newestFirst": "Newest first",
-    "oldestFirst": "Oldest first",
-    "orderHint": "By date taken, in every photo list. Events always read oldest first.",
-    "orderEvents": "Events always read oldest first."
+    "oldestFirst": "Oldest first"
   },
   "scrollscrubber": {
     "bucket_one": "{{label}} · {{count}} photo",

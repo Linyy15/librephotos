@@ -1,10 +1,8 @@
-import { userKeys } from "@librephotos/api-client";
-import type { PhotoOrder, User } from "@librephotos/api-client";
+import { userKeys, type User } from "@librephotos/api-client";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useUpdateUserMutation } from "../../api_client/user/hooks";
-import { useSetPhotoOrderMutation } from "../../api_client/user/hooks/usePhotoOrder";
 import { ScrubberStyle } from "../scrollscrubber/scrollScrubberTypes";
 
 export type HeaderSize = "large" | "normal" | "small";
@@ -14,14 +12,18 @@ export const isHeaderSize = (value: string): value is HeaderSize =>
 
 export const isScrubberStyle = (value: string): value is ScrubberStyle => ScrubberStyle.safeParse(value).success;
 
-// The display preferences of a photo list (thumbnail size, text alignment, header
-// size, scroll scrubber style). The menu shows the local values at once; the profile is saved debounced.
-// The photo order (#2712) is saved at once instead: every list reads it from the cached user, which
-// the save updates before it is sent, and each change reloads the list.
+export type GridLayoutPreference = "standard" | "compact";
+
+export const isGridLayoutPreference = (value: string): value is GridLayoutPreference =>
+  value === "standard" || value === "compact";
+
+// The display preferences of a photo list (thumbnail size, text alignment, header size, day
+// layout, scroll scrubber style). The menu shows the local values at once; the profile is saved
+// debounced. The photo order (#2712) is not edited here any more (1.6.0.34): the timeline's
+// filter owns it, where the rest of the ordering lives.
 export const usePhotoListPreferences = (userSelfDetails: User | undefined) => {
   // Silent: the debounced grid preference saves would otherwise pop an "Update user" toast.
   const updateUser = useUpdateUserMutation({ silent: true });
-  const setPhotoOrder = useSetPhotoOrderMutation();
   const queryClient = useQueryClient();
 
   const imageScale = userSelfDetails?.image_scale ?? 1;
@@ -29,18 +31,22 @@ export const usePhotoListPreferences = (userSelfDetails: User | undefined) => {
   const headerSize = userSelfDetails?.header_size ?? "normal";
   // An older server does not send it.
   const scrubberStyle = userSelfDetails?.scrubber_style ?? "thumb";
+  // 1.6.0.34; an older server does not send it, and its lists are compact.
+  const gridLayout = userSelfDetails?.grid_layout ?? "compact";
 
   const [localImageScale, setLocalImageScale] = useState(imageScale);
   const [localTextAlignment, setLocalTextAlignment] = useState<"left" | "right">(textAlignment);
   const [localHeaderSize, setLocalHeaderSize] = useState<HeaderSize>(headerSize);
   const [localScrubberStyle, setLocalScrubberStyle] = useState<ScrubberStyle>(scrubberStyle);
+  const [localGridLayout, setLocalGridLayout] = useState<GridLayoutPreference>(gridLayout);
 
   useEffect(() => {
     setLocalImageScale(imageScale);
     setLocalTextAlignment(textAlignment);
     setLocalHeaderSize(headerSize);
     setLocalScrubberStyle(scrubberStyle);
-  }, [imageScale, textAlignment, headerSize, scrubberStyle]);
+    setLocalGridLayout(gridLayout);
+  }, [imageScale, textAlignment, headerSize, scrubberStyle, gridLayout]);
 
   // Only the changed preferences are sent: echoing the whole profile back sent
   // the avatar URL, which the backend rejects as "not a file" (#2153). Changes
@@ -86,8 +92,9 @@ export const usePhotoListPreferences = (userSelfDetails: User | undefined) => {
     debouncedSavePreferences({ scrubber_style: style });
   };
 
-  const handlePhotoOrderChange = (order: PhotoOrder) => {
-    if (userSelfDetails) setPhotoOrder.mutate({ userId: userSelfDetails.id, order });
+  const handleGridLayoutChange = (layout: GridLayoutPreference) => {
+    setLocalGridLayout(layout);
+    debouncedSavePreferences({ grid_layout: layout });
   };
 
   return {
@@ -95,12 +102,13 @@ export const usePhotoListPreferences = (userSelfDetails: User | undefined) => {
     localTextAlignment,
     localHeaderSize,
     localScrubberStyle,
+    localGridLayout,
     // An older server does not send it, and its lists are newest first.
     photoOrder: userSelfDetails?.photo_order ?? "newest",
-    handlePhotoOrderChange,
     handleThumbnailSizeChange,
     handleTextAlignmentChange,
     handleHeaderSizeChange,
     handleScrubberStyleChange,
+    handleGridLayoutChange,
   };
 };

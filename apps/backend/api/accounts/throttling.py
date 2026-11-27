@@ -167,6 +167,7 @@ class BrowserErrorReportRateThrottle(UserRateThrottle):
     scope = "browser_error_report"
     rate = "10/minute"
 
+
 class VaultUnlockThrottle(AuthRateThrottle):
     """The ``auth`` scope, counted per address and signed-in account.
 

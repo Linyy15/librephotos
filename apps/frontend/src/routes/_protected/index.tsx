@@ -7,10 +7,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFetchDateAlbumQuery, useFetchDateAlbumsQuery } from "../../api_client/albums/hooks";
 import { useLibraryOrderQuery } from "../../api_client/libraryOrder/hooks";
+import { usePhotoOrder, useSetPhotoOrderMutation } from "../../api_client/user/hooks/usePhotoOrder";
 import { useListFailure } from "../../components/common/useListFailure";
 import { jobTypeLabel } from "../../components/job/jobTypeLabel";
 import { TimelineLibrariesNote } from "../../components/libraryShare/TimelineLibrariesNote";
-import { MemoriesStrip } from "../../components/memories/MemoriesStrip";
 import { NO_PHOTO_GROUP, type PhotoGroup } from "../../components/photolist/photoGroup";
 import { PhotoListView } from "../../components/photolist/PhotoListView";
 import type { EmptyStateConfig, PigVisibleGroup } from "../../components/photolist/PhotoListView";
@@ -248,6 +248,12 @@ function TimestampPhotos() {
   // The flat sorted view is my own photos only, so the note would be wrong there.
   const librariesNote = useMemo(() => (sorted ? null : <TimelineLibrariesNote />), [sorted]);
 
+  // The day order belongs to the filter, where the sort lives (1.6.0.34): the
+  // popover takes it from the user and saves it at once, so every date-grouped
+  // list follows (#2712).
+  const { order } = usePhotoOrder();
+  const { mutate: setPhotoOrder } = useSetPhotoOrderMutation();
+
   const filterButton = useMemo(
     () => (
       <TimelineFilterPopover
@@ -256,17 +262,28 @@ function TimestampPhotos() {
         onChange={setFilter}
         sort={sort}
         onSortChange={setSort}
+        order={order}
+        onOrderChange={next => setPhotoOrder({ order: next })}
         onReset={resetFilter}
         onSaveDefault={saveAsDefault}
         saving={savingDefault}
         ready={filterReady}
       />
     ),
-    [filter, savedFilter, setFilter, sort, setSort, resetFilter, saveAsDefault, savingDefault, filterReady]
+    [
+      filter,
+      savedFilter,
+      setFilter,
+      sort,
+      setSort,
+      order,
+      setPhotoOrder,
+      resetFilter,
+      saveAsDefault,
+      savingDefault,
+      filterReady,
+    ]
   );
-
-  // Stable, so the memoised PhotoListView does not re-render for it.
-  const memoriesStrip = useMemo(() => <MemoriesStrip />, []);
 
   return (
     <PhotoListView
@@ -288,7 +305,6 @@ function TimestampPhotos() {
       additionalSubHeader={filterSummary}
       titleBadge={librariesNote}
       headerActions={filterButton}
-      banner={sorted ? undefined : memoriesStrip}
     />
   );
 }
