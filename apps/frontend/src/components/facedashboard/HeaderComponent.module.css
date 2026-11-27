@@ -1,6 +1,6 @@
 /*
  * A group's name line (FaceGridRow). On an open group: chevron, 32px face, name and count on one
- * 32px line. Under a tile's faces: the name and its buttons on one 24px line, the count under it.
+ * 36px line. Under a tile's faces: the name and its buttons on one 36px line, the count under it.
  * A long name is cut short instead of wrapping: the grid row has a fixed height.
  */
 .row {
@@ -8,7 +8,7 @@
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  height: 32px;
+  height: 36px;
   min-width: 0;
 }
 
@@ -23,7 +23,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 24px;
+  height: 36px;
   min-width: 0;
 
   & > :first-child {
@@ -56,12 +56,14 @@
   line-height: 1.25;
 }
 
-/* The name as text that edits in place: no box, a pencil on hover and keyboard focus */
+/* The name as text that edits in place: no box, a pencil on hover and keyboard focus. Tall enough
+   to land a finger on (1.6.0.35): "Add a name" was an 18px line inside it. */
 .nameButton {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
+  min-height: 32px;
   padding: 0 6px;
   margin-inline: -6px;
   border-radius: var(--mantine-radius-sm);

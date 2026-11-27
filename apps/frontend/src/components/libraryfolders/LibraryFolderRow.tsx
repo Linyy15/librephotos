@@ -81,7 +81,7 @@ export function LibraryFolderRow({ folder, leftOutCount, onRemove, onLeaveOut }:
         </Stack>
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
-            <ActionIcon variant="subtle" color="gray" aria-label={t("libraryfolders.actions")}>
+            <ActionIcon variant="subtle" color="gray" size="lg" aria-label={t("libraryfolders.actions")}>
               <IconDotsVertical size={ICON_SIZE.inline} />
             </ActionIcon>
           </Menu.Target>

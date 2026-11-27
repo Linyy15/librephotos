@@ -197,10 +197,10 @@ export function SideMenuNarrow(): React.JSX.Element {
                 rel="noreferrer"
                 variant="subtle"
                 color="gray"
-                size="sm"
+                size="md"
                 aria-label={t("docs")}
               >
-                <IconBook size={15} stroke={1.75} />
+                <IconBook size={16} stroke={1.75} />
               </ActionIcon>
             </Tooltip>
             <Tooltip label={t("supportus")}>
@@ -211,10 +211,10 @@ export function SideMenuNarrow(): React.JSX.Element {
                 rel="noreferrer"
                 variant="subtle"
                 color="gray"
-                size="sm"
+                size="md"
                 aria-label={t("supportus")}
               >
-                <Heart size={15} stroke={2} />
+                <Heart size={16} stroke={2} />
               </ActionIcon>
             </Tooltip>
           </div>

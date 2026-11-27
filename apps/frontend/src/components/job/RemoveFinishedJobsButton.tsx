@@ -22,7 +22,7 @@ export function RemoveFinishedJobsButton() {
   return (
     <>
       <DisabledReason reason={jobs !== undefined && removable.length === 0 && t("joblist.nothingtoremove")}>
-        <Button onClick={open} color="red" variant="outline" size="xs" loading={jobs === undefined && isFetching}>
+        <Button onClick={open} color="red" variant="outline" size="sm" loading={jobs === undefined && isFetching}>
           {t("joblist.removefinished")}
         </Button>
       </DisabledReason>

@@ -196,19 +196,19 @@ export function HeaderComponent({
       ref={toggleRef}
       variant="subtle"
       color="gray"
-      size="sm"
+      size="lg"
       onClick={onToggleCollapse}
       aria-expanded={open}
       aria-label={t(open ? "facesdashboard.collapseperson" : "facesdashboard.expandperson", { name: cell.name })}
     >
-      {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+      {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
     </ActionIcon>
   );
 
   const controls = (
     <>
       <Checkbox
-        size="xs"
+        size="md"
         className={classes.groupCheck}
         data-shown={checked || selectedFaces.length > 0 || undefined}
         checked={checked}
@@ -220,11 +220,11 @@ export function HeaderComponent({
           <ActionIcon
             variant="subtle"
             color="green"
-            size="sm"
+            size="lg"
             aria-label={t("facesdashboard.explanationvalidate")}
             onClick={() => confirmFacesAssociation()}
           >
-            <UserCheck size={16} />
+            <UserCheck size={18} />
           </ActionIcon>
         </Tooltip>
       )}
@@ -233,11 +233,11 @@ export function HeaderComponent({
           <ActionIcon
             variant="subtle"
             color="gray"
-            size="sm"
+            size="lg"
             aria-label={t("facesdashboard.restoreall", { name: cell.name })}
             onClick={restoreAll}
           >
-            <Restore size={16} />
+            <Restore size={18} />
           </ActionIcon>
         </Tooltip>
       )}
@@ -245,8 +245,8 @@ export function HeaderComponent({
         // Its items open dialogs: handing focus back to the trigger took it from the dialog's input
         <Menu position="bottom-end" returnFocus={false}>
           <Menu.Target>
-            <ActionIcon ref={menuTrigger} variant="subtle" color="gray" size="sm" aria-label={t("moreactions")}>
-              <DotsVertical size={16} />
+            <ActionIcon ref={menuTrigger} variant="subtle" color="gray" size="lg" aria-label={t("moreactions")}>
+              <DotsVertical size={18} />
             </ActionIcon>
           </Menu.Target>
 

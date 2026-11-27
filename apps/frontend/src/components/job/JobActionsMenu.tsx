@@ -22,7 +22,7 @@ export function JobActionsMenu({ job }: Readonly<{ job: Job }>) {
     <>
       <Menu position="bottom-end" shadow="md">
         <Menu.Target>
-          <ActionIcon variant="subtle" color="gray" aria-label={name} title={name}>
+          <ActionIcon variant="subtle" color="gray" size="lg" aria-label={name} title={name}>
             <DotsVertical size={ICON_SIZE.inline} />
           </ActionIcon>
         </Menu.Target>

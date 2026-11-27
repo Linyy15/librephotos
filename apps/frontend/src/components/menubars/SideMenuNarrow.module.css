@@ -126,6 +126,7 @@
 .link_button {
   width: auto;
   max-width: 100%;
+  min-height: 24px;
   border: 0;
   font-family: inherit;
   text-align: start;

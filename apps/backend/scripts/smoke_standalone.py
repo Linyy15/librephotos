@@ -498,25 +498,30 @@ def check_process_names(
     """Every role runs from its own copy of the executable in the program folder.
 
     The copies are made while the app starts, a little after its sidecars answer /health, so this
-    waits for them like the checks before it instead of reading the process table once.
+    waits for them like the checks before it instead of reading the process table once. When it
+    gives up it names what it was still missing: a bare timeout says nothing about which one.
     """
     expected = expected_process_names(services)
+    seen: set[str] = set()
 
-    def missing() -> list[str] | None:
+    def ready() -> bool:
+        nonlocal seen
         seen = process_names(processes_in(program))
-        return sorted(expected - seen) or None
+        return not (expected - seen)
 
-    wait_until(
-        lambda: missing() is None,
-        SERVICE_TIMEOUT_SECONDS,
-        "the sidecar processes under their own names",
-        still_running,
-    )
-    seen = process_names(processes_in(program))
+    try:
+        wait_until(
+            ready,
+            SERVICE_TIMEOUT_SECONDS,
+            "the sidecar processes under their own names",
+            still_running,
+        )
+    except SmokeError as error:
+        missing = sorted(expected - seen)
+        raise SmokeError(
+            f"{error}; missing: {missing}; seen: {sorted(seen)}"
+        ) from error
     step(f"processes running from {program}: {', '.join(sorted(seen))}")
-    remaining = sorted(expected - seen)
-    if remaining:
-        raise SmokeError(f"processes not running under their own name: {remaining}")
 
 
 def thumbnailed_photos(api: Api, expected: int) -> list[dict[str, Any]] | None:

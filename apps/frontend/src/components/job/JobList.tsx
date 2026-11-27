@@ -132,6 +132,7 @@ export function JobList({ variant = "admin" }: IJobList) {
                   size="sm"
                   fw={500}
                   underline="hover"
+                  py={7}
                   // renderRoot, not component={Link}: only this way are `to` and `params` type-checked
                   renderRoot={props => <Link to={detailRoute} params={{ id: String(job.id) }} {...props} />}
                 >
@@ -187,6 +188,7 @@ export function JobList({ variant = "admin" }: IJobList) {
                       size="sm"
                       fw={500}
                       underline="hover"
+                      py={7}
                       // renderRoot, not component={Link}: only this way are `to` and `params` type-checked
                       renderRoot={props => <Link to={detailRoute} params={{ id: String(job.id) }} {...props} />}
                     >
