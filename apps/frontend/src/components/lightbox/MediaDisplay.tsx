@@ -94,6 +94,7 @@ export function MediaDisplay(props: MediaDisplayProps) {
 }
 
 function VideoMedia({
+  id,
   mediaHash,
   embedded,
   isMainContent = false,
@@ -138,6 +139,10 @@ function VideoMedia({
       convertible={!embedded}
       // Opened from a face in a later frame: the main video starts there (#2762).
       start={isMainContent ? videoStart : undefined}
+      // The main video of a signed-in viewer keeps and offers its stored
+      // position (1.6.0.33); a public page has no user to keep it for and an
+      // embedded clip is not a film being watched.
+      photoId={!embedded && !isPublic && isMainContent ? id : undefined}
     />
   );
   // In the lightbox the video fills its own box between the viewer's bars (.videoStage).

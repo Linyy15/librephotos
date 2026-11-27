@@ -1,12 +1,16 @@
+import type { MediaDiagnostics } from "@librephotos/api-client";
 import { ActionIcon, Alert, Button, Center, Code, Group, Loader, Stack, Text, Tooltip } from "@mantine/core";
 import { IconCopy as CopyIcon } from "@tabler/icons-react";
+import type { TFunction } from "i18next";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccessToken } from "../../api_client/auth/hooks";
 import { useMediaDiagnosticsQuery } from "../../api_client/media";
 import { probeMedia } from "../../api_client/media/mediaUrl";
 import { copyToClipboard } from "../../util/util";
+import { PlaybackResumeNote } from "./PlaybackResumeNote";
 import { useVideoShortcuts } from "./playPause";
+import { useVideoPlayback } from "./useVideoPlayback";
 import { useVideoStart } from "./useVideoStart";
 import type { DiagnosticFact, VideoErrorKind } from "./videoFailure";
 import { classifyVideoFailure, factToText, formatSeekDistance, REMEDY_KEYS } from "./videoFailure";
@@ -40,7 +44,51 @@ type VideoPlayerProps = {
   convertible?: boolean;
   /** Start at a face's moment instead of 0:00 (#2762); a note says so. */
   start?: VideoStart;
+  /**
+   * The photo's own id: whose stored position this video reports and offers to
+   * continue from (1.6.0.33). Absent where positions are not kept (a public
+   * page, an embedded clip) or when the caller has none.
+   */
+  photoId?: string;
 };
+
+/**
+ * The facts a diagnosis says, as the report and the screen both show them.
+ * Module-level so the component below stays within its line budget: it is a
+ * pure fold of the diagnostics answer into labelled facts.
+ */
+function diagnosticFactsOf(t: TFunction, diagnostics: MediaDiagnostics | undefined): DiagnosticFact[] {
+  if (!diagnostics) return [];
+  const { blocking, webserver, mount, remedies } = diagnostics;
+  const facts: DiagnosticFact[] = [];
+  if (blocking) {
+    facts.push({
+      label:
+        blocking.kind === "directory"
+          ? t("lightbox.videoerror.blockeddirectory")
+          : t("lightbox.videoerror.blockedfile"),
+      code: blocking.path,
+      suffix: blocking.mode
+        ? t("lightbox.videoerror.modeandowner", {
+            mode: blocking.mode,
+            uid: blocking.uid,
+            gid: blocking.gid,
+          })
+        : undefined,
+    });
+  }
+  if (webserver) {
+    facts.push({ label: t("lightbox.videoerror.webserverids", { uid: webserver.uid, gid: webserver.gid }) });
+  }
+  if (mount) {
+    facts.push({ label: t("lightbox.videoerror.filesystem", { type: mount.type, point: mount.point }) });
+  }
+  remedies
+    .map(remedy => REMEDY_KEYS[remedy])
+    .filter(key => key !== undefined)
+    .forEach(key => facts.push({ label: t(key) }));
+  return facts;
+}
 
 /**
  * Native HTML5 video player with loading, error, and retry states.
@@ -67,6 +115,7 @@ export const VideoPlayer = memo(function VideoPlayer({
   onEnded,
   convertible = true,
   start,
+  photoId,
 }: VideoPlayerProps) {
   const { t } = useTranslation();
   const { data: auth } = useAccessToken();
@@ -85,6 +134,7 @@ export const VideoPlayer = memo(function VideoPlayer({
   const usingFallbackRef = useRef(false);
   const src = usingFallback && fallbackUrl ? fallbackUrl : url;
   const videoStart = useVideoStart(videoRef, start, src);
+  const playback = useVideoPlayback(videoRef, photoId);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Bumped on every probe so a stale answer cannot overwrite a newer one after
   // the user has already navigated to a different video.
@@ -237,38 +287,7 @@ export const VideoPlayer = memo(function VideoPlayer({
     }
   };
 
-  const diagnosticFacts = (): DiagnosticFact[] => {
-    if (!diagnostics) return [];
-    const { blocking, webserver, mount, remedies } = diagnostics;
-    const facts: DiagnosticFact[] = [];
-    if (blocking) {
-      facts.push({
-        label:
-          blocking.kind === "directory"
-            ? t("lightbox.videoerror.blockeddirectory")
-            : t("lightbox.videoerror.blockedfile"),
-        code: blocking.path,
-        suffix: blocking.mode
-          ? t("lightbox.videoerror.modeandowner", {
-              mode: blocking.mode,
-              uid: blocking.uid,
-              gid: blocking.gid,
-            })
-          : undefined,
-      });
-    }
-    if (webserver) {
-      facts.push({ label: t("lightbox.videoerror.webserverids", { uid: webserver.uid, gid: webserver.gid }) });
-    }
-    if (mount) {
-      facts.push({ label: t("lightbox.videoerror.filesystem", { type: mount.type, point: mount.point }) });
-    }
-    remedies
-      .map(remedy => REMEDY_KEYS[remedy])
-      .filter(key => key !== undefined)
-      .forEach(key => facts.push({ label: t(key) }));
-    return facts;
-  };
+  const diagnosticFacts = (): DiagnosticFact[] => diagnosticFactsOf(t, diagnostics);
 
   /** The whole diagnosis as plain text, ready to paste into a terminal or an
    * issue. Everything here is meant to leave the browser -- a path to chmod, a
@@ -422,6 +441,7 @@ export const VideoPlayer = memo(function VideoPlayer({
         </Center>
       )}
       <VideoStartNote notice={videoStart.notice} onPlayFromStart={videoStart.playFromStart} />
+      {playback.resume && <PlaybackResumeNote seconds={playback.resume.seconds} onContinue={playback.continueFrom} />}
       <video
         ref={videoRef}
         // `url` too: when it changes to the stream already playing (the details
@@ -434,8 +454,13 @@ export const VideoPlayer = memo(function VideoPlayer({
         autoPlay={playing}
         onCanPlay={handleCanPlay}
         onLoadedMetadata={videoStart.onLoadedMetadata}
+        onTimeUpdate={playback.onTimeUpdate}
+        onPause={playback.onPause}
         onError={handleError}
-        onEnded={onEnded}
+        onEnded={() => {
+          playback.onEnded();
+          onEnded?.();
+        }}
         crossOrigin="use-credentials"
         controlsList="nodownload"
         playsInline

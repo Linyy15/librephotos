@@ -61,6 +61,7 @@ const overlay = {
     emptySpace: "私密空间还没有内容：先建一个相册，再往里传文件。",
   },
   showhidepassword: "显示或隐藏密码",
+  lightbox: { videoplayback: { resumed: "上次看到 {{time}}", continue: "从这里继续" } },
   mediafilter: { title: "媒体类型", photos: "仅照片", videos: "仅视频" },
   phototile: { filesize: "文件大小 {{size}}" },
   sitesettings: {

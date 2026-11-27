@@ -8649,6 +8649,104 @@
         }
       }
     },
+    "/api/photos/{photo_id}/playback/": {
+      "get": {
+        "operationId": "api_photos_playback_retrieve",
+        "description": "Your place in one video: read it when it opens, report it while it plays.\n\nOne row per user and video, so the phone and the computer both read the\nsame position; the newest report wins.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoPlaybackResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "api_photos_playback_update",
+        "description": "Your place in one video: read it when it opens, report it while it plays.\n\nOne row per user and video, so the phone and the computer both read the\nsame position; the newest report wins.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoPlaybackRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoPlaybackRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoPlaybackRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoPlaybackResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/photos/{id}/": {
       "get": {
         "operationId": "api_photos_retrieve",
@@ -26390,6 +26488,50 @@
         ],
         "type": "string",
         "description": "* `newest` - Newest\n* `oldest` - Oldest"
+      },
+      "PhotoPlaybackRequestRequest": {
+        "type": "object",
+        "description": "A position the player is reporting.\n\n``duration_seconds`` comes with it because the browser knows the length\nonce the file's metadata loads, and a stored position without it cannot\nsay whether a film was finished.",
+        "properties": {
+          "position_seconds": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0
+          },
+          "duration_seconds": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "duration_seconds",
+          "position_seconds"
+        ]
+      },
+      "PhotoPlaybackResponse": {
+        "type": "object",
+        "description": "Where the user is in a video, and how much of it there is.",
+        "properties": {
+          "position_seconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "duration_seconds",
+          "position_seconds",
+          "updated_at"
+        ]
       },
       "PhotoRequest": {
         "type": "object",

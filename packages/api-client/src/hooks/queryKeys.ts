@@ -190,6 +190,8 @@ export const photoKeys = {
   rawMetadata: (photoId: string) => [...photoRoot, "rawMetadata", photoId] as const,
   publicDetail: (slug: string, imageHash: string) => [...photoRoot, "publicDetail", slug, imageHash] as const,
   shares: () => [...photoRoot, "shares"] as const,
+  /** Where the user is in one video, shared by every device (1.6.0.33). */
+  playback: (photoId: string) => [...photoRoot, "playback", photoId] as const,
   sharedBySlug: (slug: string) => [...photoRoot, "sharedBySlug", slug] as const,
   /** The dates of a selection, by hash or selected-all (the date dialog's preview). */
   dateSummary: (imageHashes: readonly string[], selectAll: SelectAllPhotos | undefined) =>

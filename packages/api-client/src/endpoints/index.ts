@@ -669,6 +669,27 @@ export async function createTag(client: ApiClient, name: string): Promise<S.Tag>
   return parseResponse(S.Tag, res, "create tag");
 }
 
+/* ---- a video's stored position (1.6.0.33) ------------------------------- */
+
+/** Where the user is in a video: the position the other device should offer to continue from. */
+export async function fetchPhotoPlayback(client: ApiClient, photoId: string): Promise<S.PhotoPlaybackPosition> {
+  const res = await client.get<unknown>(`/photos/${photoId}/playback/`);
+  return parseResponse(S.PhotoPlaybackPosition, res, "photo playback");
+}
+
+/** Report a position; the newest report wins, so every device reads the same one. */
+export async function savePhotoPlayback(
+  client: ApiClient,
+  photoId: string,
+  report: S.PhotoPlaybackReport
+): Promise<S.PhotoPlaybackPosition> {
+  const res = await client.request<unknown>(`/photos/${photoId}/playback/`, {
+    method: "PUT",
+    body: report,
+  });
+  return parseResponse(S.PhotoPlaybackPosition, res, "save photo playback");
+}
+
 /** Rename a tag. */
 export async function renameTag(client: ApiClient, tagId: number | string, name: string): Promise<S.Tag> {
   const res = await client.patch<unknown>(`/tags/${tagId}/`, { name });

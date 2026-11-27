@@ -88,6 +88,7 @@ from api.views import (
     photo_rights,
     photos,
     places_map,
+    playback,
     processing_status,
     public_albums,
     public_photos,
@@ -718,6 +719,11 @@ urlpatterns = [
     # The library in one flat order (1.6.0.25): the timeline's photos by size,
     # length or time, which the date-grouped lists cannot give.
     path("api/library/ordered/", library_order.LibraryOrderView.as_view()),
+    # Your place in a video, shared by every device (1.6.0.33).
+    path(
+        "api/photos/<uuid:photo_id>/playback/",
+        playback.PhotoPlaybackView.as_view(),
+    ),
     # The private space: outside the library, gated by its own passphrase.
     path("api/vault/status/", vault.VaultStatusView.as_view()),
     path("api/vault/passphrase/", vault.VaultPassphraseView.as_view()),

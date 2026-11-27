@@ -458,6 +458,14 @@ On macOS, `Ctrl` with the arrow keys is claimed by Mission Control for switching
 
 Seeking is unavailable while a video is still being converted for playback: the first time you play a video your browser cannot play as it is, or any video when you have **Always transcode videos** turned on in your settings. For as long as that conversion is running the browser is never told how long the video is or how to jump within it, so the player says so rather than ignoring the key.
 
+### Resuming a video {#resuming-a-video}
+
+<Since version="1.7.0" />
+
+The player remembers where you stopped watching a video: every few seconds while it plays, whenever you pause it, and when you close it. Open the same video again — here, or signed in as you on another device — and the player says **Last watched at 12:34** with a **Continue from there** button. It never jumps on its own: if you would rather start over, simply let the note go away and press play.
+
+A record is kept even of a video you watched to the end, and of one you watched a few seconds of. Positions are not kept on public pages, where there is no account to keep them for.
+
 ### Videos your browser cannot play
 
 Not every browser plays every video. H.265 (HEVC), which most phones record in, plays in Safari, and in Chrome and Edge on a machine with a hardware decoder for it, but not in Firefox or in Chrome without one. Older cameras' formats, such as MPEG-2 or Motion JPEG, play nowhere.

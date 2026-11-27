@@ -98,6 +98,10 @@ NOT_PHOTO_SCOPED = {
         "the requester's own vault album and item, never a photo"
     ),
     "api/vault/items/<int:item_id>/": "the requester's own vault item, never a photo",
+    # The requester's own playback row for a photo they can already see: the
+    # write is scoped to their own row and another account's video answers 404
+    # (api/tests/photos/test_playback_api.py).
+    "api/photos/<uuid:photo_id>/playback/": "the requester's own playback row, never another's",
     "api/user/": "sign-up creates a new account; touches no existing rows",
     "api/user/(?P<pk>[^/.]+)/": "PATCH is IsAdminOrSelf: staff or the account itself",
     "api/manage/user/(?P<pk>[^/.]+)/": "admin-only user management",

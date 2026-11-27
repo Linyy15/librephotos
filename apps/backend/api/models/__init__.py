@@ -31,6 +31,7 @@ from api.models.photo_ocr import PhotoOcr
 from api.models.photo_search import PhotoSearch
 from api.models.photo_share import PhotoShare
 from api.models.photo_stack import PhotoStack
+from api.models.playback import PhotoPlayback
 from api.models.tag import Tag
 from api.models.thumbnail import Thumbnail
 from api.models.upgrade_task_state import UpgradeTaskState
@@ -69,6 +70,7 @@ __all__ = [
     "PhotoCaption",
     "PhotoMetadata",
     "PhotoOcr",
+    "PhotoPlayback",
     "PhotoSearch",
     "PhotoShare",
     "PhotoStack",

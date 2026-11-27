@@ -55,8 +55,8 @@ from api.photos.media_files import (
     is_raw,
     is_valid_media,
     is_video,
-    modified_at,
     looks_like_media,
+    modified_at,
 )
 from api.places.membership import refresh_photo_places
 from api.runtime.features import feature_enabled

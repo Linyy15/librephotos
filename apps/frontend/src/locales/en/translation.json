@@ -1320,6 +1320,10 @@
       "playfrom": "Play from {{time}}, where the face was found",
       "playfromnamed": "Play from {{time}}, where {{name}} appears"
     },
+    "videoplayback": {
+      "resumed": "Last watched at {{time}}",
+      "continue": "Continue from there"
+    },
     "videoerror": {
       "retry": "Retry",
       "checking": "Checking what went wrong…",

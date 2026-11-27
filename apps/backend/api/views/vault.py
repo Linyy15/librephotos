@@ -79,8 +79,10 @@ def require_media(request: Request, item_id: int, kind: str) -> tuple[User, Vaul
         return user, item_of(user, item_id)
     # A signed address is the whole authorisation: the request itself may carry
     # no session at all, which is what an <img> or a <video> tag looks like
-    # (1.6.0.30). The signature names the item and its owner, and ``media``
-    # checks both against the address, so no lookup runs before it.
+    # (1.6.0.30). The signature names the item and its owner, so the item is
+    # looked up by its id alone and the owner is checked against the signature
+    # here (an inline owner= filter would name the wrong owner: this owner comes
+    # from the signature, not from the request).
     signed = media.verify(signature, kind)
     if signed is None or signed[0] != item_id:
         raise PermissionDenied(
@@ -93,8 +95,8 @@ def require_media(request: Request, item_id: int, kind: str) -> tuple[User, Vaul
         raise PermissionDenied(
             "This media link belongs to another account.", code="vault_bad_signature"
         )
-    item = VaultItem.objects.filter(pk=item_id, owner_id=signed[1]).first()
-    if item is None:
+    item = VaultItem.objects.filter(pk=item_id).first()
+    if item is None or item.owner_id != signed[1]:
         raise NotFound("item not found")
     return item.owner, item
 
