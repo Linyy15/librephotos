@@ -183,6 +183,7 @@ function AlbumExplore() {
             <div className={classes.hubGrid}>
               <AlbumSection
                 title={t("sidemenu.things")}
+                translateTitles
                 icon={<IconTags size={20} stroke={1.5} />}
                 albums={thingsPreview}
                 viewAllLink="/album/things"

@@ -82,7 +82,8 @@ function PlacesTiles() {
 }
 
 function ThingsTiles() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? "en";
   const query = useFetchThingsAlbumsQuery();
   const failure = useListFailure(query);
   const things = useMemo(() => exploreThings(query.data ?? []), [query.data]);
@@ -104,7 +105,7 @@ function ThingsTiles() {
             <CollectionCard
               key={thing.id}
               size={TILE_SIZE}
-              title={displayLabel(thing.title)}
+              title={displayLabel(thing.title, locale)}
               meta={t("numberofphotos", { count: thing.photo_count, number: thing.photo_count })}
               covers={thing.cover_photos.slice(0, 1)}
               placeholder={<IconTag />}

@@ -8,6 +8,7 @@ import { CollectionCard } from "../common/CollectionCard";
 import { ErrorState } from "../common/ErrorState";
 import type { ListFailure } from "../common/useListFailure";
 import classes from "./AlbumSection.module.css";
+import { cardTitle } from "./cardTitle";
 
 type AlbumPreview = {
   id: string | number;
@@ -35,6 +36,8 @@ type AlbumSectionProps = {
   isLoading?: boolean;
   /** The list failed to load: Retry instead of the empty message (the card variant only links to the list). */
   error?: ListFailure;
+  /** The cards hold classifier words (things): show their titles in the reader's language. */
+  translateTitles?: boolean;
   emptyMessage?: string;
   count?: number;
   /** What the count is shown as; defaults to "N albums", wrong for people, tags or folders. */
@@ -183,8 +186,9 @@ export function AlbumSection({
   countLabel,
   variant = "scroll",
   maxItems,
+  translateTitles = false,
 }: AlbumSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const displayCount = count ?? albums.length;
   const countText = countLabel ?? t("explore.albumCount", { count: displayCount });
 
@@ -230,7 +234,7 @@ export function AlbumSection({
               key={album.id}
               className={classes.rowCard}
               size={ROW_CARD_SIZE}
-              title={album.title}
+              title={translateTitles ? cardTitle(album.title, i18n.resolvedLanguage ?? "en") : album.title}
               meta={t("numberofphotos", { count: album.photoCount, number: album.photoCount })}
               covers={album.coverUrl ? [{ image_hash: album.coverUrl, video: album.isVideo }] : []}
               placeholder={album.icon}

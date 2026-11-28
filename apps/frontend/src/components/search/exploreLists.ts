@@ -1,5 +1,6 @@
 import { UNKNOWN_PERSON_NAME, type PlaceAlbumInfo, type ThingAlbumInfo } from "@librephotos/api-client";
 import type { Person } from "../../api_client/albums/hooks/useFetchPeopleAlbumsQuery";
+import { categoryLabel } from "../../util/categoryLabels";
 
 /** How many places and things the Explore page shows before "View all". */
 const EXPLORE_TILES = 6;
@@ -48,8 +49,8 @@ export function exploreThings(things: readonly ThingAlbumInfo[]): ThingAlbumInfo
 }
 
 /** "street art" as "Street art": labels come lowercase from the classifier. */
-export function displayLabel(label: string): string {
-  return label.charAt(0).toLocaleUpperCase() + label.slice(1);
+export function displayLabel(label: string, locale: string = "en"): string {
+  return categoryLabel(label, locale);
 }
 
 /** Whether a name matches the words searched for: every word starts a word of the name. */

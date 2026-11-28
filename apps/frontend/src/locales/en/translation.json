@@ -1,5 +1,12 @@
 {
   "shareTarget": {
+    "ready_one": "{{count}} file is ready to upload.",
+    "ready_other": "{{count}} files are ready to upload.",
+    "album": "Add to album",
+    "albumhint": "Leave it empty to put them in the library only.",
+    "noalbum": "No album",
+    "upload": "Upload",
+    "choose": "Choose from the gallery",
     "title": "Sharing into LibrePhotos",
     "subtitle": "The photos you shared are uploaded here",
     "reading": "Reading what was shared…",

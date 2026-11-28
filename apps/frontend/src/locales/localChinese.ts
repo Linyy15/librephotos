@@ -41,6 +41,13 @@ const overlay = {
     uploaded: "已上传 {{done}} / {{total}}。",
     uploadedSome: "已上传 {{done}} / {{total}}；{{failed}} 个失败，可以再分享一次。",
     tolibrary: "打开图库",
+    ready_one: "{{count}} 个文件已就绪。",
+    ready_other: "{{count}} 个文件已就绪。",
+    album: "加入相册",
+    albumhint: "留空则只上传到图库。",
+    noalbum: "不加入相册",
+    upload: "上传",
+    choose: "从相册选择",
   },
   search: {
     recent: "最近的搜索",
