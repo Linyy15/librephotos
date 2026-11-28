@@ -22,6 +22,7 @@ import {
 } from "../../api_client/albums/hooks";
 import { useRestoreFacesMutation, useSetFacesPersonLabelMutation } from "../../api_client/faces/hooks";
 import type { CompletePersonFace } from "../../api_client/faces/types";
+import { usePersonLabel } from "../../util/personLabel";
 import { PersonRenameModal } from "../album/PersonRenameModal";
 import { DeletePersonModal } from "./DeletePersonModal";
 import { canConfirmFace, canRestoreAll, hasPersonMenu, isNamedPerson } from "./faceActionRules";
@@ -70,6 +71,7 @@ export function HeaderComponent({
 }: Readonly<Props>) {
   const { tab: activeTab } = routeApi.useSearch();
   const { t } = useTranslation();
+  const label = usePersonLabel();
   const [checked, setChecked] = useState(false);
   const [renameDialogVisible, { open: showRenameDialog, close: hideRenameDialog }] = useDisclosure(false);
   const [deleteDialogVisible, { open: showDeleteDialog, close: hideDeleteDialog }] = useDisclosure(false);
@@ -160,11 +162,11 @@ export function HeaderComponent({
         <UnstyledButton
           ref={nameButton}
           className={classes.nameButton}
-          aria-label={t("facesdashboard.renameperson", { name: cell.name })}
-          title={cell.name}
+          aria-label={t("facesdashboard.renameperson", { name: label(cell.name) })}
+          title={label(cell.name)}
           onClick={() => openRenameDialog(String(cell.id), cell.name, nameButton.current)}
         >
-          <span className={classes.nameText}>{cell.name}</span>
+          <span className={classes.nameText}>{label(cell.name)}</span>
           <Pencil size={14} className={classes.pencil} aria-hidden />
         </UnstyledButton>
       );
@@ -173,8 +175,8 @@ export function HeaderComponent({
       return (
         <UnstyledButton
           className={cx(classes.nameButton, classes.placeholder)}
-          aria-label={t("facesdashboard.addnamefor", { name: cell.name })}
-          title={cell.name}
+          aria-label={t("facesdashboard.addnamefor", { name: label(cell.name) })}
+          title={label(cell.name)}
           onClick={() => onNameGroup?.(loadedFaces.map(selectionOf))}
         >
           <span className={classes.nameText}>{t("facesdashboard.addname")}</span>
@@ -183,8 +185,8 @@ export function HeaderComponent({
       );
     }
     return (
-      <Text component="span" className={classes.nameText} title={cell.name}>
-        {cell.name}
+      <Text component="span" className={classes.nameText} title={label(cell.name)}>
+        {label(cell.name)}
       </Text>
     );
   }
@@ -199,7 +201,7 @@ export function HeaderComponent({
       size="lg"
       onClick={onToggleCollapse}
       aria-expanded={open}
-      aria-label={t(open ? "facesdashboard.collapseperson" : "facesdashboard.expandperson", { name: cell.name })}
+      aria-label={t(open ? "facesdashboard.collapseperson" : "facesdashboard.expandperson", { name: label(cell.name) })}
     >
       {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
     </ActionIcon>
@@ -213,7 +215,7 @@ export function HeaderComponent({
         data-shown={checked || selectedFaces.length > 0 || undefined}
         checked={checked}
         onChange={handleClick}
-        aria-label={t("facesdashboard.selectgroup", { name: cell.name })}
+        aria-label={t("facesdashboard.selectgroup", { name: label(cell.name) })}
       />
       {canConfirmFace(activeTab, cell) && (
         <Tooltip label={t("facesdashboard.explanationvalidate")}>
@@ -229,12 +231,12 @@ export function HeaderComponent({
         </Tooltip>
       )}
       {canRestoreAll(activeTab, cell) && (
-        <Tooltip label={t("facesdashboard.restoreall", { name: cell.name })}>
+        <Tooltip label={t("facesdashboard.restoreall", { name: label(cell.name) })}>
           <ActionIcon
             variant="subtle"
             color="gray"
             size="lg"
-            aria-label={t("facesdashboard.restoreall", { name: cell.name })}
+            aria-label={t("facesdashboard.restoreall", { name: label(cell.name) })}
             onClick={restoreAll}
           >
             <Restore size={18} />

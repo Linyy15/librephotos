@@ -4,6 +4,7 @@ import React from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Person } from "../../api_client/albums/hooks";
+import { usePersonLabel } from "../../util/personLabel";
 import { CollectionCard, collectionCardImageClass } from "../common/CollectionCard";
 import { faceImageUrl } from "../facedashboard/personCover";
 import { Tile } from "../Tile";
@@ -64,11 +65,12 @@ function PersonPicture({ person, size }: Readonly<{ person: PersonShown; size: n
  */
 export function PersonCard({ person, size, menuItems, onMenuOpen }: Props) {
   const { t } = useTranslation();
+  const label = usePersonLabel();
   return (
     <CollectionCard
       shape="portrait"
       size={size}
-      title={person.name}
+      title={label(person.name)}
       media={<PersonPicture person={person} size={size} />}
       renderLink={
         person.face_count === 0

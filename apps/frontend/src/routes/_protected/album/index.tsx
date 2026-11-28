@@ -7,9 +7,9 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   useAllFolderSubfolders,
-  useFetchAutoAlbumsQuery,
+  useFetchAutoAlbumsPreviewQuery,
   useFetchPeopleAlbumsQuery,
-  useFetchThingsAlbumsQuery,
+  useFetchThingsAlbumsPreviewQuery,
   useFetchUserAlbumsQuery,
 } from "../../../api_client/albums/hooks";
 import { useFetchTagsQuery } from "../../../api_client/tags/hooks";
@@ -54,13 +54,14 @@ function AlbumExplore() {
   const peopleQuery = useFetchPeopleAlbumsQuery();
   const { data: peopleAlbums, isLoading: isLoadingPeople } = peopleQuery;
   const peopleFailure = useListFailure(peopleQuery);
-  const { data: thingsAlbums, isLoading: isLoadingThings } = useFetchThingsAlbumsQuery();
+  // Only the first page: the hub shows six of the 218 things, and counting them is the envelope's job (1.6.0.47).
+  const { data: thingsPage, isLoading: isLoadingThings } = useFetchThingsAlbumsPreviewQuery();
   const userAlbumsQuery = useFetchUserAlbumsQuery();
   const { data: userAlbums, isLoading: isLoadingUser } = userAlbumsQuery;
   const userAlbumsFailure = useListFailure(userAlbumsQuery);
   // Every page of them, so the card counts all top-level folders, not the first 100
   const { subfolders: folders, isLoading: isLoadingFolders } = useAllFolderSubfolders();
-  const { data: autoAlbums, isLoading: isLoadingAuto } = useFetchAutoAlbumsQuery();
+  const { data: autoPage, isLoading: isLoadingAuto } = useFetchAutoAlbumsPreviewQuery();
   const { data: tags, isLoading: isLoadingTags } = useFetchTagsQuery();
 
   // Action handlers
@@ -85,7 +86,9 @@ function AlbumExplore() {
   };
 
   // Transform albums to AlbumPreview format
-  const thingsPreview = (thingsAlbums ?? []).map(album => ({
+  const thingsAlbums = thingsPage?.items ?? [];
+  const autoAlbums = autoPage?.items ?? [];
+  const thingsPreview = thingsAlbums.map(album => ({
     id: album.id,
     title: album.title,
     photoCount: album.photo_count,
@@ -113,7 +116,7 @@ function AlbumExplore() {
     linkTo: `/album/tags/${tag.id}`,
   }));
 
-  const autoAlbumsPreview = (autoAlbums ?? []).map(album => ({
+  const autoAlbumsPreview = autoAlbums.map(album => ({
     id: album.id,
     title: eventTitle(album),
     photoCount: album.photo_count,
@@ -188,8 +191,8 @@ function AlbumExplore() {
                 albums={thingsPreview}
                 viewAllLink="/album/things"
                 isLoading={isLoadingThings}
-                count={thingsAlbums?.length}
-                countLabel={t("explore.thingCount", { count: thingsAlbums?.length ?? 0 })}
+                count={thingsPage?.count}
+                countLabel={t("explore.thingCount", { count: thingsPage?.count ?? 0 })}
                 variant="card"
               />
               <AlbumSection
@@ -209,8 +212,8 @@ function AlbumExplore() {
                 albums={autoAlbumsPreview}
                 viewAllLink="/album/events"
                 isLoading={isLoadingAuto}
-                count={autoAlbums?.length}
-                countLabel={t("explore.eventCount", { count: autoAlbums?.length ?? 0 })}
+                count={autoPage?.count}
+                countLabel={t("explore.eventCount", { count: autoPage?.count ?? 0 })}
                 variant="card"
               />
               <AlbumSection

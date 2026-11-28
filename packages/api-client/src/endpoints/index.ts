@@ -574,6 +574,25 @@ export async function fetchAutoAlbum(client: ApiClient, id: number | string): Pr
   return parseResponse(S.AutoAlbum, res, "auto album detail");
 }
 
+/** The first page of the thing albums, with the total count (1.6.0.47): the hub shows six. */
+export async function fetchThingAlbumsPage(
+  client: ApiClient,
+  pageSize = 12
+): Promise<{ items: S.ThingAlbumInfo[]; count: number }> {
+  const res = await client.get<unknown>(`/albums/thing/list/${buildQuery({ page: 1, page_size: pageSize })}`);
+  const page = parseResponse(S.ThingAlbumsPage, res, "thing albums page");
+  return { items: page.results, count: page.count };
+}
+
+/** The first page of the auto (event) albums, with the total count (1.6.0.47). */
+export async function fetchAutoAlbumsPage(
+  client: ApiClient,
+  pageSize = 12
+): Promise<{ items: S.AutoAlbumInfo[]; count: number }> {
+  const res = await client.get<unknown>(`/albums/auto/list/${buildQuery({ page: 1, page_size: pageSize })}`);
+  const page = parseResponse(S.AutoAlbumsPage, res, "auto albums page");
+  return { items: page.results, count: page.count };
+}
 export async function fetchThingAlbumsList(client: ApiClient): Promise<S.FetchThingAlbumsListResponse["results"]> {
   const results = await fetchAllPages(client, "/albums/thing/list/");
   return parseResponse(S.FetchThingAlbumsListResponse, { results }, "thing albums").results;

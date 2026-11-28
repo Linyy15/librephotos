@@ -5,6 +5,7 @@ import { IconDots } from "@tabler/icons-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ICON_SIZE, TOOLBAR_ACTION_SIZE } from "../../uiConstants";
+import { usePersonLabel } from "../../util/personLabel";
 import { toolbarLook } from "../common/toolbarLook";
 import { PageHeader } from "../PageHeader";
 import { sameSort } from "./albumSort";
@@ -81,6 +82,7 @@ export function PeopleHeader({ loading, shown, ...controls }: Props) {
   // Read at once rather than after mounting, so a phone never shows the wide toolbar first
   const isPhone = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`, undefined, { getInitialValueInEffect: false });
   const { total, group } = controls;
+  const label = usePersonLabel();
   return (
     <PageHeader
       title={t("people")}
@@ -88,7 +90,7 @@ export function PeopleHeader({ loading, shown, ...controls }: Props) {
       subtitle={
         <span className={classes.subtitle}>
           {group
-            ? t("personalbum.numberingroup", { count: shown, name: group.name })
+            ? t("personalbum.numberingroup", { count: shown, name: label(group.name) })
             : t("personalbum.numberofpeople", { count: total, peoplelength: total })}
           {total > 0 && (
             <>

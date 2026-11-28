@@ -254,6 +254,8 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   AutoResolveResponse: { schema: S.AutoResolveResponse, components: ["AutoResolveResponse"] },
   TranscodeCacheStats: { schema: S.TranscodeCacheStats, components: ["TranscodeCache"] },
   IntegrityReport: { schema: S.IntegrityReport, components: ["IntegrityReport"] },
+  ThingAlbumsPage: { schema: S.ThingAlbumsPage, components: ["PaginatedAlbumThingListList"] },
+  AutoAlbumsPage: { schema: S.AutoAlbumsPage, components: ["PaginatedAlbumAutoListList"] },
   IntegrityEntry: { schema: S.IntegrityEntry, components: ["IntegrityEntry"] },
   TranscodeCacheCleared: { schema: S.TranscodeCacheCleared, components: ["TranscodeCacheCleared"] },
   // delta sync (the mobile app's mirror)

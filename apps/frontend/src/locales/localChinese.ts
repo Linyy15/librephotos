@@ -49,6 +49,29 @@ const overlay = {
     upload: "上传",
     choose: "从相册选择",
   },
+  joblist: {
+    errorkinds: {
+      title: "失败原因",
+      line_one: "{{count}} {{kind}}",
+      line_other: "{{count}} {{kind}}",
+      unreadable_one: "无法读取（权限、磁盘或共享已断开）",
+      unreadable_other: "无法读取（权限、磁盘或共享已断开）",
+      missing_one: "上次列目录后已消失",
+      missing_other: "上次列目录后已消失",
+      unsupported_one: "这一版读不了的格式",
+      unsupported_other: "这一版读不了的格式",
+      retry_one: "值得再试一次",
+      retry_other: "值得再试一次",
+    },
+  },
+  library: {
+    offline: {
+      title: "有一个照片文件夹不可用",
+      text_one: "{{folders}} 现在读不到。照片记录还在；把磁盘或共享接回再扫描即可。",
+      text_other: "{{count}} 个文件夹现在读不到：{{folders}}。照片记录还在；把磁盘或共享接回再扫描即可。",
+      rescan: "重新扫描",
+    },
+  },
   search: {
     recent: "最近的搜索",
     recentclear: "清除",

@@ -224,7 +224,11 @@ export const albumKeys = {
   /** The user's album collections (#1009), which the My Albums filter row shows. */
   albumCollections: () => [...albumRoot, "collections"] as const,
   autoAlbums: () => [...albumRoot, "auto"] as const,
+  /** The first page of the event albums with the total count, for the hub card (1.6.0.47). */
+  autoAlbumsPreview: () => [...albumKeys.autoAlbums(), "preview"] as const,
   thingsAlbums: () => [...albumRoot, "things"] as const,
+  /** The first page of the thing albums with the total count, for the hub card (1.6.0.47). */
+  thingsAlbumsPreview: () => [...albumKeys.thingsAlbums(), "preview"] as const,
   placesAlbums: () => [...albumRoot, "places"] as const,
   /** The people list as the web shows it: string ids, no nulls, sorted by name. */
   peopleAlbums: () => [...albumRoot, "people"] as const,

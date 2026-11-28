@@ -3,6 +3,7 @@ import {
   DatePhotosGroup,
   IncompleteDatePhotosGroup,
   IntegerId,
+  PageFields,
   PhotoHash,
   PigPhoto,
   ProjectionType,
@@ -504,3 +505,16 @@ export type DeleteUserAlbumParams = { id: string; albumTitle: string };
 export type RenameUserAlbumParams = { id: string; title: string; newTitle: string };
 export type AddPhotoToUserAlbumParams = { id: string; title: string; photos: string[] };
 export type RemovePhotoFromUserAlbumParams = { id: string; title: string; photos: string[] };
+
+/** One page of an album list, for a hub card that shows a few of them (1.6.0.47). */
+export const ThingAlbumsPage = z.object({
+  ...PageFields,
+  results: ThingAlbumInfo.array(),
+});
+export type ThingAlbumsPage = z.infer<typeof ThingAlbumsPage>;
+
+export const AutoAlbumsPage = z.object({
+  ...PageFields,
+  results: AutoAlbumInfo.array(),
+});
+export type AutoAlbumsPage = z.infer<typeof AutoAlbumsPage>;
