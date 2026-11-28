@@ -1,4 +1,13 @@
 {
+  "shareTarget": {
+    "title": "Sharing into LibrePhotos",
+    "subtitle": "The photos you shared are uploaded here",
+    "reading": "Reading what was shared…",
+    "nothing": "Nothing arrived. Share a photo or video to LibrePhotos from your gallery.",
+    "uploaded": "Uploaded {{done}} of {{total}}.",
+    "uploadedSome": "Uploaded {{done}} of {{total}}; {{failed}} failed and can be shared again.",
+    "tolibrary": "Open the library"
+  },
   "integrity": {
     "title": "Integrity",
     "subtitle": "Photos the library cannot show properly, and how many",

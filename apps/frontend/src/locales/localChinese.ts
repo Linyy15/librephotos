@@ -33,6 +33,15 @@ const overlay = {
     autoResolved_one: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
     autoResolved_other: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
   },
+  shareTarget: {
+    title: "从系统分享到 LibrePhotos",
+    subtitle: "你分享的照片会在这里上传",
+    reading: "正在读取分享的内容…",
+    nothing: "没有收到文件。请在相册里选择照片或视频，分享到 LibrePhotos。",
+    uploaded: "已上传 {{done}} / {{total}}。",
+    uploadedSome: "已上传 {{done}} / {{total}}；{{failed}} 个失败，可以再分享一次。",
+    tolibrary: "打开图库",
+  },
   integrity: {
     title: "完整性",
     subtitle: "库里有问题的照片，以及有多少",

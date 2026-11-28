@@ -30,6 +30,7 @@ import { Route as ProtectedProfileRouteImport } from './routes/_protected/profil
 import { Route as ProtectedRecentRouteImport } from './routes/_protected/recent'
 import { Route as ProtectedScreenshotsRouteImport } from './routes/_protected/screenshots'
 import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
+import { Route as ProtectedShareTargetRouteImport } from './routes/_protected/share-target'
 import { Route as ProtectedStacksRouteImport } from './routes/_protected/stacks'
 import { Route as ProtectedVaultRouteImport } from './routes/_protected/vault'
 import { Route as ProtectedVideosRouteImport } from './routes/_protected/videos'
@@ -192,6 +193,11 @@ const ProtectedScreenshotsRoute = ProtectedScreenshotsRouteImport.update({
 const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => ProtectedRouteRoute,
+} as any)
+const ProtectedShareTargetRoute = ProtectedShareTargetRouteImport.update({
+  id: '/share-target',
+  path: '/share-target',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
 const ProtectedStacksRoute = ProtectedStacksRouteImport.update({
@@ -482,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/recent': typeof ProtectedRecentRoute
   '/screenshots': typeof ProtectedScreenshotsRoute
   '/settings': typeof ProtectedSettingsRoute
+  '/share-target': typeof ProtectedShareTargetRoute
   '/stacks': typeof ProtectedStacksRoute
   '/vault': typeof ProtectedVaultRoute
   '/videos': typeof ProtectedVideosRoute
@@ -552,6 +559,7 @@ export interface FileRoutesByTo {
   '/recent': typeof ProtectedRecentRoute
   '/screenshots': typeof ProtectedScreenshotsRoute
   '/settings': typeof ProtectedSettingsRoute
+  '/share-target': typeof ProtectedShareTargetRoute
   '/stacks': typeof ProtectedStacksRoute
   '/vault': typeof ProtectedVaultRoute
   '/videos': typeof ProtectedVideosRoute
@@ -627,6 +635,7 @@ export interface FileRoutesById {
   '/_protected/recent': typeof ProtectedRecentRoute
   '/_protected/screenshots': typeof ProtectedScreenshotsRoute
   '/_protected/settings': typeof ProtectedSettingsRoute
+  '/_protected/share-target': typeof ProtectedShareTargetRoute
   '/_protected/stacks': typeof ProtectedStacksRoute
   '/_protected/vault': typeof ProtectedVaultRoute
   '/_protected/videos': typeof ProtectedVideosRoute
@@ -703,6 +712,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/screenshots'
     | '/settings'
+    | '/share-target'
     | '/stacks'
     | '/vault'
     | '/videos'
@@ -773,6 +783,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/screenshots'
     | '/settings'
+    | '/share-target'
     | '/stacks'
     | '/vault'
     | '/videos'
@@ -847,6 +858,7 @@ export interface FileRouteTypes {
     | '/_protected/recent'
     | '/_protected/screenshots'
     | '/_protected/settings'
+    | '/_protected/share-target'
     | '/_protected/stacks'
     | '/_protected/vault'
     | '/_protected/videos'
@@ -1069,6 +1081,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof ProtectedSettingsRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
+    '/_protected/share-target': {
+      id: '/_protected/share-target'
+      path: '/share-target'
+      fullPath: '/share-target'
+      preLoaderRoute: typeof ProtectedShareTargetRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
     '/_protected/stacks': {
@@ -1452,6 +1471,7 @@ interface ProtectedRouteRouteChildren {
   ProtectedRecentRoute: typeof ProtectedRecentRoute
   ProtectedScreenshotsRoute: typeof ProtectedScreenshotsRoute
   ProtectedSettingsRoute: typeof ProtectedSettingsRoute
+  ProtectedShareTargetRoute: typeof ProtectedShareTargetRoute
   ProtectedStacksRoute: typeof ProtectedStacksRoute
   ProtectedVaultRoute: typeof ProtectedVaultRoute
   ProtectedVideosRoute: typeof ProtectedVideosRoute
@@ -1514,6 +1534,7 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedRecentRoute: ProtectedRecentRoute,
   ProtectedScreenshotsRoute: ProtectedScreenshotsRoute,
   ProtectedSettingsRoute: ProtectedSettingsRoute,
+  ProtectedShareTargetRoute: ProtectedShareTargetRoute,
   ProtectedStacksRoute: ProtectedStacksRoute,
   ProtectedVaultRoute: ProtectedVaultRoute,
   ProtectedVideosRoute: ProtectedVideosRoute,

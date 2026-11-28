@@ -17,6 +17,7 @@ librephotos/converters.py. The legacy re_path() routes accept both slash forms
 through /?$; api/tests/infra/test_url_patterns.py enforces the rule.
 """
 
+import mimetypes
 import os
 from typing import Any
 
@@ -239,12 +240,20 @@ class FrontendView(TemplateView):
     """
 
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        # The frontend_build is at /code/frontend_build, but BASE_DIR is /code/librephotos
+        # So we need to go up one level from BASE_DIR
+        build_dir = os.path.normpath(
+            os.path.join(os.path.dirname(settings.BASE_DIR), "frontend_build")
+        )
+        # A real file in the build is served as itself (1.6.0.42): this route
+        # used to answer /sw.js and /icons/... with index.html, so the service
+        # worker arrived as text/html and could not register, and the home
+        # screen icon was the page's HTML instead of a picture.
+        served = _built_file(build_dir, request.path)
+        if served is not None:
+            return _served_file(served)
         try:
-            # The frontend_build is at /code/frontend_build, but BASE_DIR is /code/librephotos
-            # So we need to go up one level from BASE_DIR
-            frontend_path = os.path.join(
-                os.path.dirname(settings.BASE_DIR), "frontend_build", "index.html"
-            )
+            frontend_path = os.path.join(build_dir, "index.html")
             with open(frontend_path) as f:
                 response = HttpResponse(f.read(), content_type="text/html")
         except FileNotFoundError:
@@ -256,6 +265,35 @@ class FrontendView(TemplateView):
         if request.path in GALLERY_PAGES and not gallery_indexable():
             response["X-Robots-Tag"] = "noindex, nofollow"
         return response
+
+
+def _built_file(build_dir: str, path: str) -> str | None:
+    """The file in the frontend build that ``path`` names, or None.
+
+    A path that climbs out of the build dir, or names a directory rather than a
+    file, is not one: those fall through to index.html like any app route.
+    """
+    relative = path.lstrip("/")
+    if not relative:
+        return None
+    candidate = os.path.normpath(os.path.join(build_dir, relative))
+    if not candidate.startswith(build_dir + os.sep) or not os.path.isfile(candidate):
+        return None
+    return candidate
+
+
+def _served_file(path: str) -> HttpResponse:
+    """An asset from the build, with the type its extension says.
+
+    Streams nothing and caches nothing special: the hashed assets are handled by
+    staticfiles, and these few are small. The type matters: a JavaScript file
+    served as text/html is refused by the service worker registration.
+    """
+    content_type, _ = mimetypes.guess_type(path)
+    with open(path, "rb") as handle:
+        return HttpResponse(
+            handle.read(), content_type=content_type or "application/octet-stream"
+        )
 
 
 router = routers.DefaultRouter()

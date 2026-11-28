@@ -18,6 +18,7 @@ import { createRoot } from "react-dom/client";
 import { apiClient, queryClient } from "./api_client/api";
 import { App } from "./App";
 import { i18nReady } from "./i18n";
+import { registerServiceWorker } from "./registerServiceWorker";
 import { installErrorReporting } from "./service/errorReporting/reportBrowserError";
 
 const container = document.getElementById("root");
@@ -26,6 +27,8 @@ if (!container) {
 }
 // Uncaught errors go to the server's saved error reports (#2938), which sends nothing on its own.
 installErrorReporting();
+// Installable from the home screen; the worker never caches the app itself (1.6.0.42).
+registerServiceWorker();
 const root = createRoot(container);
 // Non-English locales are fetched on demand; wait for the saved/detected one so
 // the first paint is already in the right language (English resolves at once).

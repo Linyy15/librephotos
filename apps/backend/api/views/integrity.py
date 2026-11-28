@@ -32,7 +32,7 @@ class IntegrityReportView(APIView):
     @extend_schema(responses=IntegrityReportSerializer)
     def get(self, request: Request) -> Response:
         user = request_user(request)
-        photos = Photo.objects.filter(owner=user)
+        photos = Photo.objects.owned_by(user)
 
         # The four ways a photo is incomplete, as OR-combined filters so the list
         # and the counts cannot drift apart.

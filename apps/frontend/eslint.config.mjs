@@ -534,7 +534,8 @@ function sizeConfigs() {
 
 export default [
   {
-    ignores: ["node_modules/**", "**/dist/**", "**/build/**", "coverage/**", ".tanstack/**"],
+    // public/: copied verbatim; sw.js is a plain browser worker, not part of a TS project.
+    ignores: ["node_modules/**", "**/dist/**", "**/build/**", "coverage/**", ".tanstack/**", "public/**"],
   },
   {
     // Nothing is a warning: a disable comment that suppresses nothing fails the lint, like any
