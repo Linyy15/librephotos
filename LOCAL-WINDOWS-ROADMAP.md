@@ -81,6 +81,7 @@
 | 1.6.0.36 | 重复项审阅：卡片一键「不是重复」+ 多选批量忽略 + 数量徽章说明类型 |
 | 1.6.0.37 | 重复项收尾：检测写入相似度分数、卡片显示百分比、「去重所选」批量保留最清晰一张（带确认）、被弃照片的评分/说明/标签合并到保留项 |
 | 1.6.0.38 | 视频播放测量（只量不改）：4K HEVC 首帧 1.55s、整片 6× 实时；NVENC 比 CPU 慢 8%；转码缓存已存在 → 阶段 B 改为「转码可见性」而非硬件加速 |
+| 1.6.0.39 | 转码可见性：设置页「视频播放」卡片（缓存已用/上限/条数/剩余空间/在转码数）+「清空缓存」（确认、只删副本）+ 后端 GET/DELETE /api/video/transcode-cache/ |
 
 ### 1.6.0.25 明细（2026-11-26）
 
@@ -225,6 +226,24 @@ Photos 3207 / Files 3267 / Users 2 / Albums 251 / People 20 / 661 GB 余量。�
 
 1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）根目录内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。**2026-11-26 目录整理后的现状**：D 盘只剩 `D:\librephotos` 一个项目文件夹（`_source` 源码、`app` 程序、`data` 数据、`发布`、`备份`、`_archive`）。其中 `app\`、`data\` 是从工作区外移入的，实测新建文件**不带**标签（`icacls` 无 Mandatory Label 行），因此可以解压新版本到 `app\librephotos`；**唯一禁止的是把程序解压到工作区根目录**（根目录仍带 Low 标签）。
 
+### 1.6.0.39 明细（2026-11-28，转码可见性）
+
+- 后端 `api/video/transcode_cache.py` 加 `stats()` 与 `clear()`：已完成的条目数/字节、上限、空闲保留、
+  卷剩余、并发上限、正在写入的 `.part` 数；清理只删已完成条目（`.part` 留给其 ffmpeg）。
+  `api/views/transcode_cache.py` + `api/serializers/transcode_cache.py`：`GET`/`DELETE
+  /api/video/transcode-cache/`（`path()` 路由）。`DELETE` 用 `responses={200: ...}`，
+  否则 DRF 默认 204 会让 schema 丢掉响应体。
+- 前端 `components/settings/VideoPlaybackCard.tsx`：进度条、已用/上限、条数、卷剩余、在转码数、
+  「清空缓存」（`ConfirmModal` 确认，`DisabledReason` 说明空缓存时不可点）；`sectionIds` 加
+  `settings-video`，Settings 页加卡片与导航项；`api_client/video/hooks.ts` + 包内
+  `TranscodeCacheStats`/`TranscodeCacheCleared` schema、endpoint、`transcodeCacheKeys`、契约映射。
+- 顺手修：1.6.0.37 的 `auto-resolve` 路由从 `re_path` 改 `path`（`test_url_patterns` 的规则）。
+- 实机发现并修：缓存目录尚未创建时 `free_bytes` 是 0，卡片会显示「该磁盘剩余 0」；改成取最近的已存在
+  父目录的卷空间，并加 1 项测试。
+
+**验证**：后端 7 项（空缓存、禁用、`.part` 保留、匿名 401、目录缺失时的剩余空间）；前端 4721 项
+（+3 卡片用例）；ruff/format/typecheck/tsc/eslint/prettier/knip 全绿；真实浏览器 6/6（卡片读数与 API
+一致、「已用」「清空缓存」「该磁盘剩余」都在、无控制台错误）；构建 + 冒烟通过。
 ### 1.6.0.38 明细（2026-11-28，视频播放测量，无代码改动）
 
 按计划只测量、不改代码，产出 `发布\1.6.0.38\测量报告.md`。要点：

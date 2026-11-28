@@ -544,3 +544,11 @@ export const vaultKeys = {
   /** Every item of the space, across albums: the "All" view (1.6.0.27). */
   allItems: (grant: string) => [...vaultRoot, "allItems", grant] as const,
 };
+
+const transcodeCacheRoot = ["transcodeCache"] as const;
+
+/** The converted videos' disk cache (1.6.0.39): its figures, and emptying it. */
+export const transcodeCacheKeys = {
+  all: transcodeCacheRoot,
+  stats: () => [...transcodeCacheRoot, "stats"] as const,
+};

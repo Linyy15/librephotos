@@ -105,6 +105,7 @@ from api.views import (
     sync,
     tags,
     timezone,
+    transcode_cache,
     updates,
     upgrade_tasks,
     upload,
@@ -724,6 +725,11 @@ urlpatterns = [
         "api/photos/<uuid:photo_id>/playback/",
         playback.PhotoPlaybackView.as_view(),
     ),
+    # The disk copy of converted videos (1.6.0.39): what it holds, and emptying it.
+    path(
+        "api/video/transcode-cache/",
+        transcode_cache.TranscodeCacheView.as_view(),
+    ),
     # The private space: outside the library, gated by its own passphrase.
     path("api/vault/status/", vault.VaultStatusView.as_view()),
     path("api/vault/passphrase/", vault.VaultPassphraseView.as_view()),
@@ -775,8 +781,8 @@ urlpatterns = [
     re_path(r"^api/stacks/?$", stacks.PhotoStackListView.as_view()),
     # Duplicates - Storage cleanup (exact copies, visual duplicates)
     re_path(r"^api/duplicates/detect/?$", duplicates.DetectDuplicatesView.as_view()),
-    re_path(
-        r"^api/duplicates/auto-resolve/?$",
+    path(
+        "api/duplicates/auto-resolve/",
         duplicates.DuplicateAutoResolveView.as_view(),
     ),
     re_path(r"^api/duplicates/stats/?$", duplicates.DuplicateStatsView.as_view()),

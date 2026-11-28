@@ -16682,6 +16682,62 @@
         }
       }
     },
+    "/api/video/transcode-cache/": {
+      "get": {
+        "operationId": "api_video_transcode_cache_retrieve",
+        "description": "GET: what the cache holds. DELETE: empty it; the videos stay.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscodeCache"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "api_video_transcode_cache_destroy",
+        "description": "GET: what the cache holds. DELETE: empty it; the videos stay.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscodeCacheCleared"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/wordcloud/": {
       "get": {
         "operationId": "api_wordcloud_retrieve",
@@ -32056,6 +32112,77 @@
         },
         "required": [
           "refresh"
+        ]
+      },
+      "TranscodeCache": {
+        "type": "object",
+        "description": "``GET /api/video/transcode-cache/``: what the disk cache holds right now.\n\n``bytes`` counts finished conversions only; ``in_flight`` are the ones being\nwritten. ``free_bytes`` is what is left on the volume the cache lives on.",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "False when the cache has nowhere to write or no room to write in"
+          },
+          "path": {
+            "type": "string",
+            "description": "The cache directory (empty when disabled)"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Finished conversions on disk"
+          },
+          "bytes": {
+            "type": "integer",
+            "description": "Their total size"
+          },
+          "max_bytes": {
+            "type": "integer",
+            "description": "The cache's size limit"
+          },
+          "min_free_bytes": {
+            "type": "integer",
+            "description": "Free space the cache must leave on the volume"
+          },
+          "free_bytes": {
+            "type": "integer",
+            "description": "Free space on that volume now"
+          },
+          "max_concurrent": {
+            "type": "integer",
+            "description": "Conversions written at the same time"
+          },
+          "in_flight": {
+            "type": "integer",
+            "description": "Conversions being written right now"
+          }
+        },
+        "required": [
+          "bytes",
+          "count",
+          "enabled",
+          "free_bytes",
+          "in_flight",
+          "max_bytes",
+          "max_concurrent",
+          "min_free_bytes",
+          "path"
+        ]
+      },
+      "TranscodeCacheCleared": {
+        "type": "object",
+        "description": "``DELETE /api/video/transcode-cache/``: what emptying it freed.",
+        "properties": {
+          "removed": {
+            "type": "integer",
+            "description": "Cached conversions deleted"
+          },
+          "freed_bytes": {
+            "type": "integer",
+            "description": "Space they held"
+          }
+        },
+        "required": [
+          "freed_bytes",
+          "removed"
         ]
       },
       "TrashRetentionPreview": {

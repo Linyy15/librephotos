@@ -493,7 +493,10 @@ def process_names(processes: Iterable[psutil.Process]) -> set[str]:
 
 
 def check_process_names(
-    program: Path, services: Iterable[str], still_running: Callable[[], bool]
+    program: Path,
+    services: Iterable[str],
+    still_running: Callable[[], bool] | None = None,
+    timeout: float = SERVICE_TIMEOUT_SECONDS,
 ) -> None:
     """Every role runs from its own copy of the executable in the program folder.
 

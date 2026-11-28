@@ -33,6 +33,25 @@ const overlay = {
     autoResolved_one: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
     autoResolved_other: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
   },
+  settings: {
+    // 1.6.0.39：转码缓存
+    videoplayback: "视频播放",
+    videoCacheDescription:
+      "浏览器解不了的视频会在播放时转码，转好的副本会留着，下次播放就能拖动。这里是这些副本占的空间。",
+    videoCacheUsed: "已用 {{used}} / {{limit}}",
+    videoCacheCount_one: "{{count}} 个视频",
+    videoCacheCount_other: "{{count}} 个视频",
+    videoCacheFree: "该磁盘剩余 {{free}}",
+    videoCacheInFlight_one: "正在转码 {{count}} 个视频",
+    videoCacheInFlight_other: "正在转码 {{count}} 个视频",
+    videoCacheClear: "清空缓存",
+    videoCacheEmpty: "现在没有可清的缓存。",
+    videoCacheClearTitle: "清空转码缓存？",
+    videoCacheClearMessage: "视频本身不会删；每个视频下次播放时会重新转码。",
+    videoCacheCleared_one: "已清掉 {{count}} 个转码副本",
+    videoCacheCleared_other: "已清掉 {{count}} 个转码副本",
+    videoCacheDisabled: "这台服务器没有启用缓存：转码后的副本不会保留到下次播放。",
+  },
   vault: {
     title: "私密空间",
     passphrase: "口令",

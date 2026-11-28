@@ -14,6 +14,7 @@ export const SETTINGS_SECTIONS = {
   sharing: "settings-sharing",
   interface: "settings-interface",
   duplicates: "settings-duplicates",
+  video: "settings-video",
 } as const;
 
 export const ADMIN_SECTIONS = {

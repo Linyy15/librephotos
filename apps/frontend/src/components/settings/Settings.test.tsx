@@ -124,6 +124,7 @@ describe("Settings section anchors", () => {
       "settings-sharing",
       "settings-interface",
       "settings-duplicates",
+      "settings-video",
     ];
     for (const id of ids) {
       expect(document.getElementById(id)?.tagName, id).toBe("SECTION");

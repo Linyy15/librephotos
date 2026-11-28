@@ -217,6 +217,22 @@ def free_bytes(root: str) -> int:
         return 0
 
 
+def _free_bytes_of(path: str) -> int:
+    """Free space on the volume ``path`` (or its nearest existing parent) lives on.
+
+    The cache directory itself only exists after the first conversion; asking
+    for the space of a missing path said "0 B free", which the settings card
+    then showed to the user (1.6.0.39).
+    """
+    probe = path
+    while probe and not os.path.exists(probe):
+        parent = os.path.dirname(probe)
+        if parent == probe:
+            return 0
+        probe = parent
+    return free_bytes(probe) if probe else 0
+
+
 def make_room(root: str, wanted: int) -> bool:
     """Free up ``wanted`` bytes of headroom, evicting least recently served.
 
@@ -241,6 +257,51 @@ def make_room(root: str, wanted: int) -> bool:
         logger.info("evicted cached transcode %s", path)
 
     return used + wanted <= budget and free_bytes(root) - wanted >= reserve
+
+
+def stats() -> dict[str, object]:
+    """What the cache holds, for the settings page (1.6.0.39).
+
+    ``in_flight`` is the conversions being written right now: a part-file is
+    not a cache entry yet, and counting it as one would overstate the total.
+    """
+    root = _root()
+    entries = _entries(root) if root else []
+    return {
+        "enabled": is_enabled(),
+        "path": root,
+        "count": len(entries),
+        "bytes": sum(entry[2] for entry in entries),
+        "max_bytes": int(_max_bytes()),
+        "min_free_bytes": int(_min_free_bytes()),
+        "free_bytes": _free_bytes_of(root) if root else 0,
+        "max_concurrent": _max_concurrent(),
+        "in_flight": _in_flight(root) if root else 0,
+    }
+
+
+def clear() -> dict[str, int]:
+    """Delete every cached conversion (1.6.0.39).
+
+    The videos themselves are untouched: each is converted again the next time
+    it is played. Part-files are left alone, since their ffmpeg is still
+    writing; a stale one is cleaned up by the next cache start.
+    """
+    root = _root()
+    if not root:
+        return {"removed": 0, "freed_bytes": 0}
+    removed = 0
+    freed = 0
+    for path, _, size in _entries(root):
+        try:
+            os.remove(path)
+        except OSError:
+            continue
+        removed += 1
+        freed += size
+    if removed:
+        logger.info("cleared %s cached transcodes, %s bytes", removed, freed)
+    return {"removed": removed, "freed_bytes": freed}
 
 
 def _background_threads() -> int:

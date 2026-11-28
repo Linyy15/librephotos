@@ -347,7 +347,7 @@ class ProcessNamesTest(SimpleTestCase):
         ]
         with patch.object(smoke, "processes_in", return_value=running):
             with self.assertRaisesRegex(smoke.SmokeError, PROCESS_NAMES["worker"]):
-                smoke.check_process_names(Path("P:/program"), [])
+                smoke.check_process_names(Path("P:/program"), [], timeout=0)
 
     def test_processes_are_matched_by_their_executable_folder(self):
         program = Path(tempfile.gettempdir()) / "program"

@@ -1,9 +1,9 @@
 import { userKeys, type User } from "@librephotos/api-client";
-import { Stack } from "@mantine/core";
+import { Stack, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useAccessToken } from "../../api_client/auth";
 import { useApplyDateRules } from "../../api_client/jobs/hooks";
 import { useFetchUserSelfDetailsQuery, useUpdateUserMutation } from "../../api_client/user/hooks";
@@ -27,8 +27,9 @@ import { ScanOptionsCard } from "./ScanOptionsCard";
 import { SETTINGS_SECTIONS } from "./sectionIds";
 import { SectionNav } from "./SectionNav";
 import { SettingsCard } from "./SettingsCard";
-import { SettingsSection } from "./SettingsSection";
+import { SectionLink, SettingsSection } from "./SettingsSection";
 import { UserSharingCard } from "./UserSharingCard";
+import { VideoPlaybackCard } from "./VideoPlaybackCard";
 
 export function Settings() {
   const [isOpenUpdateDialog, { open: openUpdateDialog, close: closeUpdateDialog }] = useDisclosure(false);
@@ -81,6 +82,7 @@ export function Settings() {
     { id: SETTINGS_SECTIONS.sharing, label: t("sidemenu.sharing") },
     { id: SETTINGS_SECTIONS.interface, label: t("settings.interface") },
     { id: SETTINGS_SECTIONS.duplicates, label: t("settings.duplicatedetection") },
+    { id: SETTINGS_SECTIONS.video, label: t("settings.videoplayback") },
   ];
 
   return (
@@ -134,6 +136,15 @@ export function Settings() {
           </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.duplicates}>
             <DuplicateDetectionCard {...cardProps} />
+          </SettingsSection>
+          <SettingsSection id={SETTINGS_SECTIONS.video}>
+            <SettingsCard>
+              <Title order={4} mb={16}>
+                <Trans i18nKey="settings.videoplayback" />
+                <SectionLink />
+              </Title>
+              <VideoPlaybackCard />
+            </SettingsCard>
           </SettingsSection>
         </Stack>
       </SectionNav>

@@ -1543,6 +1543,19 @@ export async function detectStacks(
   return triggerJob(client, "/stacks/detect/", S.DetectionQueuedResponse, "detect stacks", options);
 }
 
+/* ---- video playback ---------------------------------------------------- */
+
+/** What the disk cache of converted videos holds (1.6.0.39). */
+export async function fetchTranscodeCache(client: ApiClient): Promise<S.TranscodeCacheStats> {
+  const res = await client.get<unknown>("/video/transcode-cache/");
+  return parseResponse(S.TranscodeCacheStats, res, "transcode cache");
+}
+
+/** Empty the cache; the videos themselves stay and are converted again when played. */
+export async function clearTranscodeCache(client: ApiClient): Promise<S.TranscodeCacheCleared> {
+  const res = await client.delete<unknown>("/video/transcode-cache/");
+  return parseResponse(S.TranscodeCacheCleared, res, "cleared transcode cache");
+}
 /* ---- duplicates (exact copies, visual duplicates) ----------------------- */
 
 export type DuplicateListParams = {
