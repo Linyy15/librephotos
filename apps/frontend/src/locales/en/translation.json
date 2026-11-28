@@ -3258,6 +3258,8 @@
     },
     "people": {
       "title": "No people found",
+      "hint": "Naming faces needs clustered people, and clustering runs on demand. Start it here; on a large library it takes a few minutes.",
+      "start": "Find people",
       "description": "Scan your library for faces and start labeling them to organize photos by person."
     },
     "places": {

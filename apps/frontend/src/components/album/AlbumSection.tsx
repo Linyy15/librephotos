@@ -146,6 +146,8 @@ type SectionEmptyProps = Readonly<{
   icon?: React.ReactNode;
   title: string;
   description?: string;
+  /** Something to do about the emptiness, under the words (1.6.0.46). */
+  action?: React.ReactNode;
 }>;
 
 /**
@@ -153,7 +155,7 @@ type SectionEmptyProps = Readonly<{
  * block of empty page (1.6.0.34). Three 100px blocks of air pushed the Collections below a phone's
  * first screen; the row says the same in 56px and keeps the section's own left edge.
  */
-export function SectionEmpty({ icon, title, description }: SectionEmptyProps) {
+export function SectionEmpty({ icon, title, description, action }: SectionEmptyProps) {
   return (
     <div className={classes.sectionEmpty}>
       {icon ? (
@@ -170,6 +172,7 @@ export function SectionEmpty({ icon, title, description }: SectionEmptyProps) {
             {description}
           </Text>
         ) : null}
+        {action}
       </span>
     </div>
   );
