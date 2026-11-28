@@ -9,7 +9,6 @@ export const SETTINGS_SECTIONS = {
   faces: "settings-faces",
   datetime: "settings-datetime",
   burst: "settings-burst",
-  experimental: "settings-experimental",
   captions: "settings-captions",
   sharing: "settings-sharing",
   interface: "settings-interface",

@@ -34,6 +34,8 @@ vi.mock("../../api_client/video/hooks", () => ({
   useTranscodeCacheClearMutation: () => ({ mutate: stubs.clear, isPending: false }),
 }));
 
+const USER = { transcode_videos: false };
+const onChange = vi.fn<(patch: { transcode_videos?: boolean }) => void>();
 const CACHE = {
   enabled: true,
   path: "D:/cache",
@@ -63,7 +65,7 @@ beforeEach(async () => {
   await act(async () => {
     root.render(
       <MantineProvider env="test">
-        <VideoPlaybackCard />
+        <VideoPlaybackCard user={USER} onChange={onChange} />
       </MantineProvider>
     );
   });
@@ -116,7 +118,7 @@ describe("the video cache card", () => {
     await act(async () => {
       root.render(
         <MantineProvider env="test">
-          <VideoPlaybackCard />
+          <VideoPlaybackCard user={USER} onChange={onChange} />
         </MantineProvider>
       );
     });

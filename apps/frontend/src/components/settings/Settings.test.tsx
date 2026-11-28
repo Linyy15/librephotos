@@ -119,7 +119,6 @@ describe("Settings section anchors", () => {
       "settings-faces",
       "settings-datetime",
       "settings-burst",
-      "settings-experimental",
       "settings-captions",
       "settings-sharing",
       "settings-interface",

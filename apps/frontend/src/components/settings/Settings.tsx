@@ -15,7 +15,6 @@ import { CaptionContextCard } from "./CaptionContextCard";
 import { ConfigBurstDetection } from "./ConfigBurstDetection";
 import { ConfigDateTime } from "./ConfigDateTime";
 import { DuplicateDetectionCard } from "./DuplicateDetectionCard";
-import { ExperimentalOptionsCard } from "./ExperimentalOptionsCard";
 import { FaceOptionsCard } from "./FaceOptionsCard";
 import { InterfaceCard } from "./InterfaceCard";
 import { MetadataOptionsCard } from "./MetadataOptionsCard";
@@ -77,7 +76,6 @@ export function Settings() {
     { id: SETTINGS_SECTIONS.faces, label: t("settings.face_options") },
     { id: SETTINGS_SECTIONS.datetime, label: t("settings.configdatetime") },
     { id: SETTINGS_SECTIONS.burst, label: t("settings.burst.title") },
-    { id: SETTINGS_SECTIONS.experimental, label: t("settings.experimentaloptions") },
     { id: SETTINGS_SECTIONS.captions, label: t("settings.captioncontext") },
     { id: SETTINGS_SECTIONS.sharing, label: t("sidemenu.sharing") },
     { id: SETTINGS_SECTIONS.interface, label: t("settings.interface") },
@@ -120,9 +118,6 @@ export function Settings() {
               />
             </SettingsCard>
           </SettingsSection>
-          <SettingsSection id={SETTINGS_SECTIONS.experimental}>
-            <ExperimentalOptionsCard {...cardProps} />
-          </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.captions}>
             <CaptionContextCard {...cardProps} />
           </SettingsSection>
@@ -143,7 +138,7 @@ export function Settings() {
                 <Trans i18nKey="settings.videoplayback" />
                 <SectionLink />
               </Title>
-              <VideoPlaybackCard />
+              <VideoPlaybackCard {...cardProps} />
             </SettingsCard>
           </SettingsSection>
         </Stack>
