@@ -1,6 +1,6 @@
 import type { DuplicateListItem } from "@librephotos/api-client";
 import { ActionIcon, Badge, Card, Checkbox, Group, Image, Menu, Tooltip } from "@mantine/core";
-import { IconDots, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconTrash, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { serverAddress } from "../../api_client/urls";
 import { useFormatLocale } from "../../hooks/useFormatLocale";
@@ -14,12 +14,15 @@ export function DuplicateCard({
   duplicate,
   onClick,
   onDelete,
+  onDismiss,
   isSelected = false,
   onToggleSelect,
 }: {
   duplicate: DuplicateListItem;
   onClick: () => void;
   onDelete: () => void;
+  /** "Not duplicates" on a pending group, without opening the review dialog (1.6.0.36). */
+  onDismiss?: () => void;
   isSelected?: boolean;
   onToggleSelect?: () => void;
 }) {
@@ -62,11 +65,19 @@ export function DuplicateCard({
         ))}
       </Group>
 
-      {/* Footer with badges */}
+      {/* Footer with badges. The count says its type on hover and to a screen reader, since a
+          visual-duplicate group reads very differently from an exact copy at a glance. */}
       <Group gap="xs" p="xs" onClick={onClick}>
-        <Badge size="sm" variant="light" color={typeColor} leftSection={getDuplicateTypeIcon(duplicate.duplicate_type)}>
-          {duplicate.photo_count}
-        </Badge>
+        <Tooltip label={t(`duplicates.types.${duplicate.duplicate_type}`)}>
+          <Badge
+            size="sm"
+            variant="light"
+            color={typeColor}
+            leftSection={getDuplicateTypeIcon(duplicate.duplicate_type)}
+          >
+            {duplicate.photo_count}
+          </Badge>
+        </Tooltip>
         <Badge size="sm" variant="light" color={isPending ? "yellow" : isResolved ? "green" : "gray"}>
           {t(`duplicates.${duplicate.review_status}`)}
         </Badge>
@@ -97,6 +108,17 @@ export function DuplicateCard({
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
+          {isPending && onDismiss && (
+            <Menu.Item
+              leftSection={<IconX size={14} />}
+              onClick={e => {
+                e.stopPropagation();
+                onDismiss();
+              }}
+            >
+              {t("duplicates.notduplicates")}
+            </Menu.Item>
+          )}
           <Menu.Item
             leftSection={<IconTrash size={14} />}
             color="red"

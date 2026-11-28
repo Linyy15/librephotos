@@ -14,10 +14,12 @@ import { useAccessToken } from "../../api_client/auth";
 import {
   useDeleteDuplicateMutation,
   useDetectDuplicatesMutation,
+  useDismissDuplicateMutation,
   useDuplicatesQuery,
   useDuplicateStatsQuery,
 } from "../../api_client/duplicates";
 import { useFetchUserSelfDetailsQuery } from "../../api_client/user/hooks";
+import { notification } from "../../service/notifications";
 import { ListEmptyState } from "../common/ListEmptyState";
 import { PageLoader } from "../common/PageLoader";
 import { useListFailure } from "../common/useListFailure";
@@ -108,6 +110,7 @@ export function DuplicatesPageContent() {
   useStepBackFromMissingPage(page, setPage, duplicatesError);
   const { mutate: detectDuplicates, isPending: isDetecting } = useDetectDuplicatesMutation();
   const { mutate: deleteDuplicate } = useDeleteDuplicateMutation();
+  const { mutate: dismissDuplicate } = useDismissDuplicateMutation();
 
   const duplicates = duplicatesResponse?.results ?? [];
   const totalPages = duplicatesResponse?.num_pages ?? 1;
@@ -131,6 +134,15 @@ export function DuplicatesPageContent() {
     pendingDeleteIds.forEach(id => deleteDuplicate(id));
     setSelectedDuplicateIds(prev => new Set([...prev].filter(id => !pendingDeleteIds.includes(id))));
     closeDeleteConfirm();
+  };
+
+  // "Not duplicates" on every selected group at once (1.6.0.36): 51 groups of
+  // visually-similar videos that are not duplicates at all were 51 dialogs before.
+  const dismissSelected = () => {
+    const ids = [...selectedDuplicateIds];
+    ids.forEach(id => dismissDuplicate(id));
+    notification.success(t("duplicates.dismissedMany", { count: ids.length }));
+    setSelectedDuplicateIds(new Set());
   };
 
   // Reset page and selection when a filter changes: Select All and Delete
@@ -177,6 +189,9 @@ export function DuplicatesPageContent() {
               {t("duplicates.selectedCount", { count: selectedDuplicateIds.size })}
             </Text>
             <Group>
+              <Button variant="light" size="sm" onClick={dismissSelected}>
+                {t("duplicates.notduplicates")}
+              </Button>
               <Button variant="light" color="red" size="sm" onClick={() => askToDelete([...selectedDuplicateIds])}>
                 {t("duplicates.deleteSelected")}
               </Button>
@@ -222,6 +237,7 @@ export function DuplicatesPageContent() {
                 duplicate={duplicate}
                 onClick={() => setSelectedDuplicateId(duplicate.id)}
                 onDelete={() => askToDelete([duplicate.id])}
+                onDismiss={() => dismissDuplicate(duplicate.id)}
                 isSelected={selectedDuplicateIds.has(duplicate.id)}
                 onToggleSelect={() => {
                   const newSet = new Set(selectedDuplicateIds);

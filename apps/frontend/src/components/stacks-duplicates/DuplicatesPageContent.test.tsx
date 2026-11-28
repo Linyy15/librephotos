@@ -27,7 +27,11 @@ type PageState = {
 
 const stubs = vi.hoisted(() => {
   const state: PageState = { pages: {}, numPages: 1, stats: undefined, requested: [] };
-  return { deleteDuplicate: vi.fn<(id: string) => void>(), ...state };
+  return {
+    deleteDuplicate: vi.fn<(id: string) => void>(),
+    dismissDuplicate: vi.fn<(id: string) => void>(),
+    ...state,
+  };
 });
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn<(options: unknown) => void>() }));
@@ -54,7 +58,7 @@ vi.mock("../../api_client/duplicates", () => {
   return {
     useDeleteDuplicateMutation: () => ({ mutate: stubs.deleteDuplicate }),
     useDetectDuplicatesMutation: idle,
-    useDismissDuplicateMutation: idle,
+    useDismissDuplicateMutation: () => ({ mutate: stubs.dismissDuplicate, isPending: false }),
     useResolveDuplicateMutation: idle,
     useRevertDuplicateMutation: idle,
     useDuplicateQuery: () => ({ data: undefined, isLoading: false }),
@@ -106,6 +110,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   stubs.deleteDuplicate.mockReset();
+  stubs.dismissDuplicate.mockReset();
   stubs.pages = { 1: [{ id: "a" }, { id: "b" }], 2: [{ id: "c" }, { id: "d" }] };
   stubs.numPages = 2;
   stubs.requested = [];
@@ -198,6 +203,35 @@ describe("deleting duplicate groups", { timeout: 15_000 }, () => {
 
     expect(stubs.deleteDuplicate).not.toHaveBeenCalled();
     expect(container.textContent).toContain("2 selected");
+  });
+});
+
+describe("marking groups as not duplicates (1.6.0.36)", { timeout: 15_000 }, () => {
+  // A group that is not a duplicate is the common case for visual detection: 51 such
+  // groups took 51 review dialogs before, one per group.
+  it("dismisses one group from its card menu, without opening the review", async () => {
+    await render();
+    const cardMenus = Array.from(container.querySelectorAll<HTMLButtonElement>("button[aria-haspopup=menu]")).filter(
+      target => !target.textContent
+    );
+    await click(rendered(cardMenus[0], "the first card menu"));
+    await click(button("Not duplicates"));
+
+    expect(stubs.dismissDuplicate).toHaveBeenCalledTimes(1);
+    expect(stubs.dismissDuplicate).toHaveBeenCalledWith("a");
+    // The dialog stayed shut: the group was not opened.
+    expect(container.textContent).not.toContain(i18n.t("duplicates.review"));
+  });
+
+  it("dismisses every selected group at once and clears the selection", async () => {
+    await render();
+    await click(selectAll());
+    expect(container.textContent).toContain("2 selected");
+
+    await click(button("Not duplicates"));
+
+    expect(stubs.dismissDuplicate.mock.calls.map(([id]) => id)).toEqual(["a", "b"]);
+    expect(container.textContent).not.toContain("2 selected");
   });
 });
 

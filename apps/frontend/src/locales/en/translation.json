@@ -1439,6 +1439,8 @@
     "selected": "Keep this",
     "select": "Select",
     "notduplicates": "Not duplicates",
+    "dismissedMany_one": "Marked {{count}} group as not duplicates",
+    "dismissedMany_other": "Marked {{count}} groups as not duplicates",
     "keepandtrash": "Keep selected & trash others",
     "error": "Failed to load duplicate group",
     "subtitle": "Find and remove duplicate photos to save storage space",

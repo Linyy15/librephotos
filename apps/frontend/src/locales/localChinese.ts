@@ -23,6 +23,10 @@ const overlay = {
     },
     summary: { sortedby: "排序：{{what}}" },
   },
+  duplicates: {
+    dismissedMany_one: "已把 {{count}} 组标记为不是重复",
+    dismissedMany_other: "已把 {{count}} 组标记为不是重复",
+  },
   vault: {
     title: "私密空间",
     passphrase: "口令",
