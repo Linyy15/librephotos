@@ -4235,6 +4235,54 @@
         }
       }
     },
+    "/api/duplicates/preview/": {
+      "post": {
+        "operationId": "api_duplicates_preview_create",
+        "description": "How many groups a threshold would find, without writing any (1.6.0.52).",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicatePreviewRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicatePreviewRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicatePreviewRequestRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicatePreviewResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/duplicates/stats/": {
       "get": {
         "operationId": "api_duplicates_stats_retrieve",
@@ -8727,6 +8775,46 @@
         }
       }
     },
+    "/api/photos/{photo_id}/open/": {
+      "post": {
+        "operationId": "api_photos_open_create",
+        "description": "Open the photo with the program the desktop associates with its type.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalFileActionResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/photos/{photo_id}/playback/": {
       "get": {
         "operationId": "api_photos_playback_retrieve",
@@ -8817,6 +8905,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PhotoPlaybackResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/photos/{photo_id}/reveal/": {
+      "post": {
+        "operationId": "api_photos_reveal_create",
+        "description": "Open Explorer at the photo's file, with the file selected.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalFileActionResponse"
                 }
               }
             },
@@ -20231,6 +20359,37 @@
           "width"
         ]
       },
+      "DuplicatePreviewRequestRequest": {
+        "type": "object",
+        "description": "``POST /api/duplicates/preview/``: a threshold to try, nothing is saved.",
+        "properties": {
+          "visual_threshold": {
+            "type": "integer",
+            "maximum": 64,
+            "minimum": 0,
+            "default": 10,
+            "description": "Hamming distance threshold to try; lower is stricter"
+          }
+        }
+      },
+      "DuplicatePreviewResponse": {
+        "type": "object",
+        "description": "What that threshold would find right now.",
+        "properties": {
+          "groups": {
+            "type": "integer",
+            "description": "Groups with at least two photos"
+          },
+          "photos": {
+            "type": "integer",
+            "description": "Photos in those groups"
+          }
+        },
+        "required": [
+          "groups",
+          "photos"
+        ]
+      },
       "DuplicateResolveRequestRequest": {
         "type": "object",
         "properties": {
@@ -22158,6 +22317,19 @@
         ],
         "type": "string",
         "description": "* `burst` - Burst Sequence\n* `bracket` - Exposure Bracket\n* `manual` - Manual Stack"
+      },
+      "LocalFileActionResponse": {
+        "type": "object",
+        "description": "The desktop was asked to show or open the file.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Always \"opened\""
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "LocatedPhoto": {
         "type": "object",

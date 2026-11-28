@@ -367,6 +367,49 @@ def _similar_pairs_bktree(hashes: list[str], threshold: int) -> list[tuple[int, 
     return pairs
 
 
+def preview_visual_duplicates(
+    user: User, threshold: int = DEFAULT_HAMMING_THRESHOLD
+) -> dict[str, int]:
+    """How many groups a threshold would find, without writing any (1.6.0.52).
+
+    The same read, pair search and union-find as the real detection, stopping
+    before anything is saved: the review page can say "strict would give 12
+    groups instead of 46" and change nothing until the user agrees.
+    """
+    photos_queryset = (
+        Photo.objects.owned_by(user)
+        .filter(
+            Q(hidden=False)
+            & Q(in_trashcan=False)
+            & Q(removed=False)
+            & Q(perceptual_hash__isnull=False)
+        )
+        .exclude(duplicates__duplicate_type=Duplicate.DuplicateType.VISUAL_DUPLICATE)
+        .only("id", "perceptual_hash")
+    )
+    all_photo_hashes = [
+        (photo_id, phash)
+        for photo_id, phash in photos_queryset.values_list("id", "perceptual_hash")
+        if phash
+    ]
+    hashes = [phash for _, phash in all_photo_hashes]
+    if len(hashes) < 2:
+        return {"groups": 0, "photos": 0}
+
+    pairs = similar_pairs(hashes, threshold)
+    if pairs is None:
+        pairs = _similar_pairs_bktree(hashes, threshold)
+
+    uf = UnionFind()
+    for i, j in pairs:
+        uf.union(all_photo_hashes[i][0], all_photo_hashes[j][0])
+    groups = [group for group in uf.get_groups() if len(group) >= 2]
+    return {
+        "groups": len(groups),
+        "photos": sum(len(group) for group in groups),
+    }
+
+
 def detect_visual_duplicates(
     user: User,
     threshold: int = DEFAULT_HAMMING_THRESHOLD,

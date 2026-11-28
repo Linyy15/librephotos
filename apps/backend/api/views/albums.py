@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from django.db.models import Count, Exists, OuterRef, Prefetch, Q, QuerySet, Subquery
+from django.db.models import Count, Prefetch, Q, QuerySet, Subquery
 from drf_spectacular.utils import (
     extend_schema,
     extend_schema_view,
@@ -218,18 +218,21 @@ def _get_active_tag_thing_types() -> list[str]:
     return [TAG_THING_TYPE]
 
 
-def _thing_has_visible_photo() -> Exists:
+def _thing_has_visible_photo() -> Q:
     """Whether a thing album holds a photo its detail shows.
 
     The list and the detail both gate on it, so a listed card always opens.
-    An EXISTS stops at the first such photo: counting every album's visible
-    photos per request took seconds on a 250k-photo library.
+
+    A set-based ``IN``, not a correlated ``EXISTS`` (1.6.0.49): SQLite ran the
+    correlated form once per album and rescanned its photos each time -- 4.2 s
+    for 187 albums on the real library -- while one pass over the links answers
+    in 0.3 s with the same rows. Counting every album's visible photos per
+    request is still what is avoided.
     """
-    return Exists(
-        AlbumThing.photos.through.objects.filter(albumthing_id=OuterRef("pk")).filter(
-            visible_photo_q("photo__")
-        )
-    )
+    visible_album_ids = AlbumThing.photos.through.objects.filter(
+        visible_photo_q("photo__")
+    ).values("albumthing_id")
+    return Q(pk__in=visible_album_ids)
 
 
 # Retrieve only: the list is AlbumThingListViewSet, and thing albums are made

@@ -45,6 +45,8 @@ export const useDetectDuplicatesMutation = () => {
   });
 };
 
+export * from "./hooks/usePreviewDuplicatesMutation";
+
 // Resolve many groups at once: each keeps the server's suggested photo (1.6.0.37)
 export const useAutoResolveDuplicatesMutation = () => {
   const queryClient = useQueryClient();

@@ -62,6 +62,7 @@ vi.mock("../../api_client/duplicates", () => {
     useDetectDuplicatesMutation: idle,
     useDismissDuplicateMutation: () => ({ mutate: stubs.dismissDuplicate, isPending: false }),
     useAutoResolveDuplicatesMutation: () => ({ mutate: stubs.autoResolve, isPending: false }),
+    usePreviewDuplicatesMutation: () => ({ mutate: vi.fn<(...args: unknown[]) => void>(), isPending: false }),
     useResolveDuplicateMutation: idle,
     useRevertDuplicateMutation: idle,
     useDuplicateQuery: () => ({ data: undefined, isLoading: false }),

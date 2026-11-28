@@ -1562,6 +1562,17 @@ export async function detectStacks(
   return triggerJob(client, "/stacks/detect/", S.DetectionQueuedResponse, "detect stacks", options);
 }
 
+/** Open the photo's file in the server desktop's file manager (1.6.0.51). */
+export async function revealPhotoFile(client: ApiClient, photoId: string): Promise<S.LocalFileAction> {
+  const res = await client.post<unknown>(`/photos/${photoId}/reveal/`, {});
+  return parseResponse(S.LocalFileAction, res, "reveal photo file");
+}
+
+/** Open the photo's file with the program the desktop associates with it (1.6.0.51). */
+export async function openPhotoFileExternally(client: ApiClient, photoId: string): Promise<S.LocalFileAction> {
+  const res = await client.post<unknown>(`/photos/${photoId}/open/`, {});
+  return parseResponse(S.LocalFileAction, res, "open photo file");
+}
 /* ---- library integrity ------------------------------------------------- */
 
 /** What is missing from the library, as the database knows it (1.6.0.41). */
@@ -1657,6 +1668,11 @@ export async function autoResolveDuplicates(
 ): Promise<S.AutoResolveResponse> {
   const res = await client.post<unknown>("/duplicates/auto-resolve", { ids, trash_others: trashOthers });
   return parseResponse(S.AutoResolveResponse, res, "auto-resolve duplicates");
+}
+/** What a threshold would find right now, without writing anything (1.6.0.52). */
+export async function previewDuplicateGroups(client: ApiClient, visualThreshold: number): Promise<S.DuplicatePreview> {
+  const res = await client.post<unknown>("/duplicates/preview/", { visual_threshold: visualThreshold });
+  return parseResponse(S.DuplicatePreview, res, "duplicate preview");
 }
 /** Start duplicate detection (unset options take the server's defaults). */
 export async function detectDuplicates(

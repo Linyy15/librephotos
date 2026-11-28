@@ -294,3 +294,9 @@ export const BulkPhotoQuery = z.object({
   extension: z.string().optional(),
 });
 export type BulkPhotoQuery = z.infer<typeof BulkPhotoQuery>;
+
+/** `POST /photos/{id}/reveal` and `/open` (1.6.0.51): the desktop was asked. */
+export const LocalFileAction = z.object({
+  status: z.literal("opened"),
+});
+export type LocalFileAction = z.infer<typeof LocalFileAction>;

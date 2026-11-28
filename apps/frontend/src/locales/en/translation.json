@@ -2,6 +2,9 @@
   "shareTarget": {
     "ready_one": "{{count}} file is ready to upload.",
     "ready_other": "{{count}} files are ready to upload.",
+    "folder": "Upload folder",
+    "folderhint": "Optional: a subfolder of your upload directory, e.g. 2026-06. Leave it empty to use the usual one.",
+    "folderexample": "2026-06",
     "album": "Add to album",
     "albumhint": "Leave it empty to put them in the library only.",
     "noalbum": "No album",
@@ -14,6 +17,31 @@
     "uploaded": "Uploaded {{done}} of {{total}}.",
     "uploadedSome": "Uploaded {{done}} of {{total}}; {{failed}} failed and can be shared again.",
     "tolibrary": "Open the library"
+  },
+  "namepeople": {
+    "action_one": "Name {{count}} person",
+    "action_other": "Name {{count}} people",
+    "title": "Name the people",
+    "subtitle": "The clustering found these; a name is all they lack",
+    "progress": "{{position}} of {{total}}",
+    "faces_one": "{{count}} face",
+    "faces_other": "{{count}} faces",
+    "name": "Name",
+    "required": "Type a name, or skip this one.",
+    "toolong": "That name is too long.",
+    "placeholder": "Who is this?",
+    "save": "Save and next",
+    "skip": "Skip",
+    "back": "Back to people",
+    "done": "Every cluster has a name",
+    "doneicon": "✓",
+    "donedescription": "Nothing left to name here. New clusters appear after the next scan or clustering run."
+  },
+  "notices": {
+    "offline": "You are offline",
+    "offlinetext": "Photos come from this computer, so nothing loads until the connection is back.",
+    "install": "Add LibrePhotos to your home screen",
+    "installtext": "In the browser menu choose Add to Home screen: it then opens full screen, and other apps can share photos to it."
   },
   "integrity": {
     "title": "Integrity",
@@ -1128,6 +1156,8 @@
     "rescanfile": "Rescan file",
     "rescannote": "Read the files again: thumbnails, date, metadata",
     "detectfaces": "Detect faces again",
+    "reveal": "Show in File Explorer",
+    "openexternally": "Open in its player",
     "selectall": "Not available with Select all: select at most 1,000 photos one by one. For the whole library, use Rescan on the Library page.",
     "toomany": "Select at most 1,000 photos. For the whole library, use Rescan on the Library page."
   },
@@ -1478,6 +1508,9 @@
   "duplicates": {
     "title": "Duplicate photos",
     "detect": "Detect duplicates",
+    "preview": "Preview",
+    "previewResult_one": "This threshold would find {{groups}} group ({{photos}} photo). Nothing was changed.",
+    "previewResult_other": "This threshold would find {{groups}} groups ({{photos}} photos). Nothing was changed.",
     "pending": "Pending review",
     "reviewed": "Reviewed",
     "all": "All",

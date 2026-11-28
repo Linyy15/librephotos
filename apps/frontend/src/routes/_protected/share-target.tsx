@@ -6,7 +6,7 @@
  * the album they go into (or none for the library) and add more from the
  * gallery before starting, then hands them to the ordinary upload queue.
  */
-import { Button, Card, Group, Progress, Select, Stack, Text } from "@mantine/core";
+import { Button, Card, Group, Progress, Select, Stack, Text, TextInput } from "@mantine/core";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -66,6 +66,7 @@ function ShareTargetPage() {
   const albums = useFetchUserAlbumsQuery();
   const [files, setFiles] = useState<File[] | null>(null);
   const [albumId, setAlbumId] = useState<string | null>(null);
+  const [folder, setFolder] = useState("");
   const picker = useRef<HTMLInputElement | null>(null);
 
   // Once: take the files the share sheet left, and wait for the user to say where.
@@ -91,7 +92,7 @@ function ShareTargetPage() {
 
   const start = () => {
     if (files && files.length > 0) {
-      queue.start(files, album);
+      queue.start(files, album, folder.trim() || undefined);
     }
   };
 
@@ -152,6 +153,14 @@ function ShareTargetPage() {
                   clearable
                   searchable
                   comboboxProps={{ withinPortal: false }}
+                />
+                <TextInput
+                  mt="sm"
+                  label={t("shareTarget.folder")}
+                  description={t("shareTarget.folderhint")}
+                  placeholder={t("shareTarget.folderexample")}
+                  value={folder}
+                  onChange={event => setFolder(event.currentTarget.value)}
                 />
                 <Group mt="md">
                   <Button onClick={start}>{t("shareTarget.upload")}</Button>

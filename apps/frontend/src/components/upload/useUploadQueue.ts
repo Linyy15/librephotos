@@ -35,6 +35,8 @@ export type UploadItem = {
   error?: string;
   /** The album the file goes into; none for the library alone. */
   album?: UploadAlbumTarget;
+  /** The subfolder of the upload directory it goes into (1.6.0.51); none for the device folder. */
+  folder?: string;
   albumOutcome?: AlbumOutcome;
   /** The import job processing the uploaded file, and the photo it made (#2737; newer servers). */
   jobId?: string;
@@ -46,8 +48,8 @@ export type UploadQueue = {
   isUploading: boolean;
   /** Between cancel() and the end of the file in flight (its current chunk or hash slice). */
   isCancelling: boolean;
-  /** Append files to the queue, filed into `album` when given, and start uploading if idle. */
-  start: (files: File[], album?: UploadAlbumTarget) => void;
+  /** Append files to the queue, filed into `album` and `folder` when given, and start if idle. */
+  start: (files: File[], album?: UploadAlbumTarget, folder?: string) => void;
   /** Re-queue the given items; anything not failed or cancelled is ignored. */
   retry: (targets: UploadItem[]) => void;
   /**
@@ -265,8 +267,15 @@ export function useUploadQueue(): UploadQueue {
     void drain();
   };
 
-  const start = (files: File[], album?: UploadAlbumTarget) => {
-    const queued = files.map(file => ({ id: newId(), file, status: "pending" as const, progress: 0, album }));
+  const start = (files: File[], album?: UploadAlbumTarget, folder?: string) => {
+    const queued = files.map(file => ({
+      id: newId(),
+      file,
+      status: "pending" as const,
+      progress: 0,
+      album,
+      folder,
+    }));
     setItems(prev => [...prev, ...queued]);
     enqueue(queued);
   };

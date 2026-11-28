@@ -83,6 +83,7 @@ from api.views import (
     person_groups,
     person_sharing,
     photo_dates,
+    photo_files,
     photo_locations,
     photo_metadata,
     photo_moves,
@@ -766,6 +767,12 @@ urlpatterns = [
     ),
     # The disk copy of converted videos (1.6.0.39): what it holds, and emptying it.
     # What is missing from a library, for the Organizing page (1.6.0.41).
+    # The photo file, in the desktop file manager or player (1.6.0.51).
+    path("api/photos/<uuid:photo_id>/reveal/", photo_files.PhotoRevealView.as_view()),
+    path(
+        "api/photos/<uuid:photo_id>/open/",
+        photo_files.PhotoOpenExternallyView.as_view(),
+    ),
     path("api/integrity/", integrity.IntegrityReportView.as_view()),
     path(
         "api/video/transcode-cache/",
@@ -822,6 +829,7 @@ urlpatterns = [
     re_path(r"^api/stacks/?$", stacks.PhotoStackListView.as_view()),
     # Duplicates - Storage cleanup (exact copies, visual duplicates)
     re_path(r"^api/duplicates/detect/?$", duplicates.DetectDuplicatesView.as_view()),
+    path("api/duplicates/preview/", duplicates.DuplicatePreviewView.as_view()),
     path(
         "api/duplicates/auto-resolve/",
         duplicates.DuplicateAutoResolveView.as_view(),

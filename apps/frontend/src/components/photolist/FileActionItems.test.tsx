@@ -17,6 +17,8 @@ import { FileActionItems, MAX_FILE_ACTION_PHOTOS, SelectionFileItems } from "./F
 const stubs = vi.hoisted(() => ({
   rescan: vi.fn<(photoIds: readonly string[]) => void>(),
   detect: vi.fn<(scope: object) => void>(),
+  reveal: vi.fn<(photoId: string) => void>(),
+  openExternally: vi.fn<(photoId: string) => void>(),
   busy: false,
 }));
 vi.mock("../../api_client/jobs/hooks/useRescanSelectedPhotosMutation", () => ({
@@ -24,6 +26,10 @@ vi.mock("../../api_client/jobs/hooks/useRescanSelectedPhotosMutation", () => ({
 }));
 vi.mock("../../api_client/faces/hooks/useDetectFacesAgainMutation", () => ({
   useDetectFacesAgainMutation: () => ({ mutate: stubs.detect }),
+}));
+vi.mock("../../api_client/photos/hooks/useLocalFileMutations", () => ({
+  useRevealPhotoFileMutation: () => ({ mutate: stubs.reveal }),
+  useOpenPhotoFileMutation: () => ({ mutate: stubs.openExternally }),
 }));
 vi.mock("../../hooks/useJobQueue", () => ({ useJobQueue: () => ({ busy: stubs.busy, job: null }) }));
 

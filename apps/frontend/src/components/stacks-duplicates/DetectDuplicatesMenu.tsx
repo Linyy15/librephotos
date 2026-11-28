@@ -2,6 +2,8 @@ import { Box, Button, Checkbox, Flex, Group, Menu, SegmentedControl, Stack, Text
 import { IconChevronDown, IconRefresh } from "@tabler/icons-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
+import { usePreviewDuplicatesMutation } from "../../api_client/duplicates";
+import { notification } from "../../service/notifications";
 import { TOOLBAR_CONTROL_HEIGHT } from "../../uiConstants";
 import { toolbarLook } from "../common/toolbarLook";
 
@@ -26,6 +28,7 @@ export function DetectDuplicatesMenu({
   isDetecting: boolean;
 }) {
   const { t } = useTranslation();
+  const preview = usePreviewDuplicatesMutation();
   // Stacked on phones: side by side the two buttons are wider than the screen
   return (
     <Group gap="xs" w={isPhone ? "100%" : undefined}>
@@ -115,6 +118,21 @@ export function DetectDuplicatesMenu({
           loading={isDetecting}
         >
           {t("duplicates.detect")}
+        </Button>
+        {/* What the chosen threshold would find, before anything is written (1.6.0.52). */}
+        <Button
+          variant="default"
+          h={TOOLBAR_CONTROL_HEIGHT}
+          fullWidth={isPhone}
+          onClick={() =>
+            preview.mutate(detectOptions.visual_threshold, {
+              onSuccess: result =>
+                notification.success(t("duplicates.previewResult", { groups: result.groups, photos: result.photos })),
+            })
+          }
+          loading={preview.isPending}
+        >
+          {t("duplicates.preview")}
         </Button>
       </Flex>
     </Group>

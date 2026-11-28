@@ -1,10 +1,19 @@
 import type { PigPhoto } from "@librephotos/api-client";
 import { Menu, Text } from "@mantine/core";
-import { IconFaceId as FaceId, IconRefresh as Refresh } from "@tabler/icons-react";
+import {
+  IconExternalLink as ExternalLink,
+  IconFaceId as FaceId,
+  IconFolderOpen as FolderOpen,
+  IconRefresh as Refresh,
+} from "@tabler/icons-react";
 import React, { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useDetectFacesAgainMutation } from "../../api_client/faces/hooks/useDetectFacesAgainMutation";
 import { useRescanSelectedPhotosMutation } from "../../api_client/jobs/hooks/useRescanSelectedPhotosMutation";
+import {
+  useOpenPhotoFileMutation,
+  useRevealPhotoFileMutation,
+} from "../../api_client/photos/hooks/useLocalFileMutations";
 import { useJobQueue } from "../../hooks/useJobQueue";
 import { ICON_SIZE } from "../../uiConstants";
 import { DisabledReason } from "../common/DisabledReason";
@@ -33,10 +42,13 @@ export function FileActionItems({ photoIds, disabledReason = false, single = fal
   const noteId = useId();
   const queue = useJobQueue();
   const rescan = useRescanSelectedPhotosMutation();
+  const reveal = useRevealPhotoFileMutation();
+  const openExternally = useOpenPhotoFileMutation();
   const detectFaces = useDetectFacesAgainMutation();
   const tooMany = photoIds.length > MAX_FILE_ACTION_PHOTOS && t("fileactions.toomany");
   const reason = disabledReason || tooMany || (queue.busy && t("jobs.queuebusy.reason"));
   const rescanLabel = single ? t("fileactions.rescanfile") : t("fileactions.rescanfiles");
+  const singlePhotoId = photoIds[0];
 
   return (
     <>
@@ -67,6 +79,29 @@ export function FileActionItems({ photoIds, disabledReason = false, single = fal
           {t("fileactions.detectfaces")}
         </Menu.Item>
       </DisabledReason>
+      {/* The desktop's own tools, for the one photo in front of you (1.6.0.51). */}
+      {singlePhotoId !== undefined && (
+        <>
+          <Menu.Item
+            leftSection={<FolderOpen size={ICON_SIZE.menu} />}
+            onClick={() => {
+              reveal.mutate(singlePhotoId);
+              onDone?.();
+            }}
+          >
+            {t("fileactions.reveal")}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<ExternalLink size={ICON_SIZE.menu} />}
+            onClick={() => {
+              openExternally.mutate(singlePhotoId);
+              onDone?.();
+            }}
+          >
+            {t("fileactions.openexternally")}
+          </Menu.Item>
+        </>
+      )}
     </>
   );
 }

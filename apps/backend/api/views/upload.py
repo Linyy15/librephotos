@@ -400,14 +400,23 @@ class UploadPhotosChunkedComplete(UploaderScopedMixin, ChunkedUploadCompleteView
         chunked_upload.delete(delete_file=True)
 
     def target_path(
-        self, user: User, device: str, filename: str, image_hash: str
+        self,
+        user: User,
+        device: str,
+        filename: str,
+        image_hash: str,
+        folder: str = "",
     ) -> str:
-        """Destination for the upload, or "" when it is a known duplicate."""
+        """Destination for the upload, or "" when it is a known duplicate.
+
+        ``folder`` is the subfolder the person picked (1.6.0.51), relative to
+        the upload root; empty keeps the per-device folder as before.
+        """
         if Photo.objects.owned_by(user).holding_content(image_hash).exists():
             logger.info("Photo %s duplicated with hash %s ", filename, image_hash)
             return ""
 
-        upload_dir = os.path.join(user.upload_root(), device)
+        upload_dir = os.path.join(user.upload_root(), folder or device)
         photo_path = os.path.join(upload_dir, filename)
         if not os.path.exists(photo_path):
             return photo_path
@@ -471,14 +480,26 @@ class UploadPhotosChunkedComplete(UploaderScopedMixin, ChunkedUploadCompleteView
 
         # To-Do: Get origin device
         device = "web"
+        # The subfolder the person picked, if any (1.6.0.51). One name, never a
+        # path out of the upload root: get_valid_filename drops separators, and
+        # it refuses "", "." and ".." outright (a SuspiciousFileOperation, which
+        # Django answers with a 400), so those fall back to the device folder.
+        raw_folder = str(request.POST.get("folder") or "").strip()
+        folder = (
+            get_valid_filename(raw_folder) if raw_folder not in {"", ".", ".."} else ""
+        )
+        # A name the sanitiser turned into a dot-name ("..outside") is not a
+        # folder anyone asked for either.
+        if folder.startswith("."):
+            folder = ""
 
-        os.makedirs(os.path.join(user.upload_root(), device), exist_ok=True)
+        os.makedirs(os.path.join(user.upload_root(), folder or device), exist_ok=True)
 
         # Hashed and copied from the staged file on disk: read into memory,
         # a large video cost the web worker its whole size in RAM.
         staged_path = _staged_path(uploaded_file)
         image_hash = calculate_hash(user, staged_path)
-        photo_path = self.target_path(user, device, filename, image_hash)
+        photo_path = self.target_path(user, device, filename, image_hash, folder)
 
         if photo_path:
             shutil.copyfile(staged_path, photo_path)

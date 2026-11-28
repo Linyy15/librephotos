@@ -25,6 +25,7 @@ from rest_framework.views import APIView
 from api.drf.pagination import PAGE_PARAMETERS, PaginatedViewMixin
 from api.drf.params import parse_body, parse_query
 from api.drf.request_user import request_user
+from api.duplicates.detection import preview_visual_duplicates
 from api.jobs.queue import JobStep
 from api.jobs.start import enqueue_for_request
 from api.models import LongRunningJob, Photo, PhotoMetadata
@@ -38,6 +39,8 @@ from api.serializers.duplicate import (
     DuplicateDetailSerializer,
     DuplicateListQuery,
     DuplicatePageSerializer,
+    DuplicatePreviewRequest,
+    DuplicatePreviewResponse,
     DuplicateResolveRequest,
     DuplicateStatsSerializer,
     ResolveDuplicateResponseSerializer,
@@ -340,7 +343,9 @@ class DetectDuplicatesView(APIView):
         responses={202: DetectDuplicatesQueuedSerializer},
     )
     def post(self, request: Request) -> Response:
-        from api.duplicates.detection import batch_detect_duplicates
+        from api.duplicates.detection import (
+            batch_detect_duplicates,
+        )
 
         user = request_user(request)
         # batch_size is clamped to 100..50000: fewer would make too many
@@ -425,6 +430,18 @@ class DuplicateAutoResolveView(APIView):
                 "skipped": skipped,
             }
         )
+
+
+class DuplicatePreviewView(APIView):
+    """How many groups a threshold would find, without writing any (1.6.0.52)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=DuplicatePreviewRequest, responses=DuplicatePreviewResponse)
+    def post(self, request: Request) -> Response:
+        user = request_user(request)
+        body = parse_body(request, DuplicatePreviewRequest)
+        return Response(preview_visual_duplicates(user, int(body["visual_threshold"])))
 
 
 class DuplicateStatsView(APIView):

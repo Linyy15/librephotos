@@ -190,3 +190,21 @@ class AutoResolveResponseSerializer(serializers.Serializer[None]):
     skipped = serializers.IntegerField(
         help_text="Ids that were not a pending group of the requester"
     )
+
+
+class DuplicatePreviewRequest(serializers.Serializer[None]):
+    """``POST /api/duplicates/preview/``: a threshold to try, nothing is saved."""
+
+    visual_threshold = serializers.IntegerField(
+        default=10,
+        min_value=0,
+        max_value=64,
+        help_text="Hamming distance threshold to try; lower is stricter",
+    )
+
+
+class DuplicatePreviewResponse(serializers.Serializer[None]):
+    """What that threshold would find right now."""
+
+    groups = serializers.IntegerField(help_text="Groups with at least two photos")
+    photos = serializers.IntegerField(help_text="Photos in those groups")

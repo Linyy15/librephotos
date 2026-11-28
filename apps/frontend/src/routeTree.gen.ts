@@ -40,6 +40,7 @@ import { Route as PublicUsersRouteImport } from './routes/public/$users'
 import { Route as ProtectedAdminIndexRouteImport } from './routes/_protected/admin/index'
 import { Route as ProtectedAdminErrorReportsRouteImport } from './routes/_protected/admin/error-reports'
 import { Route as ProtectedAlbumIndexRouteImport } from './routes/_protected/album/index'
+import { Route as ProtectedAlbumNamePeopleRouteImport } from './routes/_protected/album/name-people'
 import { Route as ProtectedJobsIndexRouteImport } from './routes/_protected/jobs/index'
 import { Route as ProtectedJobsIdRouteImport } from './routes/_protected/jobs/$id'
 import { Route as ProtectedOrganizingTabRouteImport } from './routes/_protected/organizing.$tab'
@@ -246,6 +247,12 @@ const ProtectedAlbumIndexRoute = ProtectedAlbumIndexRouteImport.update({
   path: '/album/',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
+const ProtectedAlbumNamePeopleRoute =
+  ProtectedAlbumNamePeopleRouteImport.update({
+    id: '/album/name-people',
+    path: '/album/name-people',
+    getParentRoute: () => ProtectedRouteRoute,
+  } as any)
 const ProtectedJobsIndexRoute = ProtectedJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -496,6 +503,7 @@ export interface FileRoutesByFullPath {
   '/password-reset/': typeof PasswordResetIndexRoute
   '/public/': typeof PublicIndexRoute
   '/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
+  '/album/name-people': typeof ProtectedAlbumNamePeopleRoute
   '/jobs/$id': typeof ProtectedJobsIdRoute
   '/organizing/$tab': typeof ProtectedOrganizingTabRoute
   '/photo/$id': typeof ProtectedPhotoIdRoute
@@ -568,6 +576,7 @@ export interface FileRoutesByTo {
   '/password-reset': typeof PasswordResetIndexRoute
   '/public': typeof PublicIndexRoute
   '/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
+  '/album/name-people': typeof ProtectedAlbumNamePeopleRoute
   '/jobs/$id': typeof ProtectedJobsIdRoute
   '/organizing/$tab': typeof ProtectedOrganizingTabRoute
   '/photo/$id': typeof ProtectedPhotoIdRoute
@@ -644,6 +653,7 @@ export interface FileRoutesById {
   '/password-reset/': typeof PasswordResetIndexRoute
   '/public/': typeof PublicIndexRoute
   '/_protected/admin/error-reports': typeof ProtectedAdminErrorReportsRoute
+  '/_protected/album/name-people': typeof ProtectedAlbumNamePeopleRoute
   '/_protected/jobs/$id': typeof ProtectedJobsIdRoute
   '/_protected/organizing/$tab': typeof ProtectedOrganizingTabRoute
   '/_protected/photo/$id': typeof ProtectedPhotoIdRoute
@@ -720,6 +730,7 @@ export interface FileRouteTypes {
     | '/password-reset/'
     | '/public/'
     | '/admin/error-reports'
+    | '/album/name-people'
     | '/jobs/$id'
     | '/organizing/$tab'
     | '/photo/$id'
@@ -792,6 +803,7 @@ export interface FileRouteTypes {
     | '/password-reset'
     | '/public'
     | '/admin/error-reports'
+    | '/album/name-people'
     | '/jobs/$id'
     | '/organizing/$tab'
     | '/photo/$id'
@@ -867,6 +879,7 @@ export interface FileRouteTypes {
     | '/password-reset/'
     | '/public/'
     | '/_protected/admin/error-reports'
+    | '/_protected/album/name-people'
     | '/_protected/jobs/$id'
     | '/_protected/organizing/$tab'
     | '/_protected/photo/$id'
@@ -1151,6 +1164,13 @@ declare module '@tanstack/react-router' {
       path: '/album'
       fullPath: '/album/'
       preLoaderRoute: typeof ProtectedAlbumIndexRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
+    '/_protected/album/name-people': {
+      id: '/_protected/album/name-people'
+      path: '/album/name-people'
+      fullPath: '/album/name-people'
+      preLoaderRoute: typeof ProtectedAlbumNamePeopleRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
     '/_protected/jobs/': {
@@ -1476,6 +1496,7 @@ interface ProtectedRouteRouteChildren {
   ProtectedVaultRoute: typeof ProtectedVaultRoute
   ProtectedVideosRoute: typeof ProtectedVideosRoute
   ProtectedIndexRoute: typeof ProtectedIndexRoute
+  ProtectedAlbumNamePeopleRoute: typeof ProtectedAlbumNamePeopleRoute
   ProtectedJobsIdRoute: typeof ProtectedJobsIdRoute
   ProtectedOrganizingTabRoute: typeof ProtectedOrganizingTabRoute
   ProtectedPhotoIdRoute: typeof ProtectedPhotoIdRoute
@@ -1539,6 +1560,7 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedVaultRoute: ProtectedVaultRoute,
   ProtectedVideosRoute: ProtectedVideosRoute,
   ProtectedIndexRoute: ProtectedIndexRoute,
+  ProtectedAlbumNamePeopleRoute: ProtectedAlbumNamePeopleRoute,
   ProtectedJobsIdRoute: ProtectedJobsIdRoute,
   ProtectedOrganizingTabRoute: ProtectedOrganizingTabRoute,
   ProtectedPhotoIdRoute: ProtectedPhotoIdRoute,
