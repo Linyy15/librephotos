@@ -70,6 +70,7 @@ from api.views import (
     gallery,
     geocode,
     health,
+    integrity,
     jobs,
     legacy_date_albums,
     library_folders,
@@ -726,6 +727,8 @@ urlpatterns = [
         playback.PhotoPlaybackView.as_view(),
     ),
     # The disk copy of converted videos (1.6.0.39): what it holds, and emptying it.
+    # What is missing from a library, for the Organizing page (1.6.0.41).
+    path("api/integrity/", integrity.IntegrityReportView.as_view()),
     path(
         "api/video/transcode-cache/",
         transcode_cache.TranscodeCacheView.as_view(),

@@ -5856,6 +5856,35 @@
         }
       }
     },
+    "/api/integrity/": {
+      "get": {
+        "operationId": "api_integrity_retrieve",
+        "description": "``GET /api/integrity/``: counts of what is missing, and the first few photos.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/jobs/": {
       "get": {
         "operationId": "api_jobs_list",
@@ -21511,6 +21540,101 @@
           "version"
         ]
       },
+      "IntegrityEntry": {
+        "type": "object",
+        "description": "One photo the report names.",
+        "properties": {
+          "image_hash": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "nullable": true,
+            "description": "null when the file row is gone"
+          },
+          "video": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReasonsEnum"
+            },
+            "description": "missing_file, missing_thumbnail, missing_metadata, unprobed_video"
+          }
+        },
+        "required": [
+          "image_hash",
+          "path",
+          "reasons",
+          "video"
+        ]
+      },
+      "IntegrityReport": {
+        "type": "object",
+        "description": "``GET /api/integrity/``: what is missing from the requester's library.",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Photos and videos owned by the requester"
+          },
+          "videos": {
+            "type": "integer"
+          },
+          "trashed": {
+            "type": "integer",
+            "description": "In the trash"
+          },
+          "hidden": {
+            "type": "integer",
+            "description": "Hidden from the timeline"
+          },
+          "no_file": {
+            "type": "integer",
+            "description": "No file row (detached by a scan)"
+          },
+          "no_thumbnail": {
+            "type": "integer",
+            "description": "No big thumbnail to show in the grid"
+          },
+          "no_metadata": {
+            "type": "integer",
+            "description": "No size or camera details"
+          },
+          "unprobed_videos": {
+            "type": "integer",
+            "description": "Videos whose codec was never read"
+          },
+          "broken": {
+            "type": "integer",
+            "description": "Photos with at least one of the problems above"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrityEntry"
+            },
+            "description": "The newest few of them"
+          },
+          "listed_limit": {
+            "type": "integer",
+            "description": "How many entries the list stops at"
+          }
+        },
+        "required": [
+          "broken",
+          "entries",
+          "hidden",
+          "listed_limit",
+          "no_file",
+          "no_metadata",
+          "no_thumbnail",
+          "total",
+          "trashed",
+          "unprobed_videos",
+          "videos"
+        ]
+      },
       "JobStartedResponse": {
         "type": "object",
         "description": "The answer of a view that starts a job (``api.jobs.start.start_jobs``).",
@@ -28041,6 +28165,16 @@
           "name",
           "tags"
         ]
+      },
+      "ReasonsEnum": {
+        "enum": [
+          "missing_file",
+          "missing_thumbnail",
+          "missing_metadata",
+          "unprobed_video"
+        ],
+        "type": "string",
+        "description": "* `missing_file` - missing_file\n* `missing_thumbnail` - missing_thumbnail\n* `missing_metadata` - missing_metadata\n* `unprobed_video` - unprobed_video"
       },
       "RecentlyAddedPhotos": {
         "type": "object",

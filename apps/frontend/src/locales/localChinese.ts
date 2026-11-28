@@ -33,6 +33,31 @@ const overlay = {
     autoResolved_one: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
     autoResolved_other: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
   },
+  integrity: {
+    title: "完整性",
+    subtitle: "库里有问题的照片，以及有多少",
+    description:
+      "这些数字来自图库对自己的记录。缺文件的照片无法显示；没有大缩略图的在网格里是灰块；没读过的视频只有一张占位图。其余照片只是缺少尺寸与相机信息。",
+    allgood: "全部 {{total}} 张照片都完整",
+    summary_one: "{{total}} 张里有 {{count}} 张有问题",
+    summary_other: "{{total}} 张里有 {{count}} 张有问题",
+    no_file: "缺文件",
+    no_thumbnail: "缺缩略图",
+    unprobed_videos: "未读视频",
+    no_metadata: "缺详情",
+    photo: "照片",
+    problem: "问题",
+    nofile: "文件记录已不存在",
+    listed: "只列出最新的 {{listed}} 张，共 {{total}} 张。",
+    reason: {
+      missing_file: "文件记录丢失",
+      missing_thumbnail: "没有缩略图",
+      missing_metadata: "缺少详情",
+      unprobed_video: "视频未读",
+    },
+    error: "无法读取报告",
+    errordescription: "图库完整性报告没能加载，请稍后再试。",
+  },
   settings: {
     // 1.6.0.39：转码缓存
     videoplayback: "视频播放",

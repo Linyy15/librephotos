@@ -1543,6 +1543,13 @@ export async function detectStacks(
   return triggerJob(client, "/stacks/detect/", S.DetectionQueuedResponse, "detect stacks", options);
 }
 
+/* ---- library integrity ------------------------------------------------- */
+
+/** What is missing from the library, as the database knows it (1.6.0.41). */
+export async function fetchIntegrityReport(client: ApiClient): Promise<S.IntegrityReport> {
+  const res = await client.get<unknown>("/integrity/");
+  return parseResponse(S.IntegrityReport, res, "integrity report");
+}
 /* ---- video playback ---------------------------------------------------- */
 
 /** What the disk cache of converted videos holds (1.6.0.39). */

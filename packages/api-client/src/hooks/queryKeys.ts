@@ -552,3 +552,11 @@ export const transcodeCacheKeys = {
   all: transcodeCacheRoot,
   stats: () => [...transcodeCacheRoot, "stats"] as const,
 };
+
+const integrityRoot = ["integrity"] as const;
+
+/** The library's integrity report (1.6.0.41). */
+export const integrityKeys = {
+  all: integrityRoot,
+  report: () => [...integrityRoot, "report"] as const,
+};

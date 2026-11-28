@@ -1,4 +1,28 @@
 {
+  "integrity": {
+    "title": "Integrity",
+    "subtitle": "Photos the library cannot show properly, and how many",
+    "description": "Counted from what the library knows about itself. Photos with a missing file, no big thumbnail or an unread file cannot show in the grid; the size and camera details of the others are simply unknown.",
+    "allgood": "All {{total}} photos are complete",
+    "summary_one": "{{count}} of {{total}} photos has a problem",
+    "summary_other": "{{count}} of {{total}} photos have a problem",
+    "no_file": "No file",
+    "no_thumbnail": "No thumbnail",
+    "unprobed_videos": "Unread videos",
+    "no_metadata": "No details",
+    "photo": "Photo",
+    "problem": "Problem",
+    "nofile": "The file row is gone",
+    "listed": "Showing the newest {{listed}} of {{total}}.",
+    "reason": {
+      "missing_file": "File row gone",
+      "missing_thumbnail": "No thumbnail",
+      "missing_metadata": "No details",
+      "unprobed_video": "Video unread"
+    },
+    "error": "Could not read the report",
+    "errordescription": "The library's integrity report did not load. Try again in a moment."
+  },
   "settings": {
     "videoplayback": "Video playback",
     "videoCacheDescription": "Videos this browser cannot decode are converted while they play, and the converted copy is kept so the next play can be scrubbed. These are those copies.",

@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+/** Why the integrity report names a photo. */
+export const IntegrityReason = z.enum(["missing_file", "missing_thumbnail", "missing_metadata", "unprobed_video"]);
+export type IntegrityReason = z.infer<typeof IntegrityReason>;
+
+/** One photo the integrity report names. */
+export const IntegrityEntry = z.object({
+  image_hash: z.string(),
+  path: z.string().nullable(),
+  video: z.boolean(),
+  reasons: z.array(IntegrityReason),
+});
+export type IntegrityEntry = z.infer<typeof IntegrityEntry>;
+
+/** `GET /integrity/` (1.6.0.41): what is missing from the requester's library. */
+export const IntegrityReport = z.object({
+  total: z.number(),
+  videos: z.number(),
+  trashed: z.number(),
+  hidden: z.number(),
+  no_file: z.number(),
+  no_thumbnail: z.number(),
+  no_metadata: z.number(),
+  unprobed_videos: z.number(),
+  broken: z.number(),
+  entries: z.array(IntegrityEntry),
+  listed_limit: z.number(),
+});
+export type IntegrityReport = z.infer<typeof IntegrityReport>;

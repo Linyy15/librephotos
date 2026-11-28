@@ -253,6 +253,8 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   RevertDuplicateResponse: { schema: S.RevertDuplicateResponse, components: ["RevertDuplicateResponse"] },
   AutoResolveResponse: { schema: S.AutoResolveResponse, components: ["AutoResolveResponse"] },
   TranscodeCacheStats: { schema: S.TranscodeCacheStats, components: ["TranscodeCache"] },
+  IntegrityReport: { schema: S.IntegrityReport, components: ["IntegrityReport"] },
+  IntegrityEntry: { schema: S.IntegrityEntry, components: ["IntegrityEntry"] },
   TranscodeCacheCleared: { schema: S.TranscodeCacheCleared, components: ["TranscodeCacheCleared"] },
   // delta sync (the mobile app's mirror)
   SyncPhotoItem: { schema: S.SyncPhotoItem, components: ["SyncPhotoItem"] },

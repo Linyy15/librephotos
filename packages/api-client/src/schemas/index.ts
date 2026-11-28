@@ -34,3 +34,4 @@ export * from "./sync";
 export * from "./mutations";
 export * from "./vault";
 export * from "./libraryOrder";
+export * from "./integrity";

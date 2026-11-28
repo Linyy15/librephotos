@@ -16,6 +16,7 @@ import { PageTabs } from "../../components/common/PageTabs";
 import { PageBody } from "../../components/PageBody";
 import { PageHeader } from "../../components/PageHeader";
 import { DuplicatesPageContent } from "../../components/stacks-duplicates/DuplicatesPageContent";
+import { IntegrityPageContent } from "../../components/stacks-duplicates/IntegrityPageContent";
 import { StacksPageContent } from "../../components/stacks-duplicates/StacksPageContent";
 
 type StacksDuplicatesSearchParams = {
@@ -40,7 +41,7 @@ function StacksDuplicatesPage() {
   const { data: stackStats } = useStackStatsQuery();
 
   // Validate tab parameter
-  if (tab !== "duplicates" && tab !== "stacks") {
+  if (tab !== "duplicates" && tab !== "stacks" && tab !== "integrity") {
     return <Navigate to="/organizing/$tab" params={{ tab: "duplicates" }} replace />;
   }
 
@@ -54,7 +55,13 @@ function StacksDuplicatesPage() {
     <>
       <PageHeader
         title={t("sidemenu.organizing")}
-        subtitle={tab === "duplicates" ? t("duplicates.subtitle") : t("stacks.subtitle")}
+        subtitle={
+          tab === "duplicates"
+            ? t("duplicates.subtitle")
+            : tab === "stacks"
+              ? t("stacks.subtitle")
+              : t("integrity.subtitle")
+        }
       />
       <PageBody gap="lg">
         <PageTabs
@@ -62,6 +69,10 @@ function StacksDuplicatesPage() {
           onChange={value => void navigate({ to: "/organizing/$tab", params: { tab: value } })}
           tabs={[
             { value: "duplicates", label: t("duplicates.title"), count: duplicateCount },
+            {
+              value: "integrity",
+              label: t("integrity.title"),
+            },
             {
               value: "stacks",
               label: t("stacks.title"),
@@ -71,6 +82,10 @@ function StacksDuplicatesPage() {
         >
           <Tabs.Panel value="duplicates">
             <DuplicatesPageContent />
+          </Tabs.Panel>
+
+          <Tabs.Panel value="integrity">
+            <IntegrityPageContent />
           </Tabs.Panel>
 
           <Tabs.Panel value="stacks">
