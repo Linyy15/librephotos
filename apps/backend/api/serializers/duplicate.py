@@ -166,3 +166,27 @@ class DetectDuplicatesQueuedSerializer(serializers.Serializer[None]):
     message = serializers.CharField()
     options = DetectDuplicatesRequest(help_text="The request, defaults filled in")
     job_id = serializers.CharField()
+
+
+class AutoResolveRequest(serializers.Serializer[None]):
+    """``POST /api/duplicates/auto-resolve/``: keep the server's pick in every group."""
+
+    ids = serializers.ListField(
+        child=serializers.UUIDField(),
+        allow_empty=False,
+        help_text="The groups to resolve; each keeps its own suggested photo",
+    )
+    trash_others = serializers.BooleanField(
+        default=True, help_text="Move the other photos of each group to the trash"
+    )
+
+
+class AutoResolveResponseSerializer(serializers.Serializer[None]):
+    """What the batch did; a group already reviewed is left alone and not counted."""
+
+    status = serializers.CharField(help_text='Always "resolved"')
+    resolved = serializers.IntegerField(help_text="Groups resolved")
+    trashed = serializers.IntegerField(help_text="Photos moved to the trash")
+    skipped = serializers.IntegerField(
+        help_text="Ids that were not a pending group of the requester"
+    )

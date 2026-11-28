@@ -81,6 +81,14 @@ export function DuplicateCard({
         <Badge size="sm" variant="light" color={isPending ? "yellow" : isResolved ? "green" : "gray"}>
           {t(`duplicates.${duplicate.review_status}`)}
         </Badge>
+        {/* How alike the group is, when detection stored it (1.6.0.37). */}
+        {duplicate.similarity_score !== null && (
+          <Tooltip label={t("duplicates.similarpercent", { percent: Math.round(duplicate.similarity_score * 100) })}>
+            <Badge size="sm" variant="light" color="grape">
+              {Math.round(duplicate.similarity_score * 100)}%
+            </Badge>
+          </Tooltip>
+        )}
         {duplicate.potential_savings > 1024 * 1024 && (
           <Tooltip label={t("duplicates.potentialSavings")}>
             <Badge size="sm" variant="outline" color="red">

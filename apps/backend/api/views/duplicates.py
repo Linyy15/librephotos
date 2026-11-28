@@ -30,6 +30,8 @@ from api.jobs.start import enqueue_for_request
 from api.models import LongRunningJob, Photo, PhotoMetadata
 from api.models.duplicate import Duplicate
 from api.serializers.duplicate import (
+    AutoResolveRequest,
+    AutoResolveResponseSerializer,
     DetectDuplicatesQueuedSerializer,
     DetectDuplicatesRequest,
     DismissDuplicateResponseSerializer,
@@ -370,6 +372,58 @@ class DetectDuplicatesView(APIView):
                 "job_id": job.job_id,
             },
             status=status.HTTP_202_ACCEPTED,
+        )
+
+
+class DuplicateAutoResolveView(APIView):
+    """Resolve many groups at once, keeping the server's pick in each (1.6.0.37).
+
+    The review page's "resolve all selected": the user already said these look like
+    duplicates, so the server picks the sharpest photo of each group (the same one
+    the review dialog suggests) and moves the rest to the trash, which Revert can
+    undo. A group that is not a pending one of the requester is skipped, not failed:
+    the page may hold a stale row.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=AutoResolveRequest, responses=AutoResolveResponseSerializer)
+    def post(self, request: Request) -> Response:
+        user = request_user(request)
+        body = parse_body(request, AutoResolveRequest)
+        ids = body["ids"]
+        trash_others = body["trash_others"]
+
+        groups = Duplicate.objects.owned_by(user).filter(
+            id__in=ids, review_status=Duplicate.ReviewStatus.PENDING
+        )
+        resolved = 0
+        trashed = 0
+        seen: set[str] = set()
+        for duplicate in groups:
+            best = duplicate.auto_select_best_photo()
+            if best is None:
+                continue
+            duplicate.resolve(best, trash_others)
+            resolved += 1
+            trashed += duplicate.trashed_count
+            seen.add(str(duplicate.id))
+
+        skipped = len([group_id for group_id in ids if str(group_id) not in seen])
+        logger.info(
+            "Auto-resolved %s duplicate groups for %s (%s photos trashed, %s skipped)",
+            resolved,
+            user.username,
+            trashed,
+            skipped,
+        )
+        return Response(
+            {
+                "status": "resolved",
+                "resolved": resolved,
+                "trashed": trashed,
+                "skipped": skipped,
+            }
         )
 
 

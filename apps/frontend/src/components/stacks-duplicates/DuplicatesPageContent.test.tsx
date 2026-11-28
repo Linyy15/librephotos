@@ -16,6 +16,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
+import { defined } from "../../util/defined.test-utils";
 import { DuplicatesPageContent } from "./DuplicatesPageContent";
 
 type PageState = {
@@ -30,6 +31,7 @@ const stubs = vi.hoisted(() => {
   return {
     deleteDuplicate: vi.fn<(id: string) => void>(),
     dismissDuplicate: vi.fn<(id: string) => void>(),
+    autoResolve: vi.fn<(request: { ids: string[]; trashOthers?: boolean }, options?: unknown) => void>(),
     ...state,
   };
 });
@@ -59,6 +61,7 @@ vi.mock("../../api_client/duplicates", () => {
     useDeleteDuplicateMutation: () => ({ mutate: stubs.deleteDuplicate }),
     useDetectDuplicatesMutation: idle,
     useDismissDuplicateMutation: () => ({ mutate: stubs.dismissDuplicate, isPending: false }),
+    useAutoResolveDuplicatesMutation: () => ({ mutate: stubs.autoResolve, isPending: false }),
     useResolveDuplicateMutation: idle,
     useRevertDuplicateMutation: idle,
     useDuplicateQuery: () => ({ data: undefined, isLoading: false }),
@@ -111,6 +114,7 @@ beforeAll(async () => {
 beforeEach(() => {
   stubs.deleteDuplicate.mockReset();
   stubs.dismissDuplicate.mockReset();
+  stubs.autoResolve.mockReset();
   stubs.pages = { 1: [{ id: "a" }, { id: "b" }], 2: [{ id: "c" }, { id: "d" }] };
   stubs.numPages = 2;
   stubs.requested = [];
@@ -232,6 +236,26 @@ describe("marking groups as not duplicates (1.6.0.36)", { timeout: 15_000 }, () 
 
     expect(stubs.dismissDuplicate.mock.calls.map(([id]) => id)).toEqual(["a", "b"]);
     expect(container.textContent).not.toContain("2 selected");
+  });
+
+  // Resolving the selection keeps the server's pick in each group (1.6.0.37); it
+  // trashes photos, so it asks first.
+  it("resolves the selection once confirmed, then clears it", async () => {
+    await render();
+    await click(selectAll());
+    await click(button("Resolve selected"));
+
+    expect(stubs.autoResolve).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Resolve 2 duplicate groups?");
+
+    // The bar's button and the dialog's say the same thing: pick the dialog's.
+    const dialog = defined(document.body.querySelector('[role="dialog"]'));
+    const confirmButton = Array.from(dialog.querySelectorAll<HTMLButtonElement>("button")).find(
+      candidate => candidate.textContent === "Resolve selected"
+    );
+    await click(defined(confirmButton));
+    expect(stubs.autoResolve).toHaveBeenCalledTimes(1);
+    expect(defined(stubs.autoResolve.mock.calls[0])[0]).toEqual({ ids: ["a", "b"] });
   });
 });
 

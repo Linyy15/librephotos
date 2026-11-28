@@ -775,6 +775,10 @@ urlpatterns = [
     re_path(r"^api/stacks/?$", stacks.PhotoStackListView.as_view()),
     # Duplicates - Storage cleanup (exact copies, visual duplicates)
     re_path(r"^api/duplicates/detect/?$", duplicates.DetectDuplicatesView.as_view()),
+    re_path(
+        r"^api/duplicates/auto-resolve/?$",
+        duplicates.DuplicateAutoResolveView.as_view(),
+    ),
     re_path(r"^api/duplicates/stats/?$", duplicates.DuplicateStatsView.as_view()),
     re_path(
         rf"^api/duplicates/(?P<duplicate_id>{UUID_LIKE_REGEX})/resolve/?$",

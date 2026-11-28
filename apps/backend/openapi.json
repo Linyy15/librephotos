@@ -4138,6 +4138,55 @@
         }
       }
     },
+    "/api/duplicates/auto-resolve/": {
+      "post": {
+        "operationId": "api_duplicates_auto_resolve_create",
+        "description": "Resolve many groups at once, keeping the server's pick in each (1.6.0.37).\n\nThe review page's \"resolve all selected\": the user already said these look like\nduplicates, so the server picks the sharpest photo of each group (the same one\nthe review dialog suggests) and moves the rest to the trash, which Revert can\nundo. A group that is not a pending one of the requester is skipped, not failed:\nthe page may hold a stale row.",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoResolveRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoResolveRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoResolveRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoResolveResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/duplicates/detect/": {
       "post": {
         "operationId": "api_duplicates_detect_create",
@@ -18049,6 +18098,56 @@
             "description": "What the change leaves alone: 'any' value a photo has (only empty fields are filled), the values its 'file' gives, or 'none'\n\n* `any` - any\n* `file` - file\n* `none` - none"
           }
         }
+      },
+      "AutoResolveRequestRequest": {
+        "type": "object",
+        "description": "``POST /api/duplicates/auto-resolve/``: keep the server's pick in every group.",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The groups to resolve; each keeps its own suggested photo"
+          },
+          "trash_others": {
+            "type": "boolean",
+            "default": true,
+            "description": "Move the other photos of each group to the trash"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "AutoResolveResponse": {
+        "type": "object",
+        "description": "What the batch did; a group already reviewed is left alone and not counted.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Always \"resolved\""
+          },
+          "resolved": {
+            "type": "integer",
+            "description": "Groups resolved"
+          },
+          "trashed": {
+            "type": "integer",
+            "description": "Photos moved to the trash"
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Ids that were not a pending group of the requester"
+          }
+        },
+        "required": [
+          "resolved",
+          "skipped",
+          "status",
+          "trashed"
+        ]
       },
       "AutoScanEnum": {
         "enum": [

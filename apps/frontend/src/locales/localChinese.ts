@@ -26,6 +26,12 @@ const overlay = {
   duplicates: {
     dismissedMany_one: "已把 {{count}} 组标记为不是重复",
     dismissedMany_other: "已把 {{count}} 组标记为不是重复",
+    autoResolve: "去重所选",
+    autoResolveTitle_one: "处理这 {{count}} 组重复项？",
+    autoResolveTitle_other: "处理这 {{count}} 组重复项？",
+    autoResolveMessage: "每组保留最清晰的一张，其余移入回收站（清空回收站前都能恢复）。",
+    autoResolved_one: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
+    autoResolved_other: "已处理 {{resolved}} 组，{{trashed}} 张照片移入回收站",
   },
   vault: {
     title: "私密空间",

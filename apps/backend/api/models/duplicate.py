@@ -183,6 +183,69 @@ class Duplicate(models.Model):
         self.save(update_fields=["potential_savings", "updated_at"])
         return self.potential_savings
 
+    def merge_metadata_into(self, kept_photo: Photo, others: list[Photo]) -> None:
+        """Carry the photos being thrown away onto the one kept (1.6.0.37).
+
+        A duplicate group's members are the same moment shot twice: whatever the
+        duplicate carries that the keeper lacks — its rating, its description, its
+        tags — would otherwise disappear with it. Nothing here overwrites what the
+        keeper already has; the rating keeps the higher of the two.
+        """
+        # api.models.photo imports this module.
+        from api.models.photo_caption import PhotoCaption
+        from api.models.tag import refresh_tag_photo_counts
+
+        changed_fields: list[str] = []
+
+        best_rating = max(
+            [kept_photo.rating, *(photo.rating for photo in others)],
+            default=kept_photo.rating,
+        )
+        if best_rating > kept_photo.rating:
+            kept_photo.rating = best_rating
+            changed_fields.append("rating")
+
+        if changed_fields:
+            kept_photo.save(update_fields=changed_fields)
+
+        # A description the keeper lacks comes from the first duplicate that has one.
+        kept_caption = PhotoCaption.objects.filter(photo=kept_photo).first()
+        kept_has_caption = (
+            bool((kept_caption.captions_json or {}).get("user_caption"))
+            if kept_caption
+            else False
+        )
+        if not kept_has_caption:
+            for photo in others:
+                caption = PhotoCaption.objects.filter(photo=photo).first()
+                text = (
+                    (caption.captions_json or {}).get("user_caption")
+                    if caption
+                    else None
+                )
+                if text:
+                    if kept_caption is None:
+                        PhotoCaption.objects.create(
+                            photo=kept_photo, captions_json={"user_caption": text}
+                        )
+                    else:
+                        merged = dict(kept_caption.captions_json or {})
+                        merged["user_caption"] = text
+                        kept_caption.captions_json = merged
+                        kept_caption.save(update_fields=["captions_json", "updated_at"])
+                    break
+
+        # Tags are a union: a tag on a thrown-away copy is still a tag on the moment.
+        tag_ids: set[int] = set()
+        for photo in others:
+            tag_ids.update(photo.tags.values_list("id", flat=True))
+        if tag_ids:
+            kept_tag_ids = set(kept_photo.tags.values_list("id", flat=True))
+            added = tag_ids - kept_tag_ids
+            if added:
+                kept_photo.tags.add(*added)
+                refresh_tag_photo_counts(added)
+
     def resolve(self, kept_photo: Photo, trash_others: bool = True) -> Self:
         """
         Mark the duplicate as resolved by selecting a photo to keep.
@@ -198,7 +261,11 @@ class Duplicate(models.Model):
 
         # Trash others if requested
         if trash_others:
-            other_photos = self.photos.exclude(pk=kept_photo.pk)
+            # The merge needs the photos in hand; the trash takes the queryset.
+            other_photos_qs = self.photos.exclude(pk=kept_photo.pk)
+            other_photos = list(other_photos_qs)
+            # Whatever the copies carried goes to the keeper before they leave.
+            self.merge_metadata_into(kept_photo, other_photos)
             # Trashing takes these photos out of their tags' counts, and a
             # plain UPDATE fires no m2m signal to say so.
             from api.models.photo import trash_photos
@@ -207,8 +274,8 @@ class Duplicate(models.Model):
                 tag_ids_for_photos,
             )
 
-            affected_tag_ids = tag_ids_for_photos(other_photos)
-            self.trashed_count = trash_photos(other_photos)
+            affected_tag_ids = tag_ids_for_photos(other_photos_qs)
+            self.trashed_count = trash_photos(other_photos_qs)
             refresh_tag_photo_counts(affected_tag_ids)
 
         self.save()
@@ -307,6 +374,15 @@ class Duplicate(models.Model):
             for photo in photo_list:
                 if not photo.duplicates.filter(pk=target_duplicate.pk).exists():
                     photo.duplicates.add(target_duplicate)
+
+            # A merged group is at least as alike as its parts: keep the higher
+            # score so the review page does not understate it (1.6.0.37).
+            if similarity_score is not None and (
+                target_duplicate.similarity_score is None
+                or similarity_score > target_duplicate.similarity_score
+            ):
+                target_duplicate.similarity_score = similarity_score
+                target_duplicate.save(update_fields=["similarity_score", "updated_at"])
 
             target_duplicate.calculate_potential_savings()
             return target_duplicate

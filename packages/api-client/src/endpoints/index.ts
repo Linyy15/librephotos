@@ -1610,6 +1610,15 @@ export async function deleteDuplicate(client: ApiClient, duplicateId: string): P
   return parseResponse(S.UnlinkGroupResponse, res, "delete duplicate");
 }
 
+/** Resolve many groups at once: each keeps the server''s suggested photo, the rest go to the trash. */
+export async function autoResolveDuplicates(
+  client: ApiClient,
+  ids: string[],
+  trashOthers = true
+): Promise<S.AutoResolveResponse> {
+  const res = await client.post<unknown>("/duplicates/auto-resolve", { ids, trash_others: trashOthers });
+  return parseResponse(S.AutoResolveResponse, res, "auto-resolve duplicates");
+}
 /** Start duplicate detection (unset options take the server's defaults). */
 export async function detectDuplicates(
   client: ApiClient,
