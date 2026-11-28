@@ -1787,6 +1787,9 @@
     "errorport": "Enter a port number greater than 0."
   },
   "search": {
+    "recent": "Recent searches",
+    "recentclear": "Clear",
+    "recentforget": "Forget {{query}}",
     "search": "Search",
     "default": "Search...",
     "loading": "Loading...",

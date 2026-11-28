@@ -42,6 +42,11 @@ const overlay = {
     uploadedSome: "已上传 {{done}} / {{total}}；{{failed}} 个失败，可以再分享一次。",
     tolibrary: "打开图库",
   },
+  search: {
+    recent: "最近的搜索",
+    recentclear: "清除",
+    recentforget: "移除 {{query}}",
+  },
   integrity: {
     title: "完整性",
     subtitle: "库里有问题的照片，以及有多少",

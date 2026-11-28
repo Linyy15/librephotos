@@ -20,6 +20,8 @@ export const STORAGE_KEYS = {
   // How tall the user made the Places map (#343)
   placesMapHeight: "lp:places.mapHeight.v1",
   recentlyTaggedPeople: "lp:people.recentlyTagged.v1",
+  // The words the user searched last (1.6.0.43), newest first, at most 8.
+  recentSearches: "lp:search.recent.v1",
   // The pages the user pinned to the sidebar (components/menubars/pinnedDestinations.ts)
   sidebarPinned: "lp:sidebar.pinned.v1",
   // Whether the sidebar lists the recent albums

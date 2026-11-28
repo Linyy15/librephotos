@@ -18,6 +18,7 @@ import { useListFailure } from "../common/useListFailure";
 import { PageBody } from "../PageBody";
 import { PageHeader } from "../PageHeader";
 import { displayLabel, explorePeople, explorePlaces, exploreThings } from "./exploreLists";
+import { RecentSearches } from "./RecentSearches";
 import classes from "./SearchExplore.module.css";
 import { SearchFilterButton, type FilterPanelState } from "./SearchFilterButton";
 import { useFavoriteRating } from "./useSearchFilters";
@@ -167,6 +168,7 @@ export function SearchExplore({ filters, onChange, onClear, filterPanel }: Props
       <PageBody gap={0} pt={12}>
         {hasAnything ? (
           <Stack gap={40}>
+            <RecentSearches />
             <PeopleRow />
             <PlacesTiles />
             <ThingsTiles />
