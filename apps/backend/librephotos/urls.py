@@ -569,6 +569,11 @@ urlpatterns = [
         name="photos_reapply_date_rules",
     ),
     path(
+        "api/photos/rescan-metadata/",
+        scan_triggers.RescanLibraryMetadataView.as_view(),
+        name="photos_rescan_metadata",
+    ),
+    path(
         "api/photos/rescan/",
         scan_triggers.RescanPhotosView.as_view(),
         name="photos_rescan",

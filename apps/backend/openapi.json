@@ -10727,6 +10727,35 @@
         }
       }
     },
+    "/api/photos/rescan-metadata/": {
+      "post": {
+        "operationId": "api_photos_rescan_metadata_create",
+        "description": "Read every file of the requester's library again (1.6.0.58).\n\nThe same read as ``POST /api/photos/rescan/``, over the whole library: a\nlibrary whose files were indexed before their metadata could be read (a\nvideo's QuickTime date and location, say) fills those fields in without\nbeing scanned afresh. Dates set by hand, locations, captions and albums\nstay (exif-data.md, How a rescan treats your edits); no face, thing or\nthumbnail is redone. 400 when no photo has a file in the library, 409 while\na scan runs.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RescanPhotosResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/photos/rights/": {
       "post": {
         "operationId": "api_photos_rights_create",

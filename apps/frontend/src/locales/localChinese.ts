@@ -157,6 +157,12 @@ const overlay = {
     errordescription: "图库完整性报告没能加载，请稍后再试。",
   },
   settings: {
+    metadata: "元数据",
+    rescanmetadata: "重新读取文件的元数据",
+    rescanmetadatadescription:
+      "把整个库的每个文件再读一遍：视频的拍摄时间和位置、相机型号、上次没读出来的 EXIF 字段。你手动设置的日期、地点和说明不会被覆盖。文件多时需要一会儿。",
+    rescanmetadataaction: "重新读取",
+    rescanmetadatastarted: "已在后台开始读取 {{count}} 个文件的元数据。",
     // 1.6.0.39：转码缓存
     videoplayback: "视频播放",
     videoCacheDescription:

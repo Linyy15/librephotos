@@ -12,7 +12,9 @@ import {
   useGenerateAutoAlbumsMutation,
   useGenerateOcrMutation,
   useRegenerateEventTitlesMutation,
+  useRescanLibraryMetadataMutation,
 } from "../../api_client/jobs/hooks";
+import { notification } from "../../service/notifications";
 import { DisabledReason } from "../common/DisabledReason";
 import { ApplyDateRulesRow } from "./ApplyDateRulesRow";
 import { CaptionsActions } from "./CaptionsActions";
@@ -40,6 +42,7 @@ export function LibraryActions({
 }: LibraryActionsProps) {
   const { t } = useTranslation();
   const { mutate: generateAutoAlbums } = useGenerateAutoAlbumsMutation();
+  const rescanMetadata = useRescanLibraryMetadataMutation();
   const trainFaces = useTrainFacesMutation();
   const rescanFaces = useRescanFacesMutation();
   const regenerateEventTitles = useRegenerateEventTitlesMutation();
@@ -53,6 +56,36 @@ export function LibraryActions({
 
   return (
     <>
+      {/* The files own metadata, read again over the whole library (1.6.0.58). */}
+      <Divider labelPosition="left" label={<Text fw="bold">{t("settings.metadata")}</Text>} mt={20} />
+      <Grid>
+        <Grid.Col span={{ base: 12, sm: "auto" }}>
+          <Stack gap={0}>
+            <Text>{t("settings.rescanmetadata")}</Text>
+            <Text fz="sm" c="dimmed">
+              {t("settings.rescanmetadatadescription")}
+            </Text>
+          </Stack>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, sm: "content" }} miw={ACTION_MIN_WIDTH}>
+          <DisabledReason reason={busyReason}>
+            <Button
+              onClick={() =>
+                rescanMetadata.mutate(undefined, {
+                  onSuccess: answer =>
+                    notification.success(t("settings.rescanmetadatastarted", { count: answer.file_count })),
+                })
+              }
+              loading={rescanMetadata.isPending}
+              leftSection={<RefreshDot />}
+              variant="outline"
+              fullWidth
+            >
+              {t("settings.rescanmetadataaction")}
+            </Button>
+          </DisabledReason>
+        </Grid.Col>
+      </Grid>
       <Divider labelPosition="left" label={<Text fw="bold">{t("settings.eventsalbums")}</Text>} mt={20} />
       <Grid>
         <Grid.Col span={{ base: 12, sm: "auto" }}>

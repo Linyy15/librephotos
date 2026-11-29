@@ -80,6 +80,7 @@ vi.mock("../../api_client/folders/hooks/useFetchNextcloudDirsQuery", () => ({
 vi.mock("../../api_client/jobs/hooks", () => ({
   useApplyDateRules: () => ({ start: () => {}, running: false }),
   useGenerateAutoAlbumsMutation: () => stubs.noopMutation,
+  useRescanLibraryMetadataMutation: () => stubs.noopMutation,
   useGenerateOcrMutation: () => stubs.noopMutation,
   useFindThingsMutation: () => stubs.noopMutation,
   useRegenerateEventTitlesMutation: () => stubs.noopMutation,

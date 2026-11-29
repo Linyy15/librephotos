@@ -1111,6 +1111,14 @@ async function triggerJob<T>(
 }
 
 /** Trigger an incremental library scan. Returns the queued (or already running) job id. */
+/**
+ * Read every file of the library again, for the metadata an earlier read could not get (1.6.0.58):
+ * a video's QuickTime date and position, say. The same read as rescanning chosen photos.
+ */
+export async function rescanLibraryMetadata(client: ApiClient): Promise<S.RescanPhotosResponse> {
+  const res = await client.post<unknown>("/photos/rescan-metadata/", {});
+  return parseResponse(S.RescanPhotosResponse, res, "rescan library metadata");
+}
 export async function scanPhotos(client: ApiClient): Promise<S.JobTriggerResponse> {
   return triggerJob(client, "/scanphotos/", S.JobTriggerResponse, "scan photos");
 }

@@ -71,6 +71,7 @@ vi.mock("../../api_client/folders/hooks/useFetchNextcloudDirsQuery", () => ({
 vi.mock("../../api_client/jobs/hooks", () => ({
   useApplyDateRules: () => ({ start: mocks.applyDateRules, running: false }),
   useGenerateAutoAlbumsMutation: () => ({ ...noopMutation, mutate: mocks.generateAutoAlbums }),
+  useRescanLibraryMetadataMutation: () => noopMutation,
   useGenerateCaptionsMutation: () => noopMutation,
   useFindThingsMutation: () => noopMutation,
   useGenerateOcrMutation: () => noopMutation,

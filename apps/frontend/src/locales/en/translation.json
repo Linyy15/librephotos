@@ -217,6 +217,11 @@
     "missingphotosbutton": "Remove missing photos",
     "missingphotosdescription": "On every scan LibrePhotos will check if the files are still in the same location or if they have been moved. If they are missing, then they get marked as such.",
     "eventsalbums": "Event albums",
+    "metadata": "Metadata options",
+    "rescanmetadata": "Read the metadata of the files again",
+    "rescanmetadatadescription": "Reads every file of the library once more: the capture date and position of a video, the camera that took it, an EXIF field an earlier read missed. Dates, places and captions you set by hand stay. It takes a while on a large library.",
+    "rescanmetadataaction": "Read metadata",
+    "rescanmetadatastarted": "Reading the metadata of {{count}} files in the background.",
     "eventalbumsgenerate": "Generate event albums",
     "eventsalbumsdescription": "The backend server will first group photos by time taken. If two consecutive photos are taken within 12 hours of each other, the two photos are considered to be from the same event. After groups are put together in this way, it automatically generates a title for this album.",
     "eventalbumsregenerate": "Regenerate event titles",
@@ -294,7 +299,6 @@
     "favoriteoption": {
       "placeholder": "Minimum rating"
     },
-    "metadata": "Metadata options",
     "sync": "Write edits to files",
     "writeeditsdescription": "Copies your edits into your files, so other apps see them.",
     "favoritesyncoptions": {
