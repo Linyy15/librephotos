@@ -56,6 +56,7 @@ import { Route as ProtectedStatisticsPlacetreeRouteImport } from './routes/_prot
 import { Route as ProtectedStatisticsSocialgraphRouteImport } from './routes/_protected/statistics/socialgraph'
 import { Route as ProtectedStatisticsTimelineRouteImport } from './routes/_protected/statistics/timeline'
 import { Route as ProtectedStatisticsWordcloudsRouteImport } from './routes/_protected/statistics/wordclouds'
+import { Route as ProtectedUploadBackupRouteImport } from './routes/_protected/upload.backup'
 import { Route as PublicPSlugRouteImport } from './routes/public/p.$slug'
 import { Route as PublicSSlugRouteImport } from './routes/public/s.$slug'
 import { Route as ProtectedAdminJobIdRouteImport } from './routes/_protected/admin/job.$id'
@@ -334,6 +335,11 @@ const ProtectedStatisticsWordcloudsRoute =
     path: '/statistics/wordclouds',
     getParentRoute: () => ProtectedRouteRoute,
   } as any)
+const ProtectedUploadBackupRoute = ProtectedUploadBackupRouteImport.update({
+  id: '/upload/backup',
+  path: '/upload/backup',
+  getParentRoute: () => ProtectedRouteRoute,
+} as any)
 const PublicPSlugRoute = PublicPSlugRouteImport.update({
   id: '/p/$slug',
   path: '/p/$slug',
@@ -515,6 +521,7 @@ export interface FileRoutesByFullPath {
   '/statistics/socialgraph': typeof ProtectedStatisticsSocialgraphRoute
   '/statistics/timeline': typeof ProtectedStatisticsTimelineRoute
   '/statistics/wordclouds': typeof ProtectedStatisticsWordcloudsRoute
+  '/upload/backup': typeof ProtectedUploadBackupRoute
   '/public/p/$slug': typeof PublicPSlugRoute
   '/public/s/$slug': typeof PublicSSlugRoute
   '/admin/': typeof ProtectedAdminIndexRoute
@@ -588,6 +595,7 @@ export interface FileRoutesByTo {
   '/statistics/socialgraph': typeof ProtectedStatisticsSocialgraphRoute
   '/statistics/timeline': typeof ProtectedStatisticsTimelineRoute
   '/statistics/wordclouds': typeof ProtectedStatisticsWordcloudsRoute
+  '/upload/backup': typeof ProtectedUploadBackupRoute
   '/public/p/$slug': typeof PublicPSlugRoute
   '/public/s/$slug': typeof PublicSSlugRoute
   '/admin': typeof ProtectedAdminIndexRoute
@@ -665,6 +673,7 @@ export interface FileRoutesById {
   '/_protected/statistics/socialgraph': typeof ProtectedStatisticsSocialgraphRoute
   '/_protected/statistics/timeline': typeof ProtectedStatisticsTimelineRoute
   '/_protected/statistics/wordclouds': typeof ProtectedStatisticsWordcloudsRoute
+  '/_protected/upload/backup': typeof ProtectedUploadBackupRoute
   '/public/p/$slug': typeof PublicPSlugRoute
   '/public/s/$slug': typeof PublicSSlugRoute
   '/_protected/admin/': typeof ProtectedAdminIndexRoute
@@ -742,6 +751,7 @@ export interface FileRouteTypes {
     | '/statistics/socialgraph'
     | '/statistics/timeline'
     | '/statistics/wordclouds'
+    | '/upload/backup'
     | '/public/p/$slug'
     | '/public/s/$slug'
     | '/admin/'
@@ -815,6 +825,7 @@ export interface FileRouteTypes {
     | '/statistics/socialgraph'
     | '/statistics/timeline'
     | '/statistics/wordclouds'
+    | '/upload/backup'
     | '/public/p/$slug'
     | '/public/s/$slug'
     | '/admin'
@@ -891,6 +902,7 @@ export interface FileRouteTypes {
     | '/_protected/statistics/socialgraph'
     | '/_protected/statistics/timeline'
     | '/_protected/statistics/wordclouds'
+    | '/_protected/upload/backup'
     | '/public/p/$slug'
     | '/public/s/$slug'
     | '/_protected/admin/'
@@ -1278,6 +1290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedStatisticsWordcloudsRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
+    '/_protected/upload/backup': {
+      id: '/_protected/upload/backup'
+      path: '/upload/backup'
+      fullPath: '/upload/backup'
+      preLoaderRoute: typeof ProtectedUploadBackupRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
     '/public/p/$slug': {
       id: '/public/p/$slug'
       path: '/p/$slug'
@@ -1508,6 +1527,7 @@ interface ProtectedRouteRouteChildren {
   ProtectedStatisticsSocialgraphRoute: typeof ProtectedStatisticsSocialgraphRoute
   ProtectedStatisticsTimelineRoute: typeof ProtectedStatisticsTimelineRoute
   ProtectedStatisticsWordcloudsRoute: typeof ProtectedStatisticsWordcloudsRoute
+  ProtectedUploadBackupRoute: typeof ProtectedUploadBackupRoute
   ProtectedAlbumIndexRoute: typeof ProtectedAlbumIndexRoute
   ProtectedJobsIndexRoute: typeof ProtectedJobsIndexRoute
   ProtectedSearchIndexRoute: typeof ProtectedSearchIndexRoute
@@ -1572,6 +1592,7 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedStatisticsSocialgraphRoute: ProtectedStatisticsSocialgraphRoute,
   ProtectedStatisticsTimelineRoute: ProtectedStatisticsTimelineRoute,
   ProtectedStatisticsWordcloudsRoute: ProtectedStatisticsWordcloudsRoute,
+  ProtectedUploadBackupRoute: ProtectedUploadBackupRoute,
   ProtectedAlbumIndexRoute: ProtectedAlbumIndexRoute,
   ProtectedJobsIndexRoute: ProtectedJobsIndexRoute,
   ProtectedSearchIndexRoute: ProtectedSearchIndexRoute,
