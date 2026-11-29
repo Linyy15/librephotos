@@ -2605,20 +2605,25 @@ const boundsQuery = ({ south, west, north, east }: MapBounds) =>
   new URLSearchParams({ south: String(south), west: String(west), north: String(north), east: String(east) });
 
 /** Where my photos were taken: one point per spot with the number of photos there. */
-export async function fetchPhotoMapPoints(client: ApiClient): Promise<S.PhotoMapPoints> {
-  const res = await client.get<unknown>("/photos/map-points/");
+export async function fetchPhotoMapPoints(client: ApiClient, year?: number): Promise<S.PhotoMapPoints> {
+  const query = year === undefined ? "" : `?${new URLSearchParams({ year: String(year) }).toString()}`;
+  const res = await client.get<unknown>(`/photos/map-points/${query}`);
   return parseResponse(S.PhotoMapPoints, res, "photo map points");
 }
 
 /** Every one of my photos taken inside `bounds`, newest first (all pages). */
-export async function fetchPhotosInBounds(client: ApiClient, bounds: MapBounds): Promise<S.PigPhoto[]> {
-  const results = await fetchAllPages(client, `/photos/in-bounds/?${boundsQuery(bounds).toString()}`);
+export async function fetchPhotosInBounds(client: ApiClient, bounds: MapBounds, year?: number): Promise<S.PigPhoto[]> {
+  const query = boundsQuery(bounds);
+  if (year !== undefined) query.set("year", String(year));
+  const results = await fetchAllPages(client, `/photos/in-bounds/?${query.toString()}`);
   return parseResponse(S.PigPhoto.array(), results, "photos in bounds");
 }
 
 /** The ids of my place albums with a photo inside `bounds`. */
-export async function fetchPlaceAlbumsInBounds(client: ApiClient, bounds: MapBounds): Promise<number[]> {
-  const res = await client.get<unknown>(`/albums/place/in-bounds/?${boundsQuery(bounds).toString()}`);
+export async function fetchPlaceAlbumsInBounds(client: ApiClient, bounds: MapBounds, year?: number): Promise<number[]> {
+  const query = boundsQuery(bounds);
+  if (year !== undefined) query.set("year", String(year));
+  const res = await client.get<unknown>(`/albums/place/in-bounds/?${query.toString()}`);
   return parseResponse(S.PlaceAlbumsInBounds, res, "place albums in bounds").ids;
 }
 

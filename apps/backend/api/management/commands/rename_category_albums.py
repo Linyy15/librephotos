@@ -40,7 +40,7 @@ class Command(BaseCommand):
                 continue
             twin = (
                 AlbumThing.objects.filter(
-                    owner_id=album.owner_id,
+                    AlbumThing.objects.owner_q(album.owner),
                     thing_type=album.thing_type,
                     title=chinese,
                 )

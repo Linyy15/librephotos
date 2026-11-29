@@ -6,6 +6,7 @@ import { usePhotosInBoundsQuery } from "../../api_client/albums/hooks";
 import { ErrorState } from "../common/ErrorState";
 import { MediaThumbnail } from "../common/MediaThumbnail";
 import { useListFailure } from "../common/useListFailure";
+import { usePlacesYear } from "../places/placesYear";
 import type { MapSpot } from "./mapSpot";
 import classes from "./SpotCard.module.css";
 
@@ -26,7 +27,8 @@ const THUMBNAIL_SIZE = 56;
  */
 export function SpotCard({ spot, onClose, onOpen }: Props) {
   const { t } = useTranslation();
-  const query = usePhotosInBoundsQuery(spot.bounds);
+  const year = usePlacesYear();
+  const query = usePhotosInBoundsQuery(spot.bounds, year);
   const failure = useListFailure(query);
   const photos = query.data ?? [];
   const first = photos[0];

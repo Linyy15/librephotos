@@ -974,6 +974,12 @@ class PhotoSerializer(serializers.ModelSerializer):
         return {"text": ocr.text or "", "blocks": blocks}
 
     def get_similar_photos(self, obj: Photo) -> list:
+        if isinstance(self.parent, serializers.ListSerializer):
+            # A list is never asked for each photo's matches: the sidecar call is
+            # one HTTP round trip per row, and a day's 200 uploads took 14.6 s
+            # inside a single request (same failure as the bulk endpoints, #2328).
+            # The photo page reads them from the detail answer.
+            return []
         if self._visitor_grant(obj) is not None or self._album_grant(obj) is not None:
             # Matches come from the owner's whole library; an album or a
             # public page shows none of it (and the sidecar call would be

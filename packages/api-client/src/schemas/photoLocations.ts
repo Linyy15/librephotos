@@ -58,6 +58,8 @@ export type LocatedPhotosResponse = z.infer<typeof LocatedPhotosResponse>;
 export const PhotoMapPoints = z.object({
   points: z.array(z.array(z.number()).length(3)),
   photo_count: z.number(),
+  /** The years a positioned photo was taken in, oldest first (1.6.0.57); older servers send none. */
+  years: z.array(z.number()).optional(),
 });
 export type PhotoMapPoints = z.infer<typeof PhotoMapPoints>;
 

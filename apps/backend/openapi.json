@@ -996,6 +996,16 @@
             },
             "description": "Western edge, longitude",
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 1900
+            },
+            "description": "Only the photos taken in this year (1.6.0.57)"
           }
         ],
         "tags": [
@@ -9712,6 +9722,16 @@
             },
             "description": "Western edge, longitude",
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 1900
+            },
+            "description": "Only the photos taken in this year (1.6.0.57)"
           }
         ],
         "tags": [
@@ -9845,6 +9865,18 @@
       "get": {
         "operationId": "api_photos_map_points_retrieve",
         "description": "Where the requester's photos were taken: one point per spot with the\nnumber of photos there. Hidden, trashed and removed photos are left out.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 1900
+            },
+            "description": "Only the photos taken in this year"
+          }
+        ],
         "tags": [
           "api"
         ],
@@ -26466,11 +26498,19 @@
           "photo_count": {
             "type": "integer",
             "description": "Photos on the map"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "The years a positioned photo was taken in, oldest first (1.6.0.57)"
           }
         },
         "required": [
           "photo_count",
-          "points"
+          "points",
+          "years"
         ]
       },
       "PhotoMetadata": {

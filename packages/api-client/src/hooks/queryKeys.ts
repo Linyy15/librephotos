@@ -135,7 +135,7 @@ export const photoGridKeys = {
   /** One of my places' photos (#1365). */
   userPlace: (id: number, mediaType: MediaType) => [...gridKind("userPlace"), id, mediaType] as const,
   /** My photos inside a view of the Places map (#343). */
-  inBounds: (bounds: MapBounds) => [...gridKind("inBounds"), bounds] as const,
+  inBounds: (bounds: MapBounds, year?: number) => [...gridKind("inBounds"), bounds, year ?? "all"] as const,
   /** One page of the photos in none of my albums. */
   notInAlbum: (page: number, mediaType: MediaType) => [...gridKind("notInAlbum"), page, mediaType] as const,
   /** The first `pageSize` of my own public photos and their count (the Sharing overview). */
@@ -246,12 +246,13 @@ export const albumKeys = {
   personGroups: () => [...albumKeys.peopleAlbums(), "groups"] as const,
   locationClusters: () => [...albumRoot, "locationClusters"] as const,
   /** Where my photos were taken, for the Places map (#343). */
-  mapPoints: () => [...albumRoot, "mapPoints"] as const,
+  mapPoints: (year?: number) => [...albumRoot, "mapPoints", year ?? "all"] as const,
   /** My places (#1365), and under them what a circle being drawn would hold. */
   userPlaces: () => [...albumRoot, "userPlaces"] as const,
   userPlacePreview: (circle: UserPlaceCircle) => [...albumKeys.userPlaces(), "preview", circle] as const,
   /** The place albums with a photo inside a map's view, under the places list so it refreshes with it. */
-  placesInBounds: (bounds: MapBounds) => [...albumKeys.placesAlbums(), "inBounds", bounds] as const,
+  placesInBounds: (bounds: MapBounds, year?: number) =>
+    [...albumKeys.placesAlbums(), "inBounds", bounds, year ?? "all"] as const,
   /** The albums I shared, grouped by recipient (web). */
   sharedByMe: () => [...albumRoot, "sharedByMe"] as const,
   /** The albums I shared as the server sends them. */

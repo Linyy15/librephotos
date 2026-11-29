@@ -122,11 +122,28 @@ class MapBoundsQuery(serializers.Serializer[None]):
     east = serializers.FloatField(
         min_value=-180, max_value=180, help_text="Eastern edge, longitude"
     )
+    year = serializers.IntegerField(
+        required=False,
+        min_value=1900,
+        max_value=2100,
+        help_text="Only the photos taken in this year (1.6.0.57)",
+    )
 
     def validate(self, attrs: dict[str, float]) -> dict[str, float]:
         if attrs["south"] > attrs["north"]:
             raise serializers.ValidationError({"north": "Must not be south of south."})
         return attrs
+
+
+class MapYearQuery(serializers.Serializer[None]):
+    """The Places map's year filter (1.6.0.57): only the photos of this year."""
+
+    year = serializers.IntegerField(
+        required=False,
+        min_value=1900,
+        max_value=2100,
+        help_text="Only the photos taken in this year",
+    )
 
 
 class PhotoMapPointsSerializer(serializers.Serializer[None]):
@@ -140,6 +157,10 @@ class PhotoMapPointsSerializer(serializers.Serializer[None]):
         "photos within about a metre of each other are one spot",
     )
     photo_count = serializers.IntegerField(help_text="Photos on the map")
+    years = serializers.ListField(
+        child=serializers.IntegerField(),
+        help_text="The years a positioned photo was taken in, oldest first (1.6.0.57)",
+    )
 
 
 class PlaceAlbumsInBoundsSerializer(serializers.Serializer[None]):

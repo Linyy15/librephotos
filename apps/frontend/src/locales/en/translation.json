@@ -2522,6 +2522,8 @@
     "emptydescription": "Open a person's menu and choose Groups… to add them."
   },
   "placealbum": {
+    "year": "Year",
+    "allyears": "All years",
     "maploading": "Map loading...",
     "placecount_one": "{{count}} place",
     "placecount_other": "{{count}} places",
