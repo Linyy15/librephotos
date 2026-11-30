@@ -4809,7 +4809,8 @@
     "open_one": "Open",
     "open_other": "Open",
     "undatedfootnote": "Reading the metadata fills in the dates and positions the files carry; nothing you set by hand changes.",
-    "rowpeople": "People without a name"
+    "rowpeople": "People without a name",
+    "rowduplicateswithsize": "Duplicates to review ({{size}} to free)"
   },
   "coverage": {
     "title": "Metadata coverage",

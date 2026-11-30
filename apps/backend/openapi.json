@@ -22475,12 +22475,17 @@
             "type": "integer",
             "description": "Items in the trash"
           },
+          "duplicate_bytes": {
+            "type": "integer",
+            "description": "Bytes the pending duplicate groups hold beyond one photo each (1.6.0.69)"
+          },
           "unnamed_people": {
             "type": "integer",
             "description": "People the clustering named Unknown NN, waiting for a name (1.6.0.68)"
           }
         },
         "required": [
+          "duplicate_bytes",
           "duplicates",
           "photos",
           "trash",

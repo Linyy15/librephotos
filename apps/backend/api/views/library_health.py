@@ -8,7 +8,7 @@ page that fixes it. The counts are the acceptance test for every version in the
 
 from __future__ import annotations
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, QuerySet, Sum
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -18,6 +18,27 @@ from rest_framework.views import APIView
 from api.drf.request_user import request_user
 from api.models import Duplicate, Person, Photo
 from api.serializers.library_health import LibraryHealthResponse
+
+
+def freed_by_duplicates(groups: QuerySet[Duplicate]) -> int:
+    """The bytes the pending groups hold beyond one photo each (1.6.0.69).
+
+    Every group keeps its first photo as the keeper; the other photos' main files are
+    what deleting the duplicates would free. Groups whose photos have no file count as
+    zero rather than failing the whole answer.
+    """
+    total = 0
+    for group in groups.prefetch_related("photos"):
+        photos = list(group.photos.all())
+        if len(photos) < 2:
+            continue
+        total += (
+            Photo.objects.filter(pk__in=[photo.pk for photo in photos[1:]]).aggregate(
+                size=Sum("main_file__size")
+            )["size"]
+            or 0
+        )
+    return int(total)
 
 
 class LibraryHealthView(APIView):
@@ -39,10 +60,8 @@ class LibraryHealthView(APIView):
                 "pk", filter=Q(thumbnail__aspect_ratio__isnull=True)
             ),
         )
-        duplicates = (
-            Duplicate.objects.owned_by(user)
-            .filter(review_status=Duplicate.ReviewStatus.PENDING)
-            .count()
+        pending = Duplicate.objects.owned_by(user).filter(
+            review_status=Duplicate.ReviewStatus.PENDING
         )
         unnamed = (
             Person.objects.owned_by(user)
@@ -56,8 +75,9 @@ class LibraryHealthView(APIView):
             "undated": counts["undated"] or 0,
             "unlocated": counts["unlocated"] or 0,
             "without_thumbnail": counts["without_thumbnail"] or 0,
-            "duplicates": duplicates,
+            "duplicates": pending.count(),
             "trash": owned.filter(in_trashcan=True).count(),
             "unnamed_people": unnamed,
+            "duplicate_bytes": freed_by_duplicates(pending),
         }
         return Response(payload)

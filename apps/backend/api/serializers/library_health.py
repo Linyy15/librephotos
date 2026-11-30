@@ -17,6 +17,9 @@ class LibraryHealthResponse(serializers.Serializer[None]):
         help_text="Duplicate groups still waiting for a decision"
     )
     trash = serializers.IntegerField(help_text="Items in the trash")
+    duplicate_bytes = serializers.IntegerField(
+        help_text="Bytes the pending duplicate groups hold beyond one photo each (1.6.0.69)"
+    )
     unnamed_people = serializers.IntegerField(
         help_text="People the clustering named Unknown NN, waiting for a name (1.6.0.68)"
     )

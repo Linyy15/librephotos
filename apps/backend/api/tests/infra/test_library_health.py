@@ -30,6 +30,7 @@ class LibraryHealthTest(TestCase):
                 "duplicates": 0,
                 "trash": 0,
                 "unnamed_people": 0,
+                "duplicate_bytes": 0,
             },
             self.health(),
         )

@@ -9,7 +9,9 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLibraryHealthQuery, useRecheckMetadataMutation } from "../../api_client/admin/hooks";
+import { useFormatLocale } from "../../hooks/useFormatLocale";
 import { useJobQueue } from "../../hooks/useJobQueue";
+import { formatFileSize } from "../../util/fileSize";
 import { DisabledReason } from "../common/DisabledReason";
 import { TRASH_LINK } from "../menubars/navigation";
 import { SettingsCard } from "./SettingsCard";
@@ -60,13 +62,20 @@ function RowAction({
 
 export function LibraryHealthCard() {
   const { t } = useTranslation();
+  const locale = useFormatLocale();
   const { data } = useLibraryHealthQuery();
   if (!data) return null;
   const rows = [
     { key: "undated", label: t("libraryhealth.rowundated"), count: data.undated },
     { key: "unlocated", label: t("libraryhealth.rowunlocated"), count: data.unlocated },
     { key: "people", label: t("libraryhealth.rowpeople"), count: data.unnamed_people },
-    { key: "duplicates", label: t("libraryhealth.rowduplicates"), count: data.duplicates },
+    {
+      key: "duplicates",
+      label: t("libraryhealth.rowduplicateswithsize", {
+        size: formatFileSize(data.duplicate_bytes ?? 0, locale),
+      }),
+      count: data.duplicates,
+    },
     { key: "trash", label: t("libraryhealth.rowtrash"), count: data.trash },
   ] as const;
   if (rows.every(row => row.count === 0)) return null;

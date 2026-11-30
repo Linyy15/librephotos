@@ -136,6 +136,7 @@ const overlay = {
     rowundated: "没有拍摄时间",
     rowunlocated: "没有位置",
     rowpeople: "还没有名字的人",
+    rowduplicateswithsize: "待处理的重复（可回收 {{size}}）",
     rowduplicates: "待处理的重复组",
     rowtrash: "回收站里的项",
     open: "去处理",
