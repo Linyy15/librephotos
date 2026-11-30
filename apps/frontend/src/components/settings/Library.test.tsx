@@ -91,6 +91,9 @@ vi.mock("../../api_client/user/hooks", () => ({
   useUpdateUserMutation: () => ({ mutate: mocks.mutate, isPending: false }),
 }));
 vi.mock("../../api_client/admin/hooks", () => ({
+  useAccessInfoQuery: () => ({
+    data: { scheme: "http", host: "192.168.1.22:8000", is_secure: false, lan_urls: [], tunnel_urls: [] },
+  }),
   useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
   useBackupDatabaseMutation: () => ({ mutate: vi.fn<(options?: object) => void>(), isPending: false }),
 }));

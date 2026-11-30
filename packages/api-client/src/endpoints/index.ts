@@ -1581,6 +1581,14 @@ export async function openPhotoFileExternally(client: ApiClient, photoId: string
   const res = await client.post<unknown>(`/photos/${photoId}/open/`, {});
   return parseResponse(S.LocalFileAction, res, "open photo file");
 }
+/* ---- access (1.6.0.63) ---------------------------------------------------- */
+
+/** Where this install answers: the LAN and tunnel addresses, and the scheme. */
+export async function fetchAccessInfo(client: ApiClient): Promise<S.AccessInfo> {
+  const res = await client.get<unknown>("/access/");
+  return parseResponse(S.AccessInfo, res, "access info");
+}
+
 /* ---- database backups (1.6.0.60) ---------------------------------------- */
 
 /** The SQLite backups this install holds; reading it also schedules the daily one. */

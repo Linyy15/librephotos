@@ -258,6 +258,7 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   AutoAlbumsPage: { schema: S.AutoAlbumsPage, components: ["PaginatedAlbumAutoListList"] },
   LocalFileAction: { schema: S.LocalFileAction, components: ["LocalFileActionResponse"] },
   DatabaseBackupResponse: { schema: S.DatabaseBackupResponse, components: ["DatabaseBackupResponse"] },
+  AccessInfo: { schema: S.AccessInfo, components: ["AccessResponse"] },
   DuplicatePreview: { schema: S.DuplicatePreview, components: ["DuplicatePreviewResponse"] },
   IntegrityEntry: { schema: S.IntegrityEntry, components: ["IntegrityEntry"] },
   TranscodeCacheCleared: { schema: S.TranscodeCacheCleared, components: ["TranscodeCacheCleared"] },

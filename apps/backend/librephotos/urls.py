@@ -54,6 +54,7 @@ from api.accounts.tokens import (
 from api.models import User
 from api.sharing.gallery import gallery_indexable
 from api.views import (
+    access,
     album_auto,
     album_collections,
     album_comments,
@@ -569,6 +570,7 @@ urlpatterns = [
         scan_triggers.ReapplyDateRulesView.as_view(),
         name="photos_reapply_date_rules",
     ),
+    path("api/access/", access.AccessView.as_view(), name="access"),
     path("api/db-backup/", db_backup.DatabaseBackupView.as_view(), name="db_backup"),
     path(
         "api/photos/rescan-metadata/",

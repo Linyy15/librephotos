@@ -94,6 +94,9 @@ vi.mock("../../api_client/settings/hooks", () => ({ useGetSettingsQuery: () => s
 vi.mock("../../api_client/stats/hooks", () => ({ useFetchCountStatsQuery: () => stubs.countStats }));
 vi.mock("../../api_client/albums/hooks", () => ({ useFetchDateAlbumsQuery: () => ({ data: [] }) }));
 vi.mock("../../api_client/admin/hooks", () => ({
+  useAccessInfoQuery: () => ({
+    data: { scheme: "http", host: "192.168.1.22:8000", is_secure: false, lan_urls: [], tunnel_urls: [] },
+  }),
   useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
   useBackupDatabaseMutation: () => ({ mutate: () => {}, isPending: false }),
 }));

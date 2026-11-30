@@ -157,6 +157,17 @@ const overlay = {
     errordescription: "图库完整性报告没能加载，请稍后再试。",
   },
   settings: {
+    access: "访问方式",
+    accesshttp: "HTTP",
+    accesshttps: "HTTPS",
+    accesshttpnote: "明文 HTTP：最快，只适合这台电脑和家里的局域网。",
+    accesshttpsnote: "HTTPS：传输加密，手机在外面用需要它。",
+    accesslan: "在家里的局域网：",
+    accessnolan: "没找到网络地址（电脑离线，或只监听本机）。",
+    accesstunnel: "通过隧道：",
+    accesscurrent: "你现在是通过 {{host}} 打开的。",
+    accesscopy: "复制",
+    accesscopied: "已复制",
     databasebackup: "数据库备份",
     databasebackupdescription:
       "相册、人物名字、评分、说明和你的修改都存在这一个数据库文件里。每天会自动备份一份到数据目录旁的「备份」文件夹，超过保留份数时删掉最旧的。",

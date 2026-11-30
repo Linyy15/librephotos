@@ -53,3 +53,13 @@ export const DatabaseBackupResponse = z.object({
   ),
 });
 export type DatabaseBackupResponse = z.infer<typeof DatabaseBackupResponse>;
+
+/** `GET /access/` (1.6.0.63): where this install answers, from the request's view. */
+export const AccessInfo = z.object({
+  scheme: z.string(),
+  host: z.string(),
+  is_secure: z.boolean(),
+  lan_urls: z.array(z.string()),
+  tunnel_urls: z.array(z.string()),
+});
+export type AccessInfo = z.infer<typeof AccessInfo>;

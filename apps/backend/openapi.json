@@ -6,6 +6,35 @@
     "description": "The REST API of the LibrePhotos backend, used by the web app and the mobile app. Generated from the DRF serializers and views; packages/api-client checks its zod schemas against it."
   },
   "paths": {
+    "/api/access/": {
+      "get": {
+        "operationId": "api_access_retrieve",
+        "description": "Where this install can be reached, from this request's point of view.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/addface/": {
       "post": {
         "operationId": "api_addface_create",
@@ -17117,6 +17146,45 @@
   },
   "components": {
     "schemas": {
+      "AccessResponse": {
+        "type": "object",
+        "description": "Where this install answers, as the request that asked sees it.",
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "description": "\"http\" or \"https\""
+          },
+          "host": {
+            "type": "string",
+            "description": "The host and port the request came to"
+          },
+          "is_secure": {
+            "type": "boolean",
+            "description": "Whether the request arrived over HTTPS"
+          },
+          "lan_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The machine's LAN addresses, at this scheme and port"
+          },
+          "tunnel_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Overlay-network addresses (100.64.0.0/10: Tailscale, WireGuard), if any"
+          }
+        },
+        "required": [
+          "host",
+          "is_secure",
+          "lan_urls",
+          "scheme",
+          "tunnel_urls"
+        ]
+      },
       "AddFaceRequestRequest": {
         "type": "object",
         "properties": {
