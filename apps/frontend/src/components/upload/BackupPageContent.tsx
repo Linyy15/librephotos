@@ -14,6 +14,7 @@ import { useFetchUserAlbumsQuery } from "../../api_client/albums/hooks";
 import { useCurrentUserSelfDetailsQuery } from "../../api_client/user/hooks/useCurrentUserSelfDetailsQuery";
 import { PageBody } from "../PageBody";
 import { PageHeader } from "../PageHeader";
+import { filesFromInput } from "./droppedFiles";
 import type { PreflightProgress, PreflightResult } from "./preflight";
 import { preflight } from "./preflight";
 import { UPLOAD_ACCEPT } from "./uploadAccept";
@@ -32,6 +33,7 @@ export function BackupPageContent() {
   const albums = useFetchUserAlbumsQuery();
   const user = useCurrentUserSelfDetailsQuery();
   const picker = useRef<HTMLInputElement | null>(null);
+  const folderPicker = useRef<HTMLInputElement | null>(null);
 
   const [chosen, setChosen] = useState<File[] | null>(null);
   const [progress, setProgress] = useState<PreflightProgress | null>(null);
@@ -50,6 +52,17 @@ export function BackupPageContent() {
 
   const choose = (picked: FileList | null) => {
     const files = Array.from(picked ?? []);
+    if (files.length === 0) return;
+    setChosen(files);
+    setResult(null);
+    setStarted(false);
+    setProgress({ done: 0, total: files.length, existing: 0 });
+    const userId = user.data?.id;
+    if (userId === undefined) return;
+    void preflight(files, userId, { onProgress: setProgress }).then(setResult);
+  };
+
+  const chooseFiles = (files: File[]) => {
     if (files.length === 0) return;
     setChosen(files);
     setResult(null);
@@ -122,6 +135,22 @@ export function BackupPageContent() {
                   <Button onClick={() => picker.current?.click()} loading={chosen !== null}>
                     {t("backup.choose")}
                   </Button>
+                  {/* 选一个文件夹：手机/读卡器里通常是 DCIM/日期 这种嵌套目录（1.6.0.78） */}
+                  <Button variant="light" onClick={() => folderPicker.current?.click()} loading={chosen !== null}>
+                    {t("backup.choosefolder")}
+                  </Button>
+                  <input
+                    ref={folderPicker}
+                    type="file"
+                    multiple
+                    hidden
+                    onChange={event => {
+                      chooseFiles(filesFromInput(event.currentTarget));
+                      event.currentTarget.value = "";
+                    }}
+                    {...{ webkitdirectory: "true", directory: "true" }}
+                    data-testid="backup-folder-input"
+                  />
                 </Group>
               </>
             ) : (

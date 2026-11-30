@@ -102,6 +102,7 @@ const overlay = {
     },
   },
   backup: {
+    choosefolder: "上传文件夹",
     title: "从相册备份",
     subtitle: "在这台手机上选照片，只上传新的",
     hint: "选择要备份的照片。每一张都会先和库里的比对，库里已有的不会重复上传。",

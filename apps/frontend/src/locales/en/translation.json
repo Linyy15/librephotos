@@ -54,7 +54,8 @@
     "folder": "Upload folder (optional)",
     "uploaded": "Uploaded {{done}} of {{total}}.",
     "uploadedSome": "Uploaded {{done}} of {{total}}; {{failed}} failed.",
-    "openphotos": "Open the library"
+    "openphotos": "Open the library",
+    "choosefolder": "Upload a folder"
   },
   "notices": {
     "offline": "You are offline",
