@@ -4797,5 +4797,15 @@
     "undatedtitle_other": "{{count}} files have no capture time",
     "undatedtext": "They sit in the timeline's undated group. Reading the files again fills in the dates and positions their metadata holds; dates, places and captions you set by hand stay.",
     "readmetadata": "Read the metadata"
+  },
+  "coverage": {
+    "title": "Metadata coverage",
+    "description": "What the files themselves carry, and therefore what the timeline, the map and the grids can show. Reading the metadata of the files again raises the first two rows.",
+    "what": "What",
+    "have": "Have",
+    "percent": "Share",
+    "dates": "Capture time",
+    "positions": "Position",
+    "thumbnails": "Thumbnail"
   }
 }

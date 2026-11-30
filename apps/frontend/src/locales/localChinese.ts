@@ -120,6 +120,16 @@ const overlay = {
     uploadedSome: "已上传 {{done}} / {{total}}，{{failed}} 张失败。",
     openphotos: "打开图库",
   },
+  coverage: {
+    title: "元数据覆盖率",
+    description: "这些是文件本身带的、时间和地图能用上的信息。重新读取文件的元数据，前两项会上升。",
+    what: "项目",
+    have: "已有",
+    percent: "比例",
+    dates: "拍摄时间",
+    positions: "位置",
+    thumbnails: "缩略图",
+  },
   libraryhealth: {
     undatedtitle_one: "{{count}} 个文件没有拍摄时间",
     undatedtitle_other: "{{count}} 个文件没有拍摄时间",
