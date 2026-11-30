@@ -22474,6 +22474,10 @@
           "trash": {
             "type": "integer",
             "description": "Items in the trash"
+          },
+          "unnamed_people": {
+            "type": "integer",
+            "description": "People the clustering named Unknown NN, waiting for a name (1.6.0.68)"
           }
         },
         "required": [
@@ -22482,6 +22486,7 @@
           "trash",
           "undated",
           "unlocated",
+          "unnamed_people",
           "videos",
           "without_thumbnail"
         ]

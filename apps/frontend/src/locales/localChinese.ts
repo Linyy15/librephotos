@@ -135,6 +135,7 @@ const overlay = {
     carddescription: "还有这些在等处理，右边是各自该去的地方。",
     rowundated: "没有拍摄时间",
     rowunlocated: "没有位置",
+    rowpeople: "还没有名字的人",
     rowduplicates: "待处理的重复组",
     rowtrash: "回收站里的项",
     open: "去处理",

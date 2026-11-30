@@ -18,7 +18,7 @@ import { SettingsCard } from "./SettingsCard";
 function RowAction({
   kind,
   count,
-}: Readonly<{ kind: "undated" | "unlocated" | "duplicates" | "trash"; count: number }>) {
+}: Readonly<{ kind: "undated" | "unlocated" | "duplicates" | "trash" | "people"; count: number }>) {
   const { t } = useTranslation();
   const recheck = useRecheckMetadataMutation();
   const queue = useJobQueue();
@@ -43,6 +43,12 @@ function RowAction({
           {t("libraryhealth.open", { count })}
         </Button>
       );
+    case "people":
+      return (
+        <Button component={Link} to="/album/name-people" size="compact-xs" variant="subtle">
+          {t("libraryhealth.open", { count })}
+        </Button>
+      );
     case "trash":
       return (
         <Button component={Link} to={TRASH_LINK} size="compact-xs" variant="subtle">
@@ -59,6 +65,7 @@ export function LibraryHealthCard() {
   const rows = [
     { key: "undated", label: t("libraryhealth.rowundated"), count: data.undated },
     { key: "unlocated", label: t("libraryhealth.rowunlocated"), count: data.unlocated },
+    { key: "people", label: t("libraryhealth.rowpeople"), count: data.unnamed_people },
     { key: "duplicates", label: t("libraryhealth.rowduplicates"), count: data.duplicates },
     { key: "trash", label: t("libraryhealth.rowtrash"), count: data.trash },
   ] as const;

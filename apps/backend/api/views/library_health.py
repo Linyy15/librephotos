@@ -16,7 +16,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.drf.request_user import request_user
-from api.models import Duplicate, Photo
+from api.models import Duplicate, Person, Photo
 from api.serializers.library_health import LibraryHealthResponse
 
 
@@ -44,6 +44,12 @@ class LibraryHealthView(APIView):
             .filter(review_status=Duplicate.ReviewStatus.PENDING)
             .count()
         )
+        unnamed = (
+            Person.objects.owned_by(user)
+            .filter(name__startswith="Unknown")
+            .exclude(name="Unknown person")
+            .count()
+        )
         payload = {
             "photos": counts["photos"] or 0,
             "videos": counts["videos"] or 0,
@@ -52,5 +58,6 @@ class LibraryHealthView(APIView):
             "without_thumbnail": counts["without_thumbnail"] or 0,
             "duplicates": duplicates,
             "trash": owned.filter(in_trashcan=True).count(),
+            "unnamed_people": unnamed,
         }
         return Response(payload)

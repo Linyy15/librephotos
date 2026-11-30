@@ -17,3 +17,6 @@ class LibraryHealthResponse(serializers.Serializer[None]):
         help_text="Duplicate groups still waiting for a decision"
     )
     trash = serializers.IntegerField(help_text="Items in the trash")
+    unnamed_people = serializers.IntegerField(
+        help_text="People the clustering named Unknown NN, waiting for a name (1.6.0.68)"
+    )

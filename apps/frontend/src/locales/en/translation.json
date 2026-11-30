@@ -4808,7 +4808,8 @@
     "rowtrash": "Items in the trash",
     "open_one": "Open",
     "open_other": "Open",
-    "undatedfootnote": "Reading the metadata fills in the dates and positions the files carry; nothing you set by hand changes."
+    "undatedfootnote": "Reading the metadata fills in the dates and positions the files carry; nothing you set by hand changes.",
+    "rowpeople": "People without a name"
   },
   "coverage": {
     "title": "Metadata coverage",

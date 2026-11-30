@@ -29,6 +29,7 @@ class LibraryHealthTest(TestCase):
                 "without_thumbnail": 0,
                 "duplicates": 0,
                 "trash": 0,
+                "unnamed_people": 0,
             },
             self.health(),
         )
