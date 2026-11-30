@@ -31,6 +31,7 @@ class LibraryHealthTest(TestCase):
                 "trash": 0,
                 "unnamed_people": 0,
                 "duplicate_bytes": 0,
+                "trash_bytes": 0,
             },
             self.health(),
         )

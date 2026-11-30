@@ -79,5 +79,11 @@ class LibraryHealthView(APIView):
             "trash": owned.filter(in_trashcan=True).count(),
             "unnamed_people": unnamed,
             "duplicate_bytes": freed_by_duplicates(pending),
+            "trash_bytes": int(
+                owned.filter(in_trashcan=True).aggregate(size=Sum("main_file__size"))[
+                    "size"
+                ]
+                or 0
+            ),
         }
         return Response(payload)

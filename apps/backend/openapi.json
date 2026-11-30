@@ -22475,6 +22475,10 @@
             "type": "integer",
             "description": "Items in the trash"
           },
+          "trash_bytes": {
+            "type": "integer",
+            "description": "Bytes the items in the trash still hold on disk (1.6.0.70)"
+          },
           "duplicate_bytes": {
             "type": "integer",
             "description": "Bytes the pending duplicate groups hold beyond one photo each (1.6.0.69)"
@@ -22489,6 +22493,7 @@
           "duplicates",
           "photos",
           "trash",
+          "trash_bytes",
           "undated",
           "unlocated",
           "unnamed_people",

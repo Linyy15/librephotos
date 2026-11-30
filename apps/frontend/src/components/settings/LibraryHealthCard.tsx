@@ -76,7 +76,13 @@ export function LibraryHealthCard() {
       }),
       count: data.duplicates,
     },
-    { key: "trash", label: t("libraryhealth.rowtrash"), count: data.trash },
+    {
+      key: "trash",
+      label: t("libraryhealth.rowtrashwithsize", {
+        size: formatFileSize(data.trash_bytes ?? 0, locale),
+      }),
+      count: data.trash,
+    },
   ] as const;
   if (rows.every(row => row.count === 0)) return null;
 

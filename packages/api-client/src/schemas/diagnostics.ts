@@ -75,5 +75,6 @@ export const LibraryHealth = z.object({
   trash: z.number(),
   unnamed_people: z.number(),
   duplicate_bytes: z.number().optional(),
+  trash_bytes: z.number().optional(),
 });
 export type LibraryHealth = z.infer<typeof LibraryHealth>;

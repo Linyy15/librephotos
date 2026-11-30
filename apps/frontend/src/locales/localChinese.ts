@@ -138,6 +138,7 @@ const overlay = {
     rowpeople: "还没有名字的人",
     rowduplicateswithsize: "待处理的重复（可回收 {{size}}）",
     rowduplicates: "待处理的重复组",
+    rowtrashwithsize: "回收站里的项（占用 {{size}}）",
     rowtrash: "回收站里的项",
     open: "去处理",
     undatedfootnote: "读取元数据会把文件里的拍摄时间和位置补进来；你手动设置的内容不会被改。",
