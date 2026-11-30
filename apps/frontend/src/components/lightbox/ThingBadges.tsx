@@ -21,6 +21,23 @@ type Props = Readonly<{
  * interface language and searches for the stored English word, which its
  * tooltip names when the two differ (search only knows the English words).
  */
+/** Words of a label, used to tell a label from a description. */
+const LABEL_MAX_WORDS = 3;
+
+/**
+ * The tagging model's labels among ``things`` (1.6.0.74).
+ *
+ * A description ("a girl in a red sweater ...") is not a label: it has no Chinese name, cannot
+ * be searched as a word, and pushed the real labels out of sight. Three words is the longest a
+ * label in the model's vocabulary gets ("christmas tree ornament").
+ */
+export function objectLabels(things: readonly string[]): string[] {
+  return things.filter(thing => {
+    const words = thing.trim().split(/\s+/).filter(Boolean);
+    return words.length > 0 && words.length <= LABEL_MAX_WORDS;
+  });
+}
+
 export function ThingBadges({ things, imageHash, isPublic, inCard }: Props) {
   const { t } = useTranslation();
   const thingLabel = useThingLabel();
@@ -36,7 +53,7 @@ export function ThingBadges({ things, imageHash, isPublic, inCard }: Props) {
         <SectionTitle>{t("things")}</SectionTitle>
       )}
       <Group gap="xs">
-        {things.map(thing => {
+        {objectLabels(things).map(thing => {
           const label = thingLabel(thing);
           const badgeProps = {
             color: "green",
