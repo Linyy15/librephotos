@@ -48,6 +48,7 @@ vi.mock("./ScanSettings", () => ({
   CONTROL_SPAN: { base: 12, sm: 4 },
   SkipPatternsSetting: () => null,
   MissingPhotosLimitSetting: () => null,
+  SettingLabel: () => null,
 }));
 
 beforeAll(() => {

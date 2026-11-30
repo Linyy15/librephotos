@@ -202,6 +202,19 @@ class JsonIntegerField(serializers.IntegerField):
         return super().to_internal_value(data)
 
 
+class JsonFloatField(serializers.FloatField):
+    """A JSON number that may be any float (a cache size in GB, 1.6.0.61).
+
+    ``JsonFractionField`` demands 0 to 1; this one takes the range its ``min_value``
+    and ``max_value`` allow and refuses a string, as the other Json fields do.
+    """
+
+    def to_internal_value(self, data: object) -> float:
+        if not isinstance(data, int | float) or isinstance(data, bool):
+            self.fail("invalid")
+        return super().to_internal_value(data)
+
+
 class JsonFractionField(serializers.FloatField):
     """A JSON number from 0 to 1: ``"0.5"``, ``true`` or ``1.5`` are a 400.
 

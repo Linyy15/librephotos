@@ -399,6 +399,19 @@ CONSTANCE_ADDITIONAL_FIELDS = {
     ],
 }
 CONSTANCE_CONFIG = {
+    # The video cache (1.6.0.61): how large it may grow, and how much free
+    # space it always leaves on its volume. The environment variables keep
+    # their meaning as the defaults; the Site Settings page stores a value.
+    "TRANSCODE_CACHE_MAX_GB": (
+        env_float("TRANSCODE_CACHE_MAX_GB", 10.0),
+        "How large the video transcode cache may grow, in GB (0 turns it off)",
+        float,
+    ),
+    "TRANSCODE_CACHE_MIN_FREE_GB": (
+        env_float("TRANSCODE_CACHE_MIN_FREE_GB", 2.0),
+        "Free space the cache always leaves on its volume, in GB",
+        float,
+    ),
     "ALLOW_REGISTRATION": (False, "Publicly allow user registration", bool),
     "ALLOW_UPLOAD": (
         # A blank ALLOW_UPLOAD has always meant "on", like leaving it unset.

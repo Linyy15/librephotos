@@ -37,7 +37,9 @@ import time
 from collections.abc import Callable
 from typing import IO, TYPE_CHECKING
 
+from constance import config as site_config
 from django.conf import settings
+from django.db import OperationalError, ProgrammingError
 
 from api.runtime import binaries
 from api.video import color
@@ -80,12 +82,29 @@ def _root() -> str:
     return getattr(settings, "TRANSCODE_CACHE_ROOT", "") or ""
 
 
+def _site_value(key: str, fallback_key: str, default: float) -> float:
+    """What the Site Settings page stores, else the environment (1.6.0.61)."""
+    try:
+        stored = site_config._backend.mget([key]).get(key)
+    except OperationalError, ProgrammingError:  # no table yet (a first migrate)
+        stored = None
+    if stored is not None:
+        return float(stored)
+    return float(getattr(settings, fallback_key, default))
+
+
 def _max_bytes() -> float:
-    return float(getattr(settings, "TRANSCODE_CACHE_MAX_GB", 0)) * BYTES_PER_GB
+    return (
+        _site_value("TRANSCODE_CACHE_MAX_GB", "TRANSCODE_CACHE_MAX_GB", 0)
+        * BYTES_PER_GB
+    )
 
 
 def _min_free_bytes() -> float:
-    return float(getattr(settings, "TRANSCODE_CACHE_MIN_FREE_GB", 0)) * BYTES_PER_GB
+    return (
+        _site_value("TRANSCODE_CACHE_MIN_FREE_GB", "TRANSCODE_CACHE_MIN_FREE_GB", 0)
+        * BYTES_PER_GB
+    )
 
 
 def _max_concurrent() -> int:

@@ -31073,6 +31073,16 @@
             "type": "number",
             "format": "double"
           },
+          "transcode_cache_max_gb": {
+            "type": "number",
+            "format": "double",
+            "description": "How large the video cache may grow, in GB (0 turns it off)"
+          },
+          "transcode_cache_min_free_gb": {
+            "type": "number",
+            "format": "double",
+            "description": "Free space the cache always leaves on its volume, in GB"
+          },
           "trash_retention_days": {
             "type": "integer",
             "description": "Days a photo stays in the trash before the daily cleanup deletes it and its files; 0 means never. Sent to everyone: the trash page says when a photo goes."
@@ -31202,6 +31212,8 @@
           "support_prompts_enabled",
           "tagging_model",
           "things_available",
+          "transcode_cache_max_gb",
+          "transcode_cache_min_free_gb",
           "trash_retention_days",
           "whats_new_enabled"
         ]
@@ -31253,6 +31265,20 @@
             "maximum": 1.0,
             "minimum": 0.0,
             "description": "Largest share of a user's photos a scan may flag missing at once (0 to 1); 1 turns the check off."
+          },
+          "transcode_cache_max_gb": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000,
+            "minimum": 0,
+            "description": "How large the video cache may grow, in GB (0 turns it off)"
+          },
+          "transcode_cache_min_free_gb": {
+            "type": "number",
+            "format": "double",
+            "maximum": 10000,
+            "minimum": 0,
+            "description": "Free space the cache always leaves on its volume, in GB"
           },
           "trash_retention_days": {
             "type": "integer",

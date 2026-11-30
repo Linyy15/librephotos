@@ -69,11 +69,6 @@ def run_backup() -> str:
     )
 
 
-def schedule_exists() -> bool:
-    """Whether the daily backup is already scheduled."""
-    return Schedule.objects.filter(func=DAILY_BACKUP_TASK).exists()
-
-
 def ensure_daily_schedule() -> bool:
     """Make sure the daily backup is scheduled; whether it was added (1.6.0.60).
 

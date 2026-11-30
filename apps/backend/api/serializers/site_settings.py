@@ -12,6 +12,7 @@ from api.directory_watcher.scan_schedule import (
 )
 from api.drf.params import (
     JsonBooleanField,
+    JsonFloatField,
     JsonFractionField,
     JsonIntegerField,
     JsonStringField,
@@ -87,6 +88,18 @@ class SiteSettingsRequest(serializers.Serializer[None]):
         required=False,
         help_text="Largest share of a user's photos a scan may flag missing at once"
         " (0 to 1); 1 turns the check off.",
+    )
+    transcode_cache_max_gb = JsonFloatField(
+        required=False,
+        min_value=0,
+        max_value=10000,
+        help_text="How large the video cache may grow, in GB (0 turns it off)",
+    )
+    transcode_cache_min_free_gb = JsonFloatField(
+        required=False,
+        min_value=0,
+        max_value=10000,
+        help_text="Free space the cache always leaves on its volume, in GB",
     )
     trash_retention_days = JsonIntegerField(
         required=False,
@@ -382,6 +395,12 @@ class SiteSettingsSerializer(serializers.Serializer[None]):
     nextcloud_enabled = serializers.BooleanField()
     auto_create_user_directory = serializers.BooleanField()
     scan_missing_max_fraction = serializers.FloatField()
+    transcode_cache_max_gb = serializers.FloatField(
+        help_text="How large the video cache may grow, in GB (0 turns it off)"
+    )
+    transcode_cache_min_free_gb = serializers.FloatField(
+        help_text="Free space the cache always leaves on its volume, in GB"
+    )
     trash_retention_days = serializers.IntegerField(
         help_text="Days a photo stays in the trash before the daily cleanup deletes"
         " it and its files; 0 means never. Sent to everyone: the trash page says"

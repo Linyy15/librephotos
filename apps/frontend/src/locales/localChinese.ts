@@ -238,6 +238,11 @@ const overlay = {
   mediafilter: { title: "媒体类型", photos: "仅照片", videos: "仅视频" },
   phototile: { filesize: "文件大小 {{size}}" },
   sitesettings: {
+    headercachemax: "视频缓存上限",
+    cachemax: "转码后的视频最多占多少空间；满了会先删最旧的。0 表示关闭缓存。",
+    headercachefree: "保留的可用空间",
+    cachefree: "缓存始终给磁盘留出的空余，避免扫描或上传因为磁盘满而失败。",
+    cacheunit: "GB",
     updatecheck_local:
       "本地定制版 {{current}}：官方更新检查已关闭，不会下载官方版本覆盖本地改动。新版本请手动覆盖安装。",
   },
