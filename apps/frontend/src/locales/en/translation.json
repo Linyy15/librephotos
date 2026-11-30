@@ -2563,7 +2563,10 @@
     "openPhotos_one": "Open {{count}} photo",
     "openPhotos_other": "Open {{count}} photos",
     "openPhoto": "Open this photo",
-    "mapHeight": "Map height"
+    "mapHeight": "Map height",
+    "emptytitle": "No photo carries a position yet",
+    "emptytext": "The map draws photos where they were taken, so it needs a position in the file. Read the metadata again (a phone video often carries one), or set a place on selected photos from the library: select them, then More → Set location.",
+    "emptyread": "Read the metadata"
   },
   "thingalbum": {
     "showingthings": "Showing {{number}} things",

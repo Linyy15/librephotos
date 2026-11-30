@@ -26,6 +26,7 @@ import { PageHeader } from "../../../components/PageHeader";
 import { AddPlaceButton } from "../../../components/places/AddPlaceButton";
 import { PlaceAlbumGrid } from "../../../components/places/PlaceAlbumGrid";
 import { boxAround } from "../../../components/places/placeGeometry";
+import { PlacesEmptyMapHint } from "../../../components/places/PlacesEmptyMapHint";
 import { PlacesMapSection } from "../../../components/places/PlacesMapSection";
 import { validatePlacesSearch } from "../../../components/places/placesSearch";
 import { PlacesYearProvider } from "../../../components/places/placesYear";
@@ -159,6 +160,9 @@ function AlbumPlace({ height = 0 }: Props) {
         />
       ) : (
         <>
+          <Box px={PAGE_GUTTER_PX} pb={4}>
+            <PlacesEmptyMapHint show={!mapsDisabled && (mapPoints?.photo_count ?? 0) === 0} />
+          </Box>
           {/* Inset like the header above it, rather than pulled into the menu's edge */}
           <Box px={PAGE_GUTTER_PX} pb={4}>
             <PlacesYearProvider year={year}>
