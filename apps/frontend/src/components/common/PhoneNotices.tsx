@@ -1,9 +1,12 @@
 /**
- * Two small honesty notes for the phone (1.6.0.53).
+ * Two small honesty notes for the phone (1.6.0.53, offline check fixed in 1.6.0.72).
  *
- * Offline: the app is useless without the server, so say so instead of showing
- * a spinner. Not installed: a phone browser hides the way to the home screen,
- * and installing is what makes the share target and the full-screen app work.
+ * Offline: the app is useless without the server, so say so instead of showing a spinner —
+ * but only when the server is really unreachable. `navigator.onLine` alone lies often on a
+ * phone (a VPN, a captive portal, or Chrome's own state while the page loads fine), so it is
+ * only a hint: the site-settings request that the app already makes is the proof.
+ *
+ * Not installed: a phone browser hides the way to the home screen.
  */
 import { Notification, Stack } from "@mantine/core";
 import { useMediaQuery, useNetwork } from "@mantine/hooks";
@@ -11,6 +14,7 @@ import { IconCloudOff, IconDeviceMobile } from "@tabler/icons-react";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { useGetSettingsQuery } from "../../api_client/settings/hooks";
 import { STORAGE_KEYS, useStoredState } from "../../util/storage";
 
 const STORED = z.boolean();
@@ -35,16 +39,20 @@ export function PhoneNotices() {
   const isPhone = useMediaQuery("(max-width: 36em)");
   const standalone = useStandalone();
   const { online } = useNetwork();
+  const settings = useGetSettingsQuery();
   const [dismissed, setDismissed] = useStoredState(STORAGE_KEYS.installHintDismissed, STORED, false);
 
+  // The browser says offline, and the one request every page makes failed as well: then it is
+  // offline. Either half alone is not enough (1.6.0.72).
+  const offline = !online && settings.isError;
   const showInstall = isPhone && !standalone && !dismissed;
 
-  if (online && !showInstall) {
+  if (!offline && !showInstall) {
     return null;
   }
   return (
     <Stack gap={6} px="xs" pt="xs">
-      {!online && (
+      {offline && (
         <Notification
           icon={<IconCloudOff size={18} />}
           color="orange"
