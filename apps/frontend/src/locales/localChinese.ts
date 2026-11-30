@@ -102,6 +102,9 @@ const overlay = {
     },
   },
   backup: {
+    capturehint: "在手机上这两个按钮会直接打开相机，拍完/录完立刻进上传队列。",
+    capturephoto: "拍一张照片",
+    capturevideo: "录一段视频",
     choosefolder: "上传文件夹",
     title: "从相册备份",
     subtitle: "在这台手机上选照片，只上传新的",

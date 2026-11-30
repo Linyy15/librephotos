@@ -14,6 +14,7 @@ import { useFetchUserAlbumsQuery } from "../../api_client/albums/hooks";
 import { useCurrentUserSelfDetailsQuery } from "../../api_client/user/hooks/useCurrentUserSelfDetailsQuery";
 import { PageBody } from "../PageBody";
 import { PageHeader } from "../PageHeader";
+import { CaptureButtons } from "./CaptureButtons";
 import { filesFromInput } from "./droppedFiles";
 import type { PreflightProgress, PreflightResult } from "./preflight";
 import { preflight } from "./preflight";
@@ -131,6 +132,9 @@ export function BackupPageContent() {
                     value={progress && progress.total > 0 ? (progress.done / progress.total) * 100 : 0}
                   />
                 )}
+                <Group mt="md">
+                  <CaptureButtons onFiles={chooseFiles} disabled={chosen !== null} />
+                </Group>
                 <Group mt="md">
                   <Button onClick={() => picker.current?.click()} loading={chosen !== null}>
                     {t("backup.choose")}
