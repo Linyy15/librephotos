@@ -206,7 +206,7 @@ class ServerExitTest(SimpleTestCase):
             self.serve(None)
 
     def test_it_reaches_the_message_box(self):
-        def run_server(*args):
+        def run_server(*args, **kwargs):
             self.serve(in_use())
 
         with (

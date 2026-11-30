@@ -87,7 +87,9 @@ class PhotoMapPointsViewTest(TestCase):
         response = self.client.get(self.URL)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"points": [[*MUNICH, 1]], "photo_count": 1, "years": []})
+        self.assertEqual(
+            response.json(), {"points": [[*MUNICH, 1]], "photo_count": 1, "years": []}
+        )
 
     def test_anonymous_is_refused(self):
         self.assertEqual(APIClient().get(self.URL).status_code, 401)

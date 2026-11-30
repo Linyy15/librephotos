@@ -44,6 +44,7 @@ import os
 import re
 import socket
 import socketserver
+import ssl
 import sys
 import threading
 from collections.abc import Callable, Iterable, Sequence
@@ -449,12 +450,18 @@ class StartupPage(ThreadingHTTPServer):
         current_phase: Callable[[], Phase],
         serve_frontend: bool = False,
         version: str | None = None,
+        tls: tuple[str, str] | None = None,
     ) -> None:
         self.current_phase = current_phase
         self.serve_frontend = serve_frontend
         self.version = clean_version(version)
         self.address_family = _address_family(*address)
+        self.tls = tls
         super().__init__(address, _Handler)
+        if tls is not None:
+            # Wrap the listening socket: every accepted connection is then a TLS
+            # one, so the page answers https from the first byte (1.6.0.62).
+            self.socket = _tls_context(*tls).wrap_socket(self.socket, server_side=True)
 
     def server_bind(self) -> None:
         # HTTPServer's own also looks up the host's FQDN, which can hang on a
@@ -544,16 +551,25 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(result.body)
 
 
+def _tls_context(cert: str, key: str) -> ssl.SSLContext:
+    """The server context of a certificate and its key (1.6.0.62)."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert, key)
+    return context
+
+
 def serve_in_thread(
     host: str,
     port: int,
     current_phase: Callable[[], Phase],
     serve_frontend: bool = False,
     version: str | None = None,
+    *,
+    tls: tuple[str, str] | None = None,
 ) -> StartupPage:
     """Start the placeholder in a daemon thread; ``stop()`` it to free the port.
     Raises OSError when the port cannot be bound."""
-    server = StartupPage((host, port), current_phase, serve_frontend, version)
+    server = StartupPage((host, port), current_phase, serve_frontend, version, tls)
     threading.Thread(
         target=server.serve_forever,
         kwargs={"poll_interval": 0.2},

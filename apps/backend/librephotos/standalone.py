@@ -992,12 +992,30 @@ def _set_console_title(title: str) -> None:
         ctypes.windll.kernel32.SetConsoleTitleW(title)
 
 
+def _tls_files(cert: str | None, key: str | None) -> tuple[str, str] | None:
+    """The certificate and key to serve HTTPS with, or None for HTTP (1.6.0.62).
+
+    A pair is required: a certificate without its key cannot start, and the
+    error says so before the port is taken.
+    """
+    if cert is None and key is None:
+        return None
+    if cert is None or key is None:
+        raise SystemExit("--tls-cert and --tls-key go together.")
+    for path in (cert, key):
+        if not os.path.exists(path):
+            raise SystemExit(f"{path} does not exist.")
+    return cert, key
+
+
 def run_server(
     host: str,
     port: int,
     open_browser: bool,
     tray: bool = True,
     startup: Startup | None = None,
+    *,
+    tls: tuple[str, str] | None = None,
 ) -> None:
     """migrate, start the sidecars, the job cluster and the API server.
 
@@ -1019,11 +1037,14 @@ def run_server(
 
     startup = startup or Startup()
     shown_host = "localhost" if host in ("0.0.0.0", "::") else host
-    url = f"http://{shown_host}:{port}/"
+    # A certificate makes the same port an HTTPS one (1.6.0.62); the LAN
+    # keeps HTTP unless the user asks for the certificate there too.
+    scheme = "https" if tls is not None else "http"
+    url = f"{scheme}://{shown_host}:{port}/"
     # 1.6.0.20: the LAN addresses to advertise in the tray when bound to the LAN.
     from librephotos import lan
 
-    lan_urls = lan.lan_urls(port) if lan.binds_lan(host) else []
+    lan_urls = lan.lan_urls(port, scheme) if lan.binds_lan(host) else []
     data_dir = os.environ["BASE_DATA"]
     # Held until this process ends; the OS drops it then, however it ends.
     lock = instance_lock.acquire(data_dir, url)
@@ -1074,6 +1095,8 @@ def run_server(
             port=port,
             log_level="info",
             workers=1,
+            ssl_certfile=None if tls is None else tls[0],
+            ssl_keyfile=None if tls is None else tls[1],
         )
     )
     cluster = subprocess.Popen(child_command("manage", "qcluster", role="jobs"))
@@ -1312,6 +1335,17 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--port", type=int, default=DEFAULT_PORT)
     run.add_argument("--no-browser", action="store_true")
     run.add_argument(
+        "--tls-cert",
+        metavar="FILE",
+        help="serve HTTPS with this certificate (needs --tls-key)",
+    )
+    run.add_argument(
+        "--tls-key",
+        metavar="FILE",
+        help="the private key of --tls-cert",
+    )
+
+    run.add_argument(
         "--no-tray", action="store_true", help="no icon in the notification area"
     )
 
@@ -1382,9 +1416,15 @@ def main(argv: list[str] | None = None) -> None:
             # startup child processes inherit it. Phones POST from a LAN origin.
             from librephotos import lan
 
-            lan.configure(args.host, args.port)
+            tls = _tls_files(args.tls_cert, args.tls_key)
+            lan.configure(args.host, args.port, "https" if tls else "http")
             run_server(
-                args.host, args.port, not args.no_browser, not args.no_tray, startup
+                args.host,
+                args.port,
+                not args.no_browser,
+                not args.no_tray,
+                startup,
+                tls=tls,
             )
         except StartupCancelledError:
             print("LibrePhotos was quit while it was starting", flush=True)

@@ -84,16 +84,16 @@ def _default_route_address() -> str | None:
         sock.close()
 
 
-def lan_urls(port: int) -> list[str]:
-    """``http://<ip>:<port>`` for each LAN address, primary first."""
-    return [f"http://{ip}:{port}" for ip in lan_ipv4_addresses()]
+def lan_urls(port: int, scheme: str = "http") -> list[str]:
+    """``scheme://<ip>:<port>`` for each LAN address, primary first (1.6.0.62)."""
+    return [f"{scheme}://{ip}:{port}" for ip in lan_ipv4_addresses()]
 
 
 def _is_loopback_host(host: str) -> bool:
     return host in ("127.0.0.1", "localhost", "::1", "[::1]")
 
 
-def trusted_origins(host: str | None, port: int) -> list[str]:
+def trusted_origins(host: str | None, port: int, scheme: str = "http") -> list[str]:
     """Every origin Django should trust for CSRF, de-duplicated, order stable.
 
     Loopback on the actual port always (the local browser); LAN origins when
@@ -101,12 +101,14 @@ def trusted_origins(host: str | None, port: int) -> list[str]:
     specific non-loopback host adds itself); anything the user already set in
     CSRF_TRUSTED_ORIGINS is kept at the end so a manual override is never lost.
     """
-    origins: list[str] = [f"http://{name}:{port}" for name in DEFAULT_TRUSTED_LOOPBACK]
+    origins: list[str] = [
+        f"{scheme}://{name}:{port}" for name in DEFAULT_TRUSTED_LOOPBACK
+    ]
     if host and not _is_loopback_host(host):
         if binds_lan(host):
-            origins.extend(lan_urls(port))
+            origins.extend(lan_urls(port, scheme))
         else:
-            origins.append(f"http://{host}:{port}")
+            origins.append(f"{scheme}://{host}:{port}")
     for raw in env_list("CSRF_TRUSTED_ORIGINS"):
         extra = raw.strip()
         if extra and extra not in origins:
@@ -115,13 +117,13 @@ def trusted_origins(host: str | None, port: int) -> list[str]:
     return list(dict.fromkeys(origins))
 
 
-def configure(host: str | None, port: int) -> list[str]:
+def configure(host: str | None, port: int, scheme: str = "http") -> list[str]:
     """Set CSRF_TRUSTED_ORIGINS in the environment before Django imports it.
 
     Returns the list that was written, for logging and the tray. Safe to call
     repeatedly: each call recomputes from the current environment. Must run
     before ``django.setup()`` and before any child that imports the settings.
     """
-    origins = trusted_origins(host, port)
+    origins = trusted_origins(host, port, scheme)
     os.environ["CSRF_TRUSTED_ORIGINS"] = ",".join(origins)
     return origins
