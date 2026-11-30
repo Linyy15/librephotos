@@ -120,6 +120,12 @@ const overlay = {
     uploadedSome: "已上传 {{done}} / {{total}}，{{failed}} 张失败。",
     openphotos: "打开图库",
   },
+  videolength: {
+    any: "不限时长",
+    one: "1 分钟以上",
+    five: "5 分钟以上",
+    ten: "10 分钟以上",
+  },
   coverage: {
     title: "元数据覆盖率",
     description: "这些是文件本身带的、时间和地图能用上的信息。重新读取文件的元数据，前两项会上升。",

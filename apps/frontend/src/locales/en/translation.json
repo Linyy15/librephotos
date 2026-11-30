@@ -4821,5 +4821,11 @@
     "dates": "Capture time",
     "positions": "Position",
     "thumbnails": "Thumbnail"
+  },
+  "videolength": {
+    "any": "Any length",
+    "one": "1 min or longer",
+    "five": "5 min or longer",
+    "ten": "10 min or longer"
   }
 }

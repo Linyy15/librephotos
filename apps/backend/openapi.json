@@ -632,6 +632,24 @@
           },
           {
             "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
+          },
+          {
+            "in": "query",
             "name": "order",
             "schema": {
               "enum": [
@@ -841,6 +859,24 @@
               "type": "string"
             },
             "description": "all, photos or videos"
+          },
+          {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
           },
           {
             "in": "query",
@@ -3007,6 +3043,24 @@
           },
           {
             "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
+          },
+          {
+            "in": "query",
             "name": "order",
             "schema": {
               "enum": [
@@ -3226,6 +3280,24 @@
               "type": "string"
             },
             "description": "all, photos or videos"
+          },
+          {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
           },
           {
             "in": "query",
@@ -3457,6 +3529,24 @@
               "type": "string"
             },
             "description": "all, photos or videos"
+          },
+          {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
           },
           {
             "in": "query",
@@ -10304,6 +10394,24 @@
             "description": "Only screenshots (false: no screenshots)"
           },
           {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -10383,6 +10491,24 @@
               "type": "boolean"
             },
             "description": "Only screenshots (false: no screenshots)"
+          },
+          {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
           },
           {
             "name": "page",
@@ -10473,6 +10599,24 @@
               "type": "boolean"
             },
             "description": "Only screenshots (false: no screenshots)"
+          },
+          {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
           },
           {
             "name": "page",
@@ -10641,6 +10785,24 @@
               "type": "boolean"
             },
             "description": "Only screenshots (false: no screenshots)"
+          },
+          {
+            "in": "query",
+            "name": "min_height",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only photos and videos at least this tall, in pixels (1.6.0.73)"
+          },
+          {
+            "in": "query",
+            "name": "min_video_seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only videos at least this long, in seconds (1.6.0.73)"
           },
           {
             "in": "query",

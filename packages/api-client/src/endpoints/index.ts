@@ -129,6 +129,10 @@ export type DateAlbumFilter = {
   libraries?: boolean;
   /** Oldest day first instead of newest (#2712); the undated day stays last. */
   order?: S.PhotoOrder;
+  /** Only videos at least this long, in seconds (1.6.0.73). */
+  min_video_seconds?: number;
+  /** Only photos and videos at least this tall, in pixels (1.6.0.73). */
+  min_height?: number;
 };
 
 /** Map a Photoset onto the backend's boolean date-album filter params. */
@@ -171,6 +175,8 @@ function dateAlbumParams(filter: DateAlbumFilter) {
     libraries: filter.libraries ? "true" : undefined,
     // Only when it differs from what every server does, so an older server reads the same request.
     order: filter.order === "oldest" ? "oldest" : undefined,
+    min_video_seconds: filter.min_video_seconds,
+    min_height: filter.min_height,
   };
 }
 

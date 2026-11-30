@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFetchDateAlbumQuery, useFetchDateAlbumsQuery } from "../../api_client/albums/hooks";
 import { useListFailure } from "../../components/common/useListFailure";
+import { DurationChips } from "../../components/photolist/DurationChips";
 import { NO_PHOTO_GROUP } from "../../components/photolist/photoGroup";
 import { PhotoListView } from "../../components/photolist/PhotoListView";
 import type { EmptyStateConfig, PigVisibleGroup } from "../../components/photolist/PhotoListView";
@@ -21,8 +22,13 @@ export const Route = createFileRoute("/_protected/videos")({
 function OnlyVideos() {
   const { t } = useTranslation();
   const [photosFlat, setPhotosFlat] = useState<PigPhoto[]>([]);
+  // 时长筛选（1.6.0.73）：0 表示不限，其余是秒数。
+  const [minSeconds, setMinSeconds] = useState(0);
 
-  const photosQuery = useFetchDateAlbumsQuery({ photosetType: Photoset.VIDEOS });
+  const photosQuery = useFetchDateAlbumsQuery({
+    photosetType: Photoset.VIDEOS,
+    minVideoSeconds: minSeconds === 0 ? undefined : minSeconds,
+  });
   const { data: photosGroupedByDate, isLoading } = photosQuery;
   const listFailure = useListFailure(photosQuery);
 
@@ -69,6 +75,7 @@ function OnlyVideos() {
       emptyStateConfig={emptyStateConfig}
       error={listFailure}
       photosetQuery={{ video: true }}
+      filterBar={<DurationChips value={minSeconds} onChange={setMinSeconds} />}
     />
   );
 }

@@ -295,6 +295,16 @@ class PhotoMediaQuery(serializers.Serializer[None]):
         help_text="Only screenshots (false: no screenshots)"
     )
     is_document = TristateFlagField(help_text="Only documents (false: no documents)")
+    min_video_seconds = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Only videos at least this long, in seconds (1.6.0.73)",
+    )
+    min_height = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Only photos and videos at least this tall, in pixels (1.6.0.73)",
+    )
 
 
 # The two unpaginated photo lists answer one object around their rows; these
