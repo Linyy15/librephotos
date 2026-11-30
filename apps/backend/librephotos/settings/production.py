@@ -407,6 +407,12 @@ CONSTANCE_CONFIG = {
         "How large the video transcode cache may grow, in GB (0 turns it off)",
         float,
     ),
+    # 只允许本机、局域网与隧道来源访问；公网直连被 403 拒绝（1.6.0.83）。
+    "ACCESS_LOCAL_ONLY": (
+        env_flag("ACCESS_LOCAL_ONLY", False),
+        "Answer only this machine, the home network and the tunnel (100.64.0.0/10)",
+        bool,
+    ),
     "TRANSCODE_CACHE_MIN_FREE_GB": (
         env_float("TRANSCODE_CACHE_MIN_FREE_GB", 2.0),
         "Free space the cache always leaves on its volume, in GB",
@@ -799,6 +805,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Required by allauth (>=0.56): rebuilds request state for the account flow.
     "allauth.account.middleware.AccountMiddleware",
+    # 只允许本机、局域网与隧道来源（1.6.0.83，默认关闭）
+    "api.accounts.local_only.LocalOnlyGate",
 ]
 
 # allauth adds its authentication backend alongside the default ModelBackend so
