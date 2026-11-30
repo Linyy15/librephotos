@@ -3695,6 +3695,55 @@
         }
       }
     },
+    "/api/db-backup/export/": {
+      "post": {
+        "operationId": "api_db_backup_export_create",
+        "description": "Copy a backup into a folder the user names: a USB drive, another disk.\n\nStaff only, like the backups themselves: the file holds every user's data. The daily\nbackup stays on this machine, which is worth nothing the day the disk fails, so this is\nthe step that takes it somewhere else.",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportBackupRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportBackupRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportBackupRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportBackupResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/deduplicate-faces/": {
       "post": {
         "operationId": "api_deduplicate_faces_create",
@@ -21257,6 +21306,48 @@
           "excluded_folders",
           "folders",
           "outside_count"
+        ]
+      },
+      "ExportBackupRequestRequest": {
+        "type": "object",
+        "description": "Where to put the copy, and which backup (the newest when absent).",
+        "properties": {
+          "target_dir": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An existing folder the backup is copied into, such as a USB drive"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The backup file to copy; the newest one when left out"
+          }
+        },
+        "required": [
+          "target_dir"
+        ]
+      },
+      "ExportBackupResponse": {
+        "type": "object",
+        "description": "Where the copy went.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "What was copied, for the page to show"
+          },
+          "path": {
+            "type": "string",
+            "description": "The full path of the copy"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "description": "How big the copy is"
+          }
+        },
+        "required": [
+          "message",
+          "path",
+          "size_bytes"
         ]
       },
       "FaceBoxPixels": {

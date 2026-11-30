@@ -4827,5 +4827,10 @@
     "one": "1 min or longer",
     "five": "5 min or longer",
     "ten": "10 min or longer"
+  },
+  "databasebackup": {
+    "exportlabel": "Copy the newest backup to",
+    "exporthint": "An existing folder, such as a USB drive: the daily backup stays on this machine otherwise.",
+    "exportbutton": "Copy it there"
   }
 }

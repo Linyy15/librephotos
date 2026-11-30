@@ -1595,6 +1595,20 @@ export async function fetchLibraryHealth(client: ApiClient): Promise<S.LibraryHe
   return parseResponse(S.LibraryHealth, res, "library health");
 }
 
+/* ---- backup export (1.6.0.75) --------------------------------------------- */
+
+/** Copy a backup into a folder of the user's, such as a USB drive. */
+export async function exportDatabaseBackup(
+  client: ApiClient,
+  targetDir: string,
+  name?: string
+): Promise<S.ExportBackupResponse> {
+  const res = await client.post<unknown>("/db-backup/export/", {
+    body: { target_dir: targetDir, name },
+  });
+  return parseResponse(S.ExportBackupResponse, res, "the backup copy");
+}
+
 /* ---- access (1.6.0.63) ---------------------------------------------------- */
 
 /** Where this install answers: the LAN and tunnel addresses, and the scheme. */

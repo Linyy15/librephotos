@@ -103,6 +103,7 @@ vi.mock("../../api_client/admin/hooks", () => ({
   }),
   useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
   useBackupDatabaseMutation: () => ({ mutate: () => {}, isPending: false }),
+  useExportDatabaseBackupMutation: () => ({ mutate: () => {}, isPending: false }),
 }));
 vi.mock("../../api_client/user/hooks", () => ({
   useFetchUserListQuery: () => stubs.userList,

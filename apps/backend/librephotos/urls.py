@@ -579,6 +579,11 @@ urlpatterns = [
     path("api/access/", access.AccessView.as_view(), name="access"),
     path("api/db-backup/", db_backup.DatabaseBackupView.as_view(), name="db_backup"),
     path(
+        "api/db-backup/export/",
+        db_backup.DatabaseBackupExportView.as_view(),
+        name="db_backup_export",
+    ),
+    path(
         "api/photos/rescan-metadata/",
         scan_triggers.RescanLibraryMetadataView.as_view(),
         name="photos_rescan_metadata",

@@ -126,6 +126,11 @@ const overlay = {
     five: "5 分钟以上",
     ten: "10 分钟以上",
   },
+  databasebackup: {
+    exportlabel: "把最新的备份复制到",
+    exporthint: "填一个已存在的文件夹（U 盘、另一块盘都行）。不复制的话，每日备份只留在本机——硬盘坏的那天就用不上了。",
+    exportbutton: "复制过去",
+  },
   coverage: {
     title: "元数据覆盖率",
     description: "这些是文件本身带的、时间和地图能用上的信息。重新读取文件的元数据，前两项会上升。",

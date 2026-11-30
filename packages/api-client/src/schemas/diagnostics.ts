@@ -78,3 +78,11 @@ export const LibraryHealth = z.object({
   trash_bytes: z.number().optional(),
 });
 export type LibraryHealth = z.infer<typeof LibraryHealth>;
+
+/** `POST /db-backup/export/` (1.6.0.75): where the copy of a backup went. */
+export const ExportBackupResponse = z.object({
+  message: z.string(),
+  path: z.string(),
+  size_bytes: z.number(),
+});
+export type ExportBackupResponse = z.infer<typeof ExportBackupResponse>;

@@ -18,3 +18,12 @@ export const useBackupDatabaseMutation = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: backupKeys.all }),
   });
 };
+
+/**
+ * Copy a backup to a folder the user types (1.6.0.75). The daily backup stays on this
+ * machine; this is the one that leaves it.
+ */
+export const useExportDatabaseBackupMutation = () =>
+  useMutation({
+    mutationFn: (targetDir: string) => endpoints.exportDatabaseBackup(apiClient, targetDir),
+  });
