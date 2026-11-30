@@ -4799,7 +4799,16 @@
     "undatedtitle_one": "{{count}} file has no capture time",
     "undatedtitle_other": "{{count}} files have no capture time",
     "undatedtext": "They sit in the timeline's undated group. Reading the files again fills in the dates and positions their metadata holds; dates, places and captions you set by hand stay.",
-    "readmetadata": "Read the metadata"
+    "readmetadata": "Read the metadata",
+    "cardtitle": "Library check-up",
+    "carddescription": "What is still waiting for a decision, and the page that takes each one.",
+    "rowundated": "Without a capture time",
+    "rowunlocated": "Without a position",
+    "rowduplicates": "Duplicate groups to review",
+    "rowtrash": "Items in the trash",
+    "open_one": "Open",
+    "open_other": "Open",
+    "undatedfootnote": "Reading the metadata fills in the dates and positions the files carry; nothing you set by hand changes."
   },
   "coverage": {
     "title": "Metadata coverage",

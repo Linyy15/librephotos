@@ -29,6 +29,7 @@ import { JobQueueBusyNotice } from "./JobQueueBusyNotice";
 import classes from "./Library.module.css";
 import { LibraryActions } from "./LibraryActions";
 import { LibraryHealthBanner } from "./LibraryHealthBanner";
+import { LibraryHealthCard } from "./LibraryHealthCard";
 import { MetadataCoverageCard } from "./MetadataCoverageCard";
 import { MissingPhotosBadge } from "./MissingPhotosBadge";
 import { NextcloudSettings } from "./NextcloudSettings";
@@ -165,6 +166,7 @@ export function Library() {
         {/* Database backups (1.6.0.60): rendered for staff only, inside the card */}
         <DatabaseBackupCard />
         <MetadataCoverageCard />
+        <LibraryHealthCard />
         <AccessCard />
         <ProcessingStatusCard busyReason={busyReason} uploadOnly={!hasScanDirectory} />
         <SettingsCard>

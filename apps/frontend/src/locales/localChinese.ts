@@ -131,6 +131,14 @@ const overlay = {
     thumbnails: "缩略图",
   },
   libraryhealth: {
+    cardtitle: "库体检",
+    carddescription: "还有这些在等处理，右边是各自该去的地方。",
+    rowundated: "没有拍摄时间",
+    rowunlocated: "没有位置",
+    rowduplicates: "待处理的重复组",
+    rowtrash: "回收站里的项",
+    open: "去处理",
+    undatedfootnote: "读取元数据会把文件里的拍摄时间和位置补进来；你手动设置的内容不会被改。",
     undatedtitle_one: "{{count}} 个文件没有拍摄时间",
     undatedtitle_other: "{{count}} 个文件没有拍摄时间",
     undatedtext:
