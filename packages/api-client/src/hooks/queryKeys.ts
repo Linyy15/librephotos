@@ -561,6 +561,7 @@ export const transcodeCacheKeys = {
 const integrityRoot = ["integrity"] as const;
 const backupRoot = ["dbBackup"] as const;
 const accessRoot = ["access"] as const;
+const libraryHealthRoot = ["libraryHealth"] as const;
 
 /** The library's integrity report (1.6.0.41). */
 export const integrityKeys = {
@@ -578,4 +579,10 @@ export const backupKeys = {
 export const accessKeys = {
   all: accessRoot,
   info: () => [...accessRoot, "info"] as const,
+};
+
+/** The counts the Library page acts on (1.6.0.64). */
+export const libraryHealthKeys = {
+  all: libraryHealthRoot,
+  counts: () => [...libraryHealthRoot, "counts"] as const,
 };

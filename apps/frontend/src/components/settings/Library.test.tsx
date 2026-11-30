@@ -91,6 +91,10 @@ vi.mock("../../api_client/user/hooks", () => ({
   useUpdateUserMutation: () => ({ mutate: mocks.mutate, isPending: false }),
 }));
 vi.mock("../../api_client/admin/hooks", () => ({
+  useLibraryHealthQuery: () => ({
+    data: { photos: 0, videos: 0, undated: 0, unlocated: 0, without_thumbnail: 0, duplicates: 0, trash: 0 },
+  }),
+  useRecheckMetadataMutation: () => ({ mutate: () => {}, isPending: false }),
   useAccessInfoQuery: () => ({
     data: { scheme: "http", host: "192.168.1.22:8000", is_secure: false, lan_urls: [], tunnel_urls: [] },
   }),

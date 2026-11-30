@@ -259,6 +259,7 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   LocalFileAction: { schema: S.LocalFileAction, components: ["LocalFileActionResponse"] },
   DatabaseBackupResponse: { schema: S.DatabaseBackupResponse, components: ["DatabaseBackupResponse"] },
   AccessInfo: { schema: S.AccessInfo, components: ["AccessResponse"] },
+  LibraryHealth: { schema: S.LibraryHealth, components: ["LibraryHealthResponse"] },
   DuplicatePreview: { schema: S.DuplicatePreview, components: ["DuplicatePreviewResponse"] },
   IntegrityEntry: { schema: S.IntegrityEntry, components: ["IntegrityEntry"] },
   TranscodeCacheCleared: { schema: S.TranscodeCacheCleared, components: ["TranscodeCacheCleared"] },

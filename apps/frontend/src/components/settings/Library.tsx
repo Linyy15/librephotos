@@ -28,6 +28,7 @@ import { DatabaseBackupCard } from "./DatabaseBackupCard";
 import { JobQueueBusyNotice } from "./JobQueueBusyNotice";
 import classes from "./Library.module.css";
 import { LibraryActions } from "./LibraryActions";
+import { LibraryHealthBanner } from "./LibraryHealthBanner";
 import { MissingPhotosBadge } from "./MissingPhotosBadge";
 import { NextcloudSettings } from "./NextcloudSettings";
 import { ProcessingStatusCard } from "./ProcessingStatusCard";
@@ -157,6 +158,7 @@ export function Library() {
       }
     >
       <Stack>
+        <LibraryHealthBanner />
         <CountStats />
         <LibraryFoldersCard user={userSelfDetails} isAdmin={isAdmin} />
         {/* Database backups (1.6.0.60): rendered for staff only, inside the card */}

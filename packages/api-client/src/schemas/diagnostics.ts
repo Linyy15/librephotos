@@ -63,3 +63,15 @@ export const AccessInfo = z.object({
   tunnel_urls: z.array(z.string()),
 });
 export type AccessInfo = z.infer<typeof AccessInfo>;
+
+/** `GET /library-health/` (1.6.0.64): what is still waiting for a decision. */
+export const LibraryHealth = z.object({
+  photos: z.number(),
+  videos: z.number(),
+  undated: z.number(),
+  unlocated: z.number(),
+  without_thumbnail: z.number(),
+  duplicates: z.number(),
+  trash: z.number(),
+});
+export type LibraryHealth = z.infer<typeof LibraryHealth>;

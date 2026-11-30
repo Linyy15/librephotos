@@ -1581,6 +1581,14 @@ export async function openPhotoFileExternally(client: ApiClient, photoId: string
   const res = await client.post<unknown>(`/photos/${photoId}/open/`, {});
   return parseResponse(S.LocalFileAction, res, "open photo file");
 }
+/* ---- library health (1.6.0.64) -------------------------------------------- */
+
+/** What is still waiting for a decision in this library: undated, unlocated, duplicates. */
+export async function fetchLibraryHealth(client: ApiClient): Promise<S.LibraryHealth> {
+  const res = await client.get<unknown>("/library-health/");
+  return parseResponse(S.LibraryHealth, res, "library health");
+}
+
 /* ---- access (1.6.0.63) ---------------------------------------------------- */
 
 /** Where this install answers: the LAN and tunnel addresses, and the scheme. */

@@ -120,6 +120,13 @@ const overlay = {
     uploadedSome: "已上传 {{done}} / {{total}}，{{failed}} 张失败。",
     openphotos: "打开图库",
   },
+  libraryhealth: {
+    undatedtitle_one: "{{count}} 个文件没有拍摄时间",
+    undatedtitle_other: "{{count}} 个文件没有拍摄时间",
+    undatedtext:
+      "它们都排在时间线的「无日期」组里。把文件再读一遍，能把元数据里的拍摄时间与位置读出来；你手动设置的日期、地点和说明不会被覆盖。",
+    readmetadata: "读取元数据",
+  },
   notices: {
     offline: "当前离线",
     offlinetext: "照片来自这台电脑，连接恢复前什么都加载不出来。",

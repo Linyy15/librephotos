@@ -4791,5 +4791,11 @@
     "You_can_only_edit_your_own_comments": "You can only edit your own comments",
     "You_cannot_add_photos_to_this_album": "You cannot add photos to this album",
     "You_cannot_remove_photos_from_this_album": "You cannot remove photos from this album"
+  },
+  "libraryhealth": {
+    "undatedtitle_one": "{{count}} file has no capture time",
+    "undatedtitle_other": "{{count}} files have no capture time",
+    "undatedtext": "They sit in the timeline's undated group. Reading the files again fills in the dates and positions their metadata holds; dates, places and captions you set by hand stay.",
+    "readmetadata": "Read the metadata"
   }
 }

@@ -6381,6 +6381,35 @@
         }
       }
     },
+    "/api/library-health/": {
+      "get": {
+        "operationId": "api_library_health_retrieve",
+        "description": "How much of the library is still waiting for someone to act on it.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryHealthResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/library-shares/": {
       "get": {
         "operationId": "api_library_shares_list",
@@ -22412,6 +22441,49 @@
           "location",
           "originals",
           "people"
+        ]
+      },
+      "LibraryHealthResponse": {
+        "type": "object",
+        "description": "The counts the Library page offers to fix.",
+        "properties": {
+          "photos": {
+            "type": "integer",
+            "description": "Photos and videos in the library"
+          },
+          "videos": {
+            "type": "integer",
+            "description": "How many of them are videos"
+          },
+          "undated": {
+            "type": "integer",
+            "description": "Without a capture time: they sit in the timeline's undated group"
+          },
+          "unlocated": {
+            "type": "integer",
+            "description": "Without a position"
+          },
+          "without_thumbnail": {
+            "type": "integer",
+            "description": "Without a thumbnail"
+          },
+          "duplicates": {
+            "type": "integer",
+            "description": "Duplicate groups still waiting for a decision"
+          },
+          "trash": {
+            "type": "integer",
+            "description": "Items in the trash"
+          }
+        },
+        "required": [
+          "duplicates",
+          "photos",
+          "trash",
+          "undated",
+          "unlocated",
+          "videos",
+          "without_thumbnail"
         ]
       },
       "LibraryShare": {
