@@ -31470,6 +31470,10 @@
           "allow_upload": {
             "type": "boolean"
           },
+          "access_local_only": {
+            "type": "boolean",
+            "description": "Answer only this machine, the home network and the tunnel (1.6.0.84)"
+          },
           "skip_patterns": {
             "type": "string"
           },
@@ -31635,6 +31639,7 @@
           }
         },
         "required": [
+          "access_local_only",
           "allow_registration",
           "allow_upload",
           "auto_create_user_directory",
@@ -31676,6 +31681,9 @@
             "type": "boolean"
           },
           "allow_upload": {
+            "type": "boolean"
+          },
+          "access_local_only": {
             "type": "boolean"
           },
           "skip_patterns": {

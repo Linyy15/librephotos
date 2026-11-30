@@ -41,7 +41,12 @@ vi.mock("../api_client/auth", () => ({
 vi.mock("../api_client/jobs", () => ({ useScanPhotosMutation: () => stubs.noopMutation }));
 // One object, as React Query hands back the same data until it changes: a new one per render
 // would put the wizard's switches back on every render.
-const SITE_SETTINGS = { allow_registration: false, allow_upload: false, email_configured: false };
+const SITE_SETTINGS = {
+  allow_registration: false,
+  allow_upload: false,
+  access_local_only: false,
+  email_configured: false,
+};
 vi.mock("../api_client/settings", () => ({
   useGetSettingsQuery: () => ({ data: SITE_SETTINGS }),
 }));

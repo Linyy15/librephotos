@@ -84,6 +84,7 @@ vi.mock("../../api_client/jobs/hooks", () => ({
 vi.mock("../../api_client/photos/hooks", () => ({ useDeleteMissingPhotosMutation: () => noopMutation }));
 vi.mock("../../api_client/settings/hooks", () => ({
   useGetSettingsQuery: () => ({ data: mocks.settings }),
+  useUpdateSettingsMutation: () => ({ mutate: () => {}, isPending: false }),
 }));
 vi.mock("../../api_client/stats/hooks", () => ({ useFetchCountStatsQuery: () => ({ data: undefined }) }));
 vi.mock("../../api_client/user/hooks", () => ({

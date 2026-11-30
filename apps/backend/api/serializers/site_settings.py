@@ -69,6 +69,7 @@ class SiteSettingsRequest(serializers.Serializer[None]):
 
     allow_registration = JsonBooleanField(required=False)
     allow_upload = JsonBooleanField(required=False)
+    access_local_only = JsonBooleanField(required=False)
     skip_patterns = JsonStringField(required=False)
     map_api_provider = JsonStringField(required=False)
     map_api_key = JsonStringField(required=False)
@@ -370,6 +371,9 @@ class SiteSettingsSerializer(serializers.Serializer[None]):
 
     allow_registration = serializers.BooleanField()
     allow_upload = serializers.BooleanField()
+    access_local_only = serializers.BooleanField(
+        help_text="Answer only this machine, the home network and the tunnel (1.6.0.84)"
+    )
     skip_patterns = serializers.CharField()
     heavyweight_process = serializers.IntegerField()
     map_api_provider = serializers.CharField()

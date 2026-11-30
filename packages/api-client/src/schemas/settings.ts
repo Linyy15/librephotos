@@ -66,6 +66,8 @@ export type SiteSsoProvider = z.infer<typeof SiteSsoProvider>;
 export const SiteSettings = z.object({
   allow_registration: z.boolean(),
   allow_upload: z.boolean(),
+  /** Answer only this machine, the home network and the tunnel (1.6.0.84). */
+  access_local_only: z.boolean(),
   skip_patterns: z.string(),
   map_api_key: z.string(),
   map_api_provider: z.string(),

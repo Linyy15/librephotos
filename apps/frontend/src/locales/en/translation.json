@@ -4845,5 +4845,11 @@
     "videosonly": "Videos only",
     "next": "Another batch",
     "empty": "Nothing to draw from: the library has no items, or all of them were just shown."
+  },
+  "accesslimit": {
+    "title": "Who may reach this library",
+    "description": "With this on, only this computer, the home network and the tunnel (100.64.0.0/10: Tailscale, WireGuard) are answered. A caller from the internet is refused with a reason.",
+    "switch": "Only this machine, the home network and the tunnel",
+    "note": "There is no second password in this build, so leave this on unless a reverse proxy in front asks for its own login."
   }
 }

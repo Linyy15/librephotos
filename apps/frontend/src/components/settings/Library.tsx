@@ -24,6 +24,7 @@ import { ModalUserEdit } from "../modals/ModalUserEdit";
 import { PageHeader } from "../PageHeader";
 import { SettingsPageFrame } from "../SettingsPageFrame";
 import { AccessCard } from "./AccessCard";
+import { AccessLimitSetting } from "./AccessLimitSetting";
 import { DatabaseBackupCard } from "./DatabaseBackupCard";
 import { JobQueueBusyNotice } from "./JobQueueBusyNotice";
 import classes from "./Library.module.css";
@@ -168,6 +169,7 @@ export function Library() {
         <MetadataCoverageCard />
         <LibraryHealthCard />
         <AccessCard />
+        <AccessLimitSetting />
         <ProcessingStatusCard busyReason={busyReason} uploadOnly={!hasScanDirectory} />
         <SettingsCard>
           <Stack>
