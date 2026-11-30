@@ -79,7 +79,11 @@ const gridKind = <K extends PhotoGridKind>(kind: K) => [...gridRoot, kind] as co
  * them with `invalidateQueries({ queryKey: photoGridKeys.all })`, and a new grid added here is
  * covered by construction.
  */
+const photoGridRoot = ["photoGrid"] as const;
+
 export const photoGridKeys = {
+  roam: (exclude: readonly string[], videosOnly: boolean) =>
+    [...photoGridRoot, "roam", videosOnly, ...exclude] as const,
   all: gridRoot,
   /** Every query of one grid kind, all ids and filters. */
   kind: gridKind,

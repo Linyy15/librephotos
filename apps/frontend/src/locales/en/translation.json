@@ -817,6 +817,7 @@
     "screenshots": "Screenshots",
     "documents": "Documents",
     "albums": "Albums",
+    "roam": "Roam",
     "memories": "Memories",
     "people": "People",
     "places": "Places",
@@ -1277,6 +1278,7 @@
       "categories": "Categories",
       "similarphotos": "Similar photos",
       "albums": "Albums",
+      "roam": "Roam",
       "editdatetime": "Edit date and time",
       "withouttimestamp": "Without timestamp",
       "invalidtimestamp": "Invalid timestamp",
@@ -4832,5 +4834,12 @@
     "exportlabel": "Copy the newest backup to",
     "exporthint": "An existing folder, such as a USB drive: the daily backup stays on this machine otherwise.",
     "exportbutton": "Copy it there"
+  },
+  "roam": {
+    "title": "Roam",
+    "description": "Five at random from the library, videos or all. Show another batch when you are done with these; the last 50 you saw are skipped.",
+    "videosonly": "Videos only",
+    "next": "Another batch",
+    "empty": "Nothing to draw from: the library has no items, or all of them were just shown."
   }
 }

@@ -28,6 +28,7 @@ import { Route as ProtectedNotimestampRouteImport } from './routes/_protected/no
 import { Route as ProtectedPhotosRouteImport } from './routes/_protected/photos'
 import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
 import { Route as ProtectedRecentRouteImport } from './routes/_protected/recent'
+import { Route as ProtectedRoamRouteImport } from './routes/_protected/roam'
 import { Route as ProtectedScreenshotsRouteImport } from './routes/_protected/screenshots'
 import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedShareTargetRouteImport } from './routes/_protected/share-target'
@@ -185,6 +186,11 @@ const ProtectedProfileRoute = ProtectedProfileRouteImport.update({
 const ProtectedRecentRoute = ProtectedRecentRouteImport.update({
   id: '/recent',
   path: '/recent',
+  getParentRoute: () => ProtectedRouteRoute,
+} as any)
+const ProtectedRoamRoute = ProtectedRoamRouteImport.update({
+  id: '/roam',
+  path: '/roam',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
 const ProtectedScreenshotsRoute = ProtectedScreenshotsRouteImport.update({
@@ -499,6 +505,7 @@ export interface FileRoutesByFullPath {
   '/photos': typeof ProtectedPhotosRoute
   '/profile': typeof ProtectedProfileRoute
   '/recent': typeof ProtectedRecentRoute
+  '/roam': typeof ProtectedRoamRoute
   '/screenshots': typeof ProtectedScreenshotsRoute
   '/settings': typeof ProtectedSettingsRoute
   '/share-target': typeof ProtectedShareTargetRoute
@@ -572,6 +579,7 @@ export interface FileRoutesByTo {
   '/photos': typeof ProtectedPhotosRoute
   '/profile': typeof ProtectedProfileRoute
   '/recent': typeof ProtectedRecentRoute
+  '/roam': typeof ProtectedRoamRoute
   '/screenshots': typeof ProtectedScreenshotsRoute
   '/settings': typeof ProtectedSettingsRoute
   '/share-target': typeof ProtectedShareTargetRoute
@@ -650,6 +658,7 @@ export interface FileRoutesById {
   '/_protected/photos': typeof ProtectedPhotosRoute
   '/_protected/profile': typeof ProtectedProfileRoute
   '/_protected/recent': typeof ProtectedRecentRoute
+  '/_protected/roam': typeof ProtectedRoamRoute
   '/_protected/screenshots': typeof ProtectedScreenshotsRoute
   '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/share-target': typeof ProtectedShareTargetRoute
@@ -729,6 +738,7 @@ export interface FileRouteTypes {
     | '/photos'
     | '/profile'
     | '/recent'
+    | '/roam'
     | '/screenshots'
     | '/settings'
     | '/share-target'
@@ -802,6 +812,7 @@ export interface FileRouteTypes {
     | '/photos'
     | '/profile'
     | '/recent'
+    | '/roam'
     | '/screenshots'
     | '/settings'
     | '/share-target'
@@ -879,6 +890,7 @@ export interface FileRouteTypes {
     | '/_protected/photos'
     | '/_protected/profile'
     | '/_protected/recent'
+    | '/_protected/roam'
     | '/_protected/screenshots'
     | '/_protected/settings'
     | '/_protected/share-target'
@@ -1092,6 +1104,13 @@ declare module '@tanstack/react-router' {
       path: '/recent'
       fullPath: '/recent'
       preLoaderRoute: typeof ProtectedRecentRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
+    '/_protected/roam': {
+      id: '/_protected/roam'
+      path: '/roam'
+      fullPath: '/roam'
+      preLoaderRoute: typeof ProtectedRoamRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
     '/_protected/screenshots': {
@@ -1508,6 +1527,7 @@ interface ProtectedRouteRouteChildren {
   ProtectedPhotosRoute: typeof ProtectedPhotosRoute
   ProtectedProfileRoute: typeof ProtectedProfileRoute
   ProtectedRecentRoute: typeof ProtectedRecentRoute
+  ProtectedRoamRoute: typeof ProtectedRoamRoute
   ProtectedScreenshotsRoute: typeof ProtectedScreenshotsRoute
   ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedShareTargetRoute: typeof ProtectedShareTargetRoute
@@ -1573,6 +1593,7 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedPhotosRoute: ProtectedPhotosRoute,
   ProtectedProfileRoute: ProtectedProfileRoute,
   ProtectedRecentRoute: ProtectedRecentRoute,
+  ProtectedRoamRoute: ProtectedRoamRoute,
   ProtectedScreenshotsRoute: ProtectedScreenshotsRoute,
   ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedShareTargetRoute: ProtectedShareTargetRoute,

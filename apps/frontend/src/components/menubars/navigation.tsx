@@ -2,6 +2,7 @@ import type { MantineColor } from "@mantine/core";
 import type { Icon } from "@tabler/icons-react";
 import {
   IconAlbum as Album,
+  IconArrowsShuffle as ArrowsShuffle,
   IconLock as Lock,
   IconPhoto as Photo,
   IconTrash as Trash,
@@ -74,6 +75,14 @@ export function getNavigationItems(t: TFunction<"translation", undefined>, isAut
     },
     // The face dashboard belongs to People, which is under Albums
     { label: t("sidemenu.albums"), link: "/album", icon: Album, color: "blue", activePrefixes: ["/album", "/faces"] },
+    {
+      label: t("sidemenu.roam"),
+      link: "/roam",
+      icon: ArrowsShuffle,
+      color: "grape",
+      activePrefixes: ["/roam"],
+      phone: false,
+    },
     {
       label: t("sidemenu.sharing"),
       link: "/sharing",

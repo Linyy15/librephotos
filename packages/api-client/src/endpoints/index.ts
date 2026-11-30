@@ -1587,6 +1587,23 @@ export async function openPhotoFileExternally(client: ApiClient, photoId: string
   const res = await client.post<unknown>(`/photos/${photoId}/open/`, {});
   return parseResponse(S.LocalFileAction, res, "open photo file");
 }
+/* ---- roam (1.6.0.77) ------------------------------------------------------- */
+
+/** A few photos at random, skipping the ids the page already showed (1.6.0.77). */
+export async function fetchRoamPhotos(
+  client: ApiClient,
+  options: { count?: number; videosOnly?: boolean; exclude?: readonly string[] } = {}
+): Promise<S.PigPhoto[]> {
+  const res = await client.get<unknown>(
+    `/photos/roam/${buildQuery({
+      count: options.count,
+      videos_only: options.videosOnly ? "true" : undefined,
+      exclude: options.exclude,
+    })}`
+  );
+  return parseResponse(z.array(S.PigPhoto), res, "roam photos");
+}
+
 /* ---- library health (1.6.0.64) -------------------------------------------- */
 
 /** What is still waiting for a decision in this library: undated, unlocated, duplicates. */
