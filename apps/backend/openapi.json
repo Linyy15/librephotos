@@ -11252,6 +11252,48 @@
         }
       }
     },
+    "/api/photos/roam/": {
+      "get": {
+        "operationId": "api_photos_roam_list",
+        "description": "A few photos at random from the caller's library.\n\n``exclude`` carries the ids the page already showed, so the next batch is new ones.\n``videos_only`` keeps it to what this library mostly holds.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "count",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "How many to draw (default 5)"
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PhotoSummary"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/photos/searchlist/": {
       "get": {
         "operationId": "api_photos_searchlist_list",

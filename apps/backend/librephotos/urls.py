@@ -99,6 +99,7 @@ from api.views import (
     public_albums,
     public_photos,
     rewind,
+    roam,
     scan_triggers,
     search,
     server_info,
@@ -576,6 +577,7 @@ urlpatterns = [
         library_health.LibraryHealthView.as_view(),
         name="library_health",
     ),
+    path("api/photos/roam/", roam.PhotoRoamView.as_view(), name="photo_roam"),
     path("api/access/", access.AccessView.as_view(), name="access"),
     path("api/db-backup/", db_backup.DatabaseBackupView.as_view(), name="db_backup"),
     path(

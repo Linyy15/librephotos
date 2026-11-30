@@ -11,6 +11,7 @@ from rest_framework import serializers
 
 from api.albums.member_grants import NOTHING
 from api.drf.params import (
+    ClampedIntegerField,
     JsonBooleanField,
     JsonIntegerField,
     JsonStringField,
@@ -279,6 +280,24 @@ class GroupedPhotosSerializer(serializers.ModelSerializer):
     def get_items(self, obj: PhotosGroupedByDate) -> list[dict[str, Any]]:
         summary = shared_serializer(self, PhotoSummarySerializer)
         return [summary.to_representation(photo) for photo in obj.photos]
+
+
+class PhotoRoamQuery(serializers.Serializer[None]):
+    """What ``/api/photos/roam/`` takes (1.6.0.77): how many, what kind, and what to skip."""
+
+    count = ClampedIntegerField(
+        default=5,
+        lowest=1,
+        highest=20,
+        help_text="How many photos to draw (1.6.0.77)",
+    )
+    videos_only = serializers.BooleanField(default=False, help_text="Draw only videos")
+    exclude = serializers.ListField(
+        child=serializers.UUIDField(),
+        default=list,
+        allow_empty=True,
+        help_text="Ids the page already showed, so the next batch is new",
+    )
 
 
 class PhotoMediaQuery(serializers.Serializer[None]):
