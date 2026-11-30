@@ -642,6 +642,36 @@ def seen_only_as_public(user: User | None, photos: QuerySet[Photo]) -> bool:
     return not photos.filter(reached).exists()
 
 
+def with_photo_detail_relations(queryset: QuerySet[Photo]) -> QuerySet[Photo]:
+    """Load everything ``PhotoSerializer`` reads, in a constant number of queries.
+
+    The serializer reads the owner, thumbnail, main file, caption, search row,
+    metadata, OCR row, stacks, faces and files of every photo it renders. A
+    detail lookup joins them; a list page has rows, so it loads them in one
+    prefetch per relation instead of one query per row (which was 14 a row).
+    """
+    return queryset.select_related(
+        "owner",
+        "thumbnail",
+        "main_file",
+        "caption_instance",
+        "search_instance",
+        "metadata",
+        "ocr",
+    ).prefetch_related(
+        "stacks",
+        Prefetch(
+            "faces",
+            # By id: the order the unprefetched relation came back in.
+            queryset=Face.objects.select_related(
+                "person", "cluster_person", "classification_person"
+            ).order_by("id"),
+        ),
+        "files",
+        "main_file__embedded_media",
+    )
+
+
 class PhotoViewSet(
     # Every verb ModelViewSet gave it; trimming them to what the clients call
     # is a change of its own (#2328 only made them explicit).
@@ -774,8 +804,9 @@ class PhotoViewSet(
         if self.action == "list":
             # Its search runs over file paths, tags, people's names, captions
             # and places: of the requester's own photos only, never of a
-            # photo they can merely read.
-            return own.prefetch_related("stacks").order_by("-exif_timestamp")
+            # photo they can merely read. The list renders the detail
+            # serializer, so it loads what that reads once for the page.
+            return with_photo_detail_relations(own).order_by("-exif_timestamp")
         # The photos of the albums the requester owns or is a member of
         # (#464) and of the people shared with them (#668); PhotoSerializer
         # redacts them by those rules.
@@ -797,30 +828,7 @@ class PhotoViewSet(
         Postgres ~70 ms to plan for a 1 ms query. This way the detail costs
         8 queries instead of one per relation (and three per face).
         """
-        return (
-            Photo.objects.select_related(
-                "owner",
-                "thumbnail",
-                "main_file",
-                "caption_instance",
-                "search_instance",
-                "metadata",
-                "ocr",
-            )
-            .prefetch_related(
-                "stacks",
-                Prefetch(
-                    "faces",
-                    # By id: the order the unprefetched relation came back in.
-                    queryset=Face.objects.select_related(
-                        "person", "cluster_person", "classification_person"
-                    ).order_by("id"),
-                ),
-                "files",
-                "main_file__embedded_media",
-            )
-            .get(pk=photo.pk)
-        )
+        return with_photo_detail_relations(Photo.objects.all()).get(pk=photo.pk)
 
     def retrieve(self, *args: Any, **kwargs: Any) -> Response:
         return super().retrieve(*args, **kwargs)

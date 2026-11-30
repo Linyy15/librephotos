@@ -157,6 +157,14 @@ const overlay = {
     errordescription: "图库完整性报告没能加载，请稍后再试。",
   },
   settings: {
+    databasebackup: "数据库备份",
+    databasebackupdescription:
+      "相册、人物名字、评分、说明和你的修改都存在这一个数据库文件里。每天会自动备份一份到数据目录旁的「备份」文件夹，超过保留份数时删掉最旧的。",
+    databasebackupnone: "还没有备份。",
+    databasebackupwhen: "时间",
+    databasebackupsize: "大小",
+    databasebackupbutton: "立即备份",
+    databasebackupran: "备份完成。",
     metadata: "元数据",
     rescanmetadata: "重新读取文件的元数据",
     rescanmetadatadescription:

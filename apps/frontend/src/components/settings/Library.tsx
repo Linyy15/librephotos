@@ -23,6 +23,7 @@ import { LibraryFoldersCard } from "../libraryfolders/LibraryFoldersCard";
 import { ModalUserEdit } from "../modals/ModalUserEdit";
 import { PageHeader } from "../PageHeader";
 import { SettingsPageFrame } from "../SettingsPageFrame";
+import { DatabaseBackupCard } from "./DatabaseBackupCard";
 import { JobQueueBusyNotice } from "./JobQueueBusyNotice";
 import classes from "./Library.module.css";
 import { LibraryActions } from "./LibraryActions";
@@ -157,6 +158,8 @@ export function Library() {
       <Stack>
         <CountStats />
         <LibraryFoldersCard user={userSelfDetails} isAdmin={isAdmin} />
+        {/* Database backups (1.6.0.60): rendered for staff only, inside the card */}
+        <DatabaseBackupCard />
         <ProcessingStatusCard busyReason={busyReason} uploadOnly={!hasScanDirectory} />
         <SettingsCard>
           <Stack>

@@ -63,6 +63,7 @@ from api.views import (
     dataviz,
     date_rules,
     days,
+    db_backup,
     disk_usage,
     duplicates,
     email_config,
@@ -568,6 +569,7 @@ urlpatterns = [
         scan_triggers.ReapplyDateRulesView.as_view(),
         name="photos_reapply_date_rules",
     ),
+    path("api/db-backup/", db_backup.DatabaseBackupView.as_view(), name="db_backup"),
     path(
         "api/photos/rescan-metadata/",
         scan_triggers.RescanLibraryMetadataView.as_view(),

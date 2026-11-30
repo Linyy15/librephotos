@@ -45,7 +45,7 @@ class MapPointsTest(TestCase):
 
         result = map_points(Photo.visible.owned_by(self.user))
 
-        self.assertEqual(result, {"points": [], "photo_count": 0})
+        self.assertEqual(result, {"points": [], "photo_count": 0, "years": []})
 
 
 class InBoundsTest(TestCase):
@@ -87,7 +87,7 @@ class PhotoMapPointsViewTest(TestCase):
         response = self.client.get(self.URL)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"points": [[*MUNICH, 1]], "photo_count": 1})
+        self.assertEqual(response.json(), {"points": [[*MUNICH, 1]], "photo_count": 1, "years": []})
 
     def test_anonymous_is_refused(self):
         self.assertEqual(APIClient().get(self.URL).status_code, 401)

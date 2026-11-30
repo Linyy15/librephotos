@@ -93,6 +93,10 @@ vi.mock("../../api_client/photos/hooks", () => ({ useDeleteMissingPhotosMutation
 vi.mock("../../api_client/settings/hooks", () => ({ useGetSettingsQuery: () => stubs.siteSettings }));
 vi.mock("../../api_client/stats/hooks", () => ({ useFetchCountStatsQuery: () => stubs.countStats }));
 vi.mock("../../api_client/albums/hooks", () => ({ useFetchDateAlbumsQuery: () => ({ data: [] }) }));
+vi.mock("../../api_client/admin/hooks", () => ({
+  useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
+  useBackupDatabaseMutation: () => ({ mutate: () => {}, isPending: false }),
+}));
 vi.mock("../../api_client/user/hooks", () => ({
   useFetchUserListQuery: () => stubs.userList,
   useUpdateUserMutation: () => stubs.noopMutation,

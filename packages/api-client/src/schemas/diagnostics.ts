@@ -40,3 +40,16 @@ export const MediaDiagnostics = z.object({
   remedies: z.array(z.string()),
 });
 export type MediaDiagnostics = z.infer<typeof MediaDiagnostics>;
+
+/** `GET/POST /db-backup/` (1.6.0.60): the SQLite backups of this install, newest first. */
+export const DatabaseBackupResponse = z.object({
+  message: z.string(),
+  backups: z.array(
+    z.object({
+      name: z.string(),
+      size_bytes: z.number(),
+      created_at: z.string(),
+    })
+  ),
+});
+export type DatabaseBackupResponse = z.infer<typeof DatabaseBackupResponse>;

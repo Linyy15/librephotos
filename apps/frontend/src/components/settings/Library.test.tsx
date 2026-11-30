@@ -90,6 +90,10 @@ vi.mock("../../api_client/user/hooks", () => ({
   useFetchUserListQuery: () => ({ data: [] }),
   useUpdateUserMutation: () => ({ mutate: mocks.mutate, isPending: false }),
 }));
+vi.mock("../../api_client/admin/hooks", () => ({
+  useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
+  useBackupDatabaseMutation: () => ({ mutate: vi.fn<(options?: object) => void>(), isPending: false }),
+}));
 vi.mock("../../api_client/user/hooks/useCurrentUserSelfDetailsQuery", () => ({
   useCurrentUserSelfDetailsQuery: () => ({ data: mocks.user }),
 }));

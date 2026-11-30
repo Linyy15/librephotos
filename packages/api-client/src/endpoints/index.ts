@@ -1581,6 +1581,19 @@ export async function openPhotoFileExternally(client: ApiClient, photoId: string
   const res = await client.post<unknown>(`/photos/${photoId}/open/`, {});
   return parseResponse(S.LocalFileAction, res, "open photo file");
 }
+/* ---- database backups (1.6.0.60) ---------------------------------------- */
+
+/** The SQLite backups this install holds; reading it also schedules the daily one. */
+export async function fetchDatabaseBackups(client: ApiClient): Promise<S.DatabaseBackupResponse> {
+  const res = await client.get<unknown>("/db-backup/");
+  return parseResponse(S.DatabaseBackupResponse, res, "database backups");
+}
+
+/** Back up the database now, and read back what the run said and what exists. */
+export async function runDatabaseBackup(client: ApiClient): Promise<S.DatabaseBackupResponse> {
+  const res = await client.post<unknown>("/db-backup/", {});
+  return parseResponse(S.DatabaseBackupResponse, res, "database backup");
+}
 /* ---- library integrity ------------------------------------------------- */
 
 /** What is missing from the library, as the database knows it (1.6.0.41). */

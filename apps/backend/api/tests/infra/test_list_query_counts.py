@@ -442,9 +442,10 @@ NOT_MEASURED = {
     "api/services/": "a constant list of sidecar names (SERVICES), no database rows",
     "api/photos/": (
         "PhotoViewSet.list renders the detail serializer and no client calls it "
-        "(list() is marked unused); it asks the similarity sidecar once per "
-        "photo, which no prefetch removes. Removing the verb is the verb "
-        "trimming #2328 left open, not a query-count fix"
+        "(list() is marked unused). Its rows still read a grant and a metadata "
+        "row each (1.6.0.59 measured 12 queries for 2 rows, 30 for 8), so it "
+        "grows with the page; removing the verb is the verb trimming #2328 left "
+        "open, not a query-count fix"
     ),
 }
 

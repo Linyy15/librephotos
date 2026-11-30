@@ -3520,6 +3520,62 @@
         }
       }
     },
+    "/api/db-backup/": {
+      "get": {
+        "operationId": "api_db_backup_retrieve",
+        "description": "The SQLite backups of this install, and one made now.\n\nStaff only: a backup is a copy of every user's data. Reading it also makes\nsure the daily backup is scheduled, so an install that was never looked at\nstill gets one. Nothing to back up (PostgreSQL, or no database file yet)\nsays so in ``message`` instead of failing.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseBackupResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "api_db_backup_create",
+        "description": "The SQLite backups of this install, and one made now.\n\nStaff only: a backup is a copy of every user's data. Reading it also makes\nsure the daily backup is scheduled, so an install that was never looked at\nstill gets one. Nothing to back up (PostgreSQL, or no database file yet)\nsays so in ``message`` instead of failing.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseBackupResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/deduplicate-faces/": {
       "post": {
         "operationId": "api_deduplicate_faces_create",
@@ -18433,6 +18489,30 @@
         "type": "string",
         "description": "* `off` - off\n* `hourly` - hourly\n* `daily` - daily\n* `custom` - custom"
       },
+      "BackupFile": {
+        "type": "object",
+        "description": "One backup on disk.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Its file name, in the backup folder"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "description": "Its size on disk"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was written"
+          }
+        },
+        "required": [
+          "created_at",
+          "name",
+          "size_bytes"
+        ]
+      },
       "BlankEnum": {
         "enum": [
           ""
@@ -19007,6 +19087,27 @@
         "required": [
           "password",
           "username"
+        ]
+      },
+      "DatabaseBackupResponse": {
+        "type": "object",
+        "description": "The backups this install holds, and what the last run said.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "What the run reported; \"\" when only the list was asked for"
+          },
+          "backups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupFile"
+            },
+            "description": "Newest first"
+          }
+        },
+        "required": [
+          "backups",
+          "message"
         ]
       },
       "DateRuleCheckRequestRequest": {

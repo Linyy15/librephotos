@@ -559,9 +559,16 @@ export const transcodeCacheKeys = {
 };
 
 const integrityRoot = ["integrity"] as const;
+const backupRoot = ["dbBackup"] as const;
 
 /** The library's integrity report (1.6.0.41). */
 export const integrityKeys = {
   all: integrityRoot,
   report: () => [...integrityRoot, "report"] as const,
+};
+
+/** The database backups this install holds (1.6.0.60). */
+export const backupKeys = {
+  all: backupRoot,
+  list: () => [...backupRoot, "list"] as const,
 };
