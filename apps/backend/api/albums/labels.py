@@ -13,6 +13,11 @@ lacks shows English while the other shows Chinese.
 """
 
 ZH_LABELS: dict[str, str] = {
+    "botanical garden": "植物园",
+    "hedgehog": "刺猬",
+    "smoke": "烟雾",
+    "trophy": "奖杯",
+    "turtle": "乌龟",
     "airplane cabin": "机舱",
     "airport": "机场",
     "airport terminal": "航站楼",
