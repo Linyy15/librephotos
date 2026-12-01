@@ -8,6 +8,8 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
+    replaces = [("api", "0225_vault")]
+
     dependencies = [
         ("api", "0224_error_report"),
     ]

@@ -7,6 +7,8 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
+    replaces = [("api", "0228_photoplayback")]
+
     dependencies = [
         ("api", "0252_photo_file_modified"),
     ]

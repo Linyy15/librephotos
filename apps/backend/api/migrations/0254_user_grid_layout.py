@@ -5,6 +5,8 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
+    replaces = [("api", "0229_user_grid_layout")]
+
     dependencies = [
         ("api", "0253_photoplayback"),
     ]

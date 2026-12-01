@@ -5,6 +5,8 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
+    replaces = [("api", "0227_photo_file_modified")]
+
     dependencies = [
         ("api", "0251_file_size"),
     ]
