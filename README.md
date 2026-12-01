@@ -9,7 +9,7 @@ not an official release, and it is not affiliated with or endorsed by the LibreP
 
 What this build adds on top of upstream: a Chinese interface, a private space, a roam page, a library health
 card, duplicate review, a video transcode cache, one-click database backups, and a Windows standalone build with
-a tray icon. Windows installers are on the [releases page](https://github.com/Linyy15/librephotos/releases).
+a tray icon. Windows installers are on the [releases page](https://github.com/YuQueMAX/Lumarcade/releases).
 
 LibrePhotos is MIT licensed, `Copyright (c) 2017 Hooram Nam`; the license is in [LICENSE](LICENSE) and ships in
 every release zip. Everything below is upstream's own README.
