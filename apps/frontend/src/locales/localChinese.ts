@@ -3,6 +3,7 @@ import gaps from "./localChineseGaps.json";
 import legacy from "./localChineseLegacy.json";
 
 const overlay = {
+  photos: { items: "项目" },
   sidemenu: { name: "Lumarcade", privatespace: "私密空间", roam: "漫游" },
   photodisplay: {
     // 1.6.0.34：日期的两种排法。旧词条（order/newestFirst 等）在 legacy 里，方向行复用它们。

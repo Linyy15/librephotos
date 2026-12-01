@@ -1777,6 +1777,7 @@
     "nothingtodetect": "Choose at least one thing to detect in Detection Options"
   },
   "photos": {
+    "items": "Items",
     "recentlyadded": "Recently added",
     "addedon": "Added on ",
     "photos": "Photos",
@@ -2968,7 +2969,6 @@
     "albumName": "Album name",
     "createAlbum": "Create album",
     "noAlbums": "No albums yet.",
-    "items": "Items",
     "emptyAlbum": "This album is empty. Upload a photo or video to fill it.",
     "fileUnavailable": "This file could not be read.",
     "unlockedExplanation": "These albums are not in your timeline, albums, search or sharing, and nothing opens without the passphrase.",
