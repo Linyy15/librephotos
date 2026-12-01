@@ -1,4 +1,5 @@
 import { deepMerge } from "../util/helpers";
+import gaps from "./localChineseGaps.json";
 import legacy from "./localChineseLegacy.json";
 
 const overlay = {
@@ -339,6 +340,6 @@ export function localChinese(upstream: unknown): LocaleTree {
   // The upstream bundle arrives as unknown data: a bundle that is not a tree
   // of strings is dropped, and the local words stand on their own.
   const resource = isLocaleTree(upstream) ? upstream : {};
-  const merged = deepMerge(legacy, resource, overlay);
+  const merged = deepMerge(legacy, resource, overlay, gaps);
   return isLocaleTree(merged) ? merged : {};
 }

@@ -14,9 +14,12 @@ vi.mock("../../api_client/photos/hooks/useRoamPhotosQuery", () => ({
   useRoamPhotosQuery: (exclude: readonly string[], videosOnly: boolean) => {
     stubs.exclude = exclude;
     stubs.videosOnly = videosOnly;
+    // The id and the hash differ, as they do on a real server: the tile must
+    // ask for the hash, not for the id (1.7.0.02 fixed a page that asked with
+    // the id and so showed five broken tiles).
     const photos = ["a", "b", "c", "d", "e"]
-      .filter(id => !exclude.includes(id))
-      .map(id => ({ id, image_hash: id, type: "video", video: true }));
+      .filter(letter => !exclude.includes(`uuid-${letter}`))
+      .map(letter => ({ id: `uuid-${letter}`, image_hash: `hash-${letter}`, type: "video" }));
     return {
       data: photos,
       isLoading: false,
@@ -71,7 +74,20 @@ describe("the roam page", () => {
       nextButton.click();
     });
 
-    expect(stubs.exclude).toEqual(["a", "b", "c", "d", "e"]);
+    expect(stubs.exclude).toEqual(["uuid-a", "uuid-b", "uuid-c", "uuid-d", "uuid-e"]);
+  });
+
+  it("asks for each tile's thumbnail by its hash", async () => {
+    const container = await render();
+    const sources = Array.from(container.querySelectorAll("video, img")).map(node =>
+      node.getAttribute("src")
+    );
+
+    expect(sources.length).toBeGreaterThan(0);
+    for (const source of sources) {
+      expect(source).toContain("/media/square_thumbnails/hash-");
+      expect(source).not.toContain("uuid-");
+    }
   });
 
   it("offers videos only", async () => {

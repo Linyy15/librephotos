@@ -1,0 +1,246 @@
+{
+  "editor": {
+    "advanced": {
+      "bwMix": "黑白混合",
+      "color": "颜色",
+      "colorGrading": "颜色分级",
+      "colorMixer": "颜色混合",
+      "crop": "裁剪与旋转",
+      "detail": "细节",
+      "effects": "效果",
+      "history": "历史",
+      "light": "光线",
+      "presets": "预设",
+      "toneCurve": "色阶曲线"
+    },
+    "auto": {
+      "hint": "按这张照片的直方图定光线",
+      "inCrop": "裁剪时不可用：请先关闭裁剪工具",
+      "label": "自动",
+      "notReady": "照片还在加载"
+    },
+    "backToPhoto": "回到照片",
+    "band": {
+      "aqua": "青",
+      "blue": "蓝",
+      "green": "绿",
+      "magenta": "品红",
+      "orange": "橙",
+      "purple": "紫",
+      "red": "红",
+      "yellow": "黄"
+    },
+    "canvas": "编辑后的照片",
+    "close": "关闭（Esc）",
+    "color": {
+      "bw": "黑白",
+      "color": "彩色",
+      "treatment": "处理方式"
+    },
+    "compare": "按住可看调整前的照片（含裁剪与旋转）（\\）",
+    "contextLost": "显卡被重置了，预览马上恢复。",
+    "control": {
+      "blacks": "黑色",
+      "clarity": "清晰度",
+      "colorNoise": "彩色噪点",
+      "contrast": "对比度",
+      "dehaze": "去雾",
+      "exposure": "曝光",
+      "feather": "羽化",
+      "grain": "颗粒",
+      "grainSize": "颗粒大小",
+      "highlights": "高光",
+      "midpoint": "中点",
+      "noiseReduction": "降噪",
+      "radius": "半径",
+      "roughness": "粗糙度",
+      "roundness": "圆度",
+      "saturation": "饱和度",
+      "shadows": "阴影",
+      "sharpening": "锐化",
+      "temperature": "色温",
+      "texture": "纹理",
+      "tint": "色调",
+      "vibrance": "自然饱和度",
+      "vignette": "暗角",
+      "whites": "白色"
+    },
+    "copyPaste": {
+      "copied": "设置已复制。打开另一张照片后选「粘贴设置」。",
+      "copy": "复制设置",
+      "nothing": "还没有可粘贴的：先在一张已编辑的照片上选「复制设置」。",
+      "paste": "粘贴设置"
+    },
+    "crop": {
+      "aspect": "宽高比",
+      "flipHorizontal": "水平翻转",
+      "flipVertical": "垂直翻转",
+      "frame": "裁剪框。方向键移动它，按住 Shift 步子更大。",
+      "frameRole": "裁剪框",
+      "free": "自由",
+      "original": "原始",
+      "reset": "重置裁剪与旋转",
+      "rotateFlip": "旋转与翻转",
+      "rotateLeft": "向左旋转",
+      "rotateRight": "向右旋转",
+      "straighten": "拉直",
+      "swap": "交换方向",
+      "swapUnavailable": "这个宽高比只有一个方向"
+    },
+    "curve": {
+      "blue": "蓝",
+      "box": "色阶曲线（{{channel}}）。点曲线可添加控制点。",
+      "channel": "曲线通道",
+      "green": "绿",
+      "hint": "点曲线添加控制点。双击控制点或把它拖出去可删除。",
+      "master": "全部",
+      "point": "第 {{index}} 个控制点，共 {{count}} 个（{{channel}}）。方向键移动，Delete 删除。",
+      "pointValue": "输入 {{input}} · 输出 {{output}}",
+      "red": "红",
+      "reset": "重置曲线（{{channel}}）"
+    },
+    "filters": {
+      "cinematic": "电影感",
+      "cool": "冷调",
+      "fade": "褪色",
+      "film": "胶片",
+      "golden": "金色",
+      "matte": "哑光",
+      "mono": "单色",
+      "monoContrast": "单色高反差",
+      "original": "原图",
+      "punch": "浓郁",
+      "sepia": "棕褐",
+      "strength": "强度",
+      "vivid": "鲜艳",
+      "warm": "暖调"
+    },
+    "grading": {
+      "balance": "平衡",
+      "blending": "混合",
+      "global": "整体",
+      "highlights": "高光",
+      "luminance": "明度",
+      "midtones": "中间调",
+      "readout": "{{hue}}° · {{sat}}",
+      "shadows": "阴影",
+      "valueText": "色相 {{hue}}°，数量 {{sat}}",
+      "wheel": "{{wheel}} 色轮。左右方向键转色相，上下改变数量。",
+      "wheelLuminance": "{{wheel}} 明度"
+    },
+    "histogram": {
+      "highlightsClipped": "高光溢出",
+      "label": "直方图",
+      "shadowsClipped": "阴影被压死"
+    },
+    "history": {
+      "aspect": "宽高比 {{ratio}}",
+      "auto": "自动",
+      "bwMix": "黑白 {{band}}",
+      "crop": "裁剪",
+      "curveBlue": "色阶曲线：蓝",
+      "curveGreen": "色阶曲线：绿",
+      "curveMaster": "色阶曲线",
+      "curveRed": "色阶曲线：红",
+      "import": "导入",
+      "list": "编辑历史",
+      "mixerHue": "{{band}} 色相",
+      "mixerLuminance": "{{band}} 明度",
+      "mixerSaturation": "{{band}} 饱和度",
+      "original": "原图",
+      "paste": "粘贴设置",
+      "preset": "滤镜：{{name}}",
+      "reset": "重置",
+      "rotate": "旋转 {{degrees}}°",
+      "treatmentColor": "回到彩色",
+      "unknown": "编辑",
+      "wheel": "{{wheel}} 颜色"
+    },
+    "loading": "正在打开编辑器",
+    "mixer": {
+      "bandChanged": "{{band}}（已改动）",
+      "bands": "颜色通道",
+      "hue": "色相",
+      "luminance": "明度",
+      "saturation": "饱和度"
+    },
+    "mode": {
+      "advanced": "高级",
+      "label": "编辑模式",
+      "simple": "简单"
+    },
+    "more": "更多操作",
+    "nothingToRedo": "没有可重做的",
+    "nothingToReset": "没有可重置的",
+    "nothingToSave": "没有要保存的改动",
+    "nothingToUndo": "没有可撤销的",
+    "open": "编辑（E）",
+    "openEdited": "编辑（E）。这张照片已编辑",
+    "panel": "编辑控件",
+    "panelToggle": {
+      "collapse": "收起控件",
+      "expand": "展开控件"
+    },
+    "presets": {
+      "list": "预设"
+    },
+    "redo": "重做（{{shortcut}}）",
+    "renderFailed": "预览画不出来。请关闭编辑器再重新打开。",
+    "reset": "重置所有编辑",
+    "revert": "恢复为原图…",
+    "revertDialog": {
+      "confirm": "恢复",
+      "message": "这会删除这次编辑及其历史，照片恢复为原图。原始文件本身从未被改动。",
+      "title": "恢复为原图？"
+    },
+    "reverted": "照片已恢复为原图",
+    "reverting": "正在恢复原图…",
+    "save": "保存",
+    "saved": "编辑已保存",
+    "saving": "正在保存编辑…",
+    "section": {
+      "reset": "重置{{section}}"
+    },
+    "simple": {
+      "adjust": "调整",
+      "brightness": "亮度",
+      "contrast": "对比度",
+      "crop": "裁剪与旋转",
+      "filters": "滤镜",
+      "highlights": "高光",
+      "resetAdjustments": "重置调整",
+      "saturation": "饱和度",
+      "shadows": "阴影",
+      "sharpness": "锐化",
+      "tint": "色调",
+      "vignette": "暗角",
+      "warmth": "暖色"
+    },
+    "slider": {
+      "reset": "重置{{control}}"
+    },
+    "split": {
+      "after": "调整后",
+      "before": "调整前",
+      "divider": "前后对比的分隔线。方向键移动它。",
+      "inCrop": "裁剪时不可用",
+      "toggle": "前后并排对比（Y）"
+    },
+    "undo": "撤销（{{shortcut}}）",
+    "unsaved": {
+      "discard": "放弃",
+      "keep": "继续编辑",
+      "message": "这张照片的编辑还没保存。",
+      "title": "保存你的改动？"
+    },
+    "unsupported": {
+      "long": "这个浏览器跑不了照片编辑器。它需要支持浮点渲染目标的 WebGL 2：请换用较新的 Chrome、Edge、Firefox 或 Safari，或者打开硬件加速。",
+      "short": "这个浏览器跑不了编辑器：需要 WebGL 2"
+    },
+    "zoom": {
+      "actual": "100%",
+      "fit": "适应窗口",
+      "percent": "{{percent}}%"
+    }
+  }
+}

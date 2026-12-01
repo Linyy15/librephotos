@@ -15,6 +15,7 @@ import logging
 import os
 
 from api.mime import (
+    HLS_EXTENSION,
     IMAGE_EXTENSIONS,
     METADATA_EXTENSIONS,
     RAW_EXTENSIONS,
@@ -125,8 +126,11 @@ def detect_file_type(path: str) -> int:
 
 def is_video(path: str) -> bool:
     try:
-        # Sniffed only: a corrupt file with a video extension must not become a video.
-        return (sniffed_mime_type(path) or "").find("video") != -1
+        # Sniffed only: a corrupt file with a video extension must not become a
+        # video. An HLS playlist is text, so its sniff is the one type that has
+        # to be read by extension too (1.7.0.02).
+        sniffe = sniffed_mime_type(path) or ""
+        return sniffe.startswith("video/") or extension(path) == HLS_EXTENSION
     except OSError, TypeError, ValueError:
         # A file that cannot be read, or a path the sniffer refuses.
         logger.error("Error while checking if file is video: %s", path)

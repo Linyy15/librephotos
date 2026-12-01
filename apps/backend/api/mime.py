@@ -41,6 +41,11 @@ IMAGE_EXTENSIONS = frozenset(
         ".webp",
     }
 )
+# The HLS playlist (1.7.0.02): a text file naming the segments of a stream.
+# ffprobe reads it and answers the codec, so a scan indexes it as a video, and
+# the browser is told it cannot play the container, which converts it.
+HLS_EXTENSION = ".m3u8"
+HLS_MIME_TYPE = "application/vnd.apple.mpegurl"
 VIDEO_EXTENSIONS = frozenset(
     {
         ".3g2",
@@ -49,6 +54,7 @@ VIDEO_EXTENSIONS = frozenset(
         ".avi",
         ".flv",
         ".m2ts",
+        HLS_EXTENSION,
         ".m4v",
         ".mkv",
         ".mov",
@@ -375,6 +381,11 @@ def _3gpp_mime_type(head: bytes) -> str | None:
 
 def sniff(head: bytes) -> str | None:
     """The MIME type ``head`` (a file's first SNIFF_BYTES) starts like, or None."""
+    # An HLS playlist is text, so no signature below can see it; its first line
+    # is the one thing every playlist starts with. Without this the scan reads
+    # a .m3u8 as "not media" and never indexes it (1.7.0.02).
+    if head.lstrip()[:7] == b"#EXTM3U":
+        return HLS_MIME_TYPE
     for matches, mime in _SIGNATURES:
         if matches(head):
             return mime

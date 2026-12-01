@@ -72,7 +72,7 @@ function RoamPage() {
             {batch.map(photo => (
               <MediaThumbnail
                 key={photo.id}
-                imageHash={photo.id}
+                imageHash={photo.image_hash}
                 size={180}
                 video={photo.type === "video"}
                 radius="sm"
