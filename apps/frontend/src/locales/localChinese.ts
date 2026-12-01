@@ -4,6 +4,41 @@ import legacy from "./localChineseLegacy.json";
 
 const overlay = {
   photos: { items: "项目" },
+  statistics: {
+    barlabel: "{{label}}：{{value}}",
+    monthchartsummary: "每月照片数（{{from}} 至 {{to}}），最多在 {{peak}}（{{value}}）。用方向键逐条查看。",
+    photosperday: "每天的照片",
+    dayheatmapyear: "年份",
+    nodatedphotos: "还没有带日期的照片",
+    daychartsummary:
+      "每天的照片数（{{from}} 至 {{to}}），最多在 {{peak}}（{{value}}）。用方向键按天或按周移动，回车打开某一天。",
+    less: "少",
+    more: "多",
+    staylabel: "{{place}}，{{from}} – {{to}}",
+    staychartsummary: "照片拍摄地点（{{from}} 至 {{to}}），按地点分段。用方向键逐段查看。",
+    cameras: "相机",
+    lenses: "镜头",
+    distchartsummary:
+      "{{name}}（{{from}} 至 {{to}}），最常见是 {{peak}}（{{value}}）。用方向键逐条查看，回车搜索对应的照片。",
+    showall: "显示全部",
+    showfewer: "收起",
+    bucketname: "{{name}} {{value}}",
+  },
+  sharing: {
+    expiresOn: "{{date}} 过期",
+    expiredOn: "已于 {{date}} 过期",
+    linkExpired: "链接已过期",
+    linkExpiredHint: "{{expired}}。访客会看到链接已过期；换一个新日期或选「永不过期」即可重新打开。",
+    changeExpiry: "修改有效期",
+    neverExpires: "永不过期",
+    expirySaveFailed: "有效期没能保存，请重试。",
+    qrCodeExpired: "已过期：扫码会看到过期提示。",
+    showQrCode: "显示二维码",
+    qrCode: "二维码",
+    qrCodeHint: "用手机扫码打开",
+    downloadQrCode: "下载 SVG",
+    rotateLinkFailed: "链接没能替换，上面的旧链接仍然有效。",
+  },
   sidemenu: { name: "Lumarcade", privatespace: "私密空间", roam: "漫游" },
   photodisplay: {
     // 1.6.0.34：日期的两种排法。旧词条（order/newestFirst 等）在 legacy 里，方向行复用它们。

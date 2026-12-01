@@ -4,6 +4,7 @@ import { Divider, Group, SegmentedControl, Stack, Text, UnstyledButton, useManti
 import type { Icon } from "@tabler/icons-react";
 import {
   IconAdjustments,
+  IconArrowsShuffle,
   IconBook,
   IconCloudUpload,
   IconListDetails,
@@ -55,6 +56,7 @@ export function AccountSheet({ opened, onClose, user, imports, onLogout }: Props
     { icon: IconSettings, label: t("topmenu.settings"), onClick: go("/settings") },
     { icon: IconListDetails, label: t("topmenu.jobs"), onClick: go("/jobs") },
     // Rare destinations the phone's bottom bar leaves out (1.6.0.26).
+    { icon: IconArrowsShuffle, label: t("sidemenu.roam"), onClick: go("/roam") },
     { icon: IconLock, label: t("sidemenu.privatespace"), onClick: go("/vault") },
     { icon: IconTrash, label: t("photos.deleted"), onClick: go(TRASH_LINK) },
     ...(user?.is_superuser ? [{ icon: IconAdjustments, label: t("topmenu.adminarea"), onClick: go("/admin") }] : []),
