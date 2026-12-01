@@ -9,8 +9,6 @@ type Props = Readonly<{
   size: number;
   /** A cover (the album covers' radius) rather than a list row's icon. */
   cover?: boolean;
-  /** Whether it is a video, when the caller knows. Left out, an image that fails to load is shown as a video. */
-  video?: boolean;
   className?: string;
   radius?: MantineRadius;
   /** The text alternative. Empty (decorative) by default. */
@@ -18,8 +16,8 @@ type Props = Readonly<{
 }>;
 
 /**
- * A photo's or video's square thumbnail, still. A video's square thumbnail is a short mp4 clip (with
- * video previews on, the default), which an <img> shows as a broken image, so a video gets a <video>
+ * A photo's or video's square thumbnail, still. A video's square thumbnail is its still poster as a
+ * WebP when the library made one (#2026) and a short mp4 clip otherwise, which an <img> shows as a
  * showing its first frame. A caller that does not know the type (a list of hashes, a share) gets the
  * <img> first and the <video> when the image fails to load.
  *
@@ -30,7 +28,6 @@ export function MediaThumbnail({
   imageHash,
   size,
   cover = false,
-  video = false,
   className,
   // A cover shares the album covers' radius (Mantine's md, 8px).
   radius = cover ? "md" : 4,
@@ -57,7 +54,7 @@ export function MediaThumbnail({
     []
   );
 
-  if (video || failedAsImage) {
+  if (failedAsImage) {
     return (
       <Box
         component="video"

@@ -76,7 +76,6 @@ function PublicLinksRow({ albums, photoShares, publicPhotos, onShareAlbum }: Row
           detail={photoTakenDate(photo)}
           media={
             <Tile
-              video={photo.type === "video"}
               width={ROW_CARD_SIZE}
               height={ROW_CARD_SIZE}
               image_hash={photo.id}

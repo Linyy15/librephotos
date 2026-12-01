@@ -140,13 +140,7 @@ export function SidebarExtras({
                 active={pathname === link}
                 icon={
                   cover ? (
-                    <MediaThumbnail
-                      imageHash={cover}
-                      size={20}
-                      video={album.cover_photo?.video === true}
-                      radius={4}
-                      alt=""
-                    />
+                    <MediaThumbnail imageHash={cover} size={20} radius={4} alt="" />
                   ) : (
                     <IconLibraryPhoto size={20} stroke={1.75} />
                   )

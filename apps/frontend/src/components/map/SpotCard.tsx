@@ -1,4 +1,4 @@
-import { Media, type PigPhoto } from "@librephotos/api-client";
+import { type PigPhoto } from "@librephotos/api-client";
 import { Button, CloseButton, Group, Skeleton, Stack, Text, UnstyledButton } from "@mantine/core";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -56,11 +56,7 @@ export function SpotCard({ spot, onClose, onOpen }: Props) {
                     onClick={() => onOpen(photos, photo.id)}
                     aria-label={t("placealbum.openPhoto")}
                   >
-                    <MediaThumbnail
-                      imageHash={photo.image_hash}
-                      size={THUMBNAIL_SIZE}
-                      video={photo.type === Media.VIDEO}
-                    />
+                    <MediaThumbnail imageHash={photo.image_hash} size={THUMBNAIL_SIZE} />
                   </UnstyledButton>
                 ))
               : Array.from({ length: PREVIEWS }, (_, index) => (

@@ -25,7 +25,7 @@ type ChipPictures = Readonly<{
 function chipPicture(chip: SearchFilterChip, { face, similar }: ChipPictures) {
   if (chip.personId !== undefined) return <Avatar src={face(chip.personId)} alt="" radius="xl" size={18} />;
   if (chip.similarTo === undefined || !similar) return undefined;
-  return <MediaThumbnail imageHash={similar.image_hash} video={similar.video} size={18} radius="sm" />;
+  return <MediaThumbnail imageHash={similar.image_hash} size={18} radius="sm" />;
 }
 
 // The active search filters as removable sentence chips under the title, plus Clear all (which

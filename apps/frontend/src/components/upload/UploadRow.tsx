@@ -102,7 +102,7 @@ function RowThumbnail({ item, ready }: { item: UploadItem; ready: boolean }) {
   const [broken, setBroken] = useState(false);
   const isVideo = item.file.type.startsWith("video/");
   if (ready && item.status === "done" && item.photoId)
-    return <MediaThumbnail imageHash={item.photoId} size={32} video={isVideo} radius={6} className={classes.thumb} />;
+    return <MediaThumbnail imageHash={item.photoId} size={32} radius={6} className={classes.thumb} />;
   if (local && !broken)
     return <img src={local} alt="" className={classes.thumb} decoding="async" onError={() => setBroken(true)} />;
   const FileIcon = isVideo ? IconVideo : IconPhoto;

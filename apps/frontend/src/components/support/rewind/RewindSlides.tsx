@@ -33,7 +33,7 @@ function Thumbnails({ photos, className, size }: ThumbnailsProps) {
     <div className={className}>
       {photos.map(photo => (
         <div key={photo.id} className={classes.cell}>
-          <MediaThumbnail imageHash={photo.image_hash} size={size} video={photo.type === "video"} radius={0} />
+          <MediaThumbnail imageHash={photo.image_hash} size={size} radius={0} />
         </div>
       ))}
     </div>

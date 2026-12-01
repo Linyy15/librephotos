@@ -70,13 +70,7 @@ function RoamPage() {
         ) : (
           <SimpleGrid cols={{ base: 1, xs: 2, sm: 3, lg: 5 }} spacing="sm">
             {batch.map(photo => (
-              <MediaThumbnail
-                key={photo.id}
-                imageHash={photo.image_hash}
-                size={180}
-                video={photo.type === "video"}
-                radius="sm"
-              />
+              <MediaThumbnail key={photo.id} imageHash={photo.image_hash} size={180} radius="sm" />
             ))}
           </SimpleGrid>
         )}

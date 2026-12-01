@@ -152,7 +152,7 @@ class VaultStatusView(APIView):
             {
                 "has_passphrase": space.has_passphrase,
                 "unlocked": space.has_passphrase
-                and unlock.grant_valid(space, token_of(request)),
+                and unlock.grant_valid(space, token_of(request), touch=False),
                 "expires_at": space.grant_expires_at if space.grant_active() else None,
             }
         )

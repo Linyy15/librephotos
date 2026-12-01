@@ -19,7 +19,11 @@ from rest_framework.exceptions import PermissionDenied
 from api.models.user import User
 from api.vault.models import VaultSpace
 
-GRANT_TTL = timedelta(minutes=30)
+# Three minutes, and renewed by use: the space stays open while someone is
+# working in it and closes itself soon after they stop, which is what a phone
+# left on a table needs (2026-12-02). A status check does not renew it, so a
+# page sitting open in another tab cannot hold the door.
+GRANT_TTL = timedelta(minutes=3)
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT = timedelta(minutes=5)
 MIN_PASSPHRASE_LENGTH = 8
@@ -51,10 +55,20 @@ def issue_grant(space: VaultSpace) -> str:
     return token
 
 
-def grant_valid(space: VaultSpace, token: str | None) -> bool:
+def grant_valid(space: VaultSpace, token: str | None, *, touch: bool = True) -> bool:
+    """Whether ``token`` is this space's live grant, renewing it by default.
+
+    ``touch=False`` asks without renewing: the status endpoint reports, and a
+    report is not use.
+    """
     if not token or not space.grant_active():
         return False
-    return hmac.compare_digest(space.grant_hash, digest(token))
+    if not hmac.compare_digest(space.grant_hash, digest(token)):
+        return False
+    if touch:
+        space.grant_expires_at = timezone.now() + GRANT_TTL
+        space.save(update_fields=["grant_expires_at"])
+    return True
 
 
 def require_unlocked(user: User, token: str | None) -> VaultSpace:
