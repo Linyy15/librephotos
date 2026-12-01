@@ -89,6 +89,9 @@ NOT_PHOTO_SCOPED = {
     # The private space's own rows, never a Photo: every route is scoped to the
     # requester's vault and its unlock grant, and another account is refused on
     # each of them (api/tests/vault/test_vault_security.py, test_vault_media.py).
+    "api/library/out-of-library/": (
+        "flips the out_of_library flag of the requester's own photos only"
+    ),
     "api/vault/passphrase/": "the requester's own vault space, never a photo",
     "api/vault/unlock/": "the requester's own vault space, never a photo",
     "api/vault/lock/": "the requester's own vault space, never a photo",

@@ -80,7 +80,7 @@ class StageSetupTest(MoveFolders):
     def test_the_checked_installer_lands_in_the_downloads_folder(self):
         session = release_session(CURRENT, setup_files())
         setup = stage_setup(session, self.downloads, CURRENT)
-        self.assertEqual(setup, self.downloads / "LibrePhotos-Setup-1.3.0.exe")
+        self.assertEqual(setup, self.downloads / "Lumarcade-Setup-1.3.0.exe")
         self.assertEqual(setup.read_bytes(), SETUP)
         self.assertEqual(stage_setup(session, self.downloads, CURRENT), setup)
         self.assertEqual(list(self.downloads.iterdir()), [setup])
@@ -119,7 +119,7 @@ class InstallerMoveTest(MoveFolders):
         self.assertEqual(state["layout"], PORTABLE)
         self.assertTrue(state["move_supported"])
         self.assertEqual(updater.restart()["state"], RESTARTING)
-        expected = self.downloads / "LibrePhotos-Setup-1.3.0.exe"
+        expected = self.downloads / "Lumarcade-Setup-1.3.0.exe"
         self.move.assert_called_once_with(expected)
         self.assertEqual(expected.read_bytes(), SETUP)
 

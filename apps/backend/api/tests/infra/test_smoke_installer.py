@@ -87,10 +87,10 @@ class ReleaseFeedTest(SimpleTestCase):
 
 class BuildInstallerTest(SimpleTestCase):
     def test_a_dev_build_only_gets_the_stable_name(self):
-        self.assertEqual(installer.setup_names("0.0.0"), ["LibrePhotos-Setup.exe"])
+        self.assertEqual(installer.setup_names("0.0.0"), ["Lumarcade-Setup.exe"])
         self.assertEqual(
             installer.setup_names("1.7.0"),
-            ["LibrePhotos-Setup-1.7.0.exe", "LibrePhotos-Setup.exe"],
+            ["Lumarcade-Setup-1.7.0.exe", "Lumarcade-Setup.exe"],
         )
 
     def test_the_compiler_gets_the_build_and_the_version(self):
@@ -99,7 +99,7 @@ class BuildInstallerTest(SimpleTestCase):
                 Path("ISCC.exe"), Path("dist"), Path("out"), "1.7.0", "lzma2/fast"
             )
         self.assertIn("/DAppVersion=1.7.0", command)
-        self.assertIn("/DOutputName=LibrePhotos-Setup-1.7.0", command)
+        self.assertIn("/DOutputName=Lumarcade-Setup-1.7.0", command)
         self.assertIn("/DCompression=lzma2/fast", command)
         self.assertEqual(command[-1], str(installer.SCRIPT))
         self.assertFalse(any(part.startswith("/S") for part in command))
