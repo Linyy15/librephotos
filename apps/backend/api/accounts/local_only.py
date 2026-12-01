@@ -61,11 +61,14 @@ class LocalOnlyGate:
         return self.get_response(request)
 
     def _refuses(self, request: HttpRequest) -> bool:
+        # A probe and a caller on this machine or the home network are always
+        # answered, so the setting is only read for a caller that could be
+        # refused: reading it per request costs a query, and healthz must not.
+        if any(request.path.startswith(path) for path in ALWAYS_ANSWERED):
+            return False
+        if is_home_address(client_ip(request)):
+            return False
         # Read per request: the setting can change while the server runs.
         from constance import config
 
-        if not getattr(config, "ACCESS_LOCAL_ONLY", False):
-            return False
-        if any(request.path.startswith(path) for path in ALWAYS_ANSWERED):
-            return False
-        return not is_home_address(client_ip(request))
+        return bool(getattr(config, "ACCESS_LOCAL_ONLY", False))

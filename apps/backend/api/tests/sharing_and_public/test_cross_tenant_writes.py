@@ -102,6 +102,23 @@ NOT_PHOTO_SCOPED = {
     # write is scoped to their own row and another account's video answers 404
     # (api/tests/photos/test_playback_api.py).
     "api/photos/<uuid:photo_id>/playback/": "the requester's own playback row, never another's",
+    # The fork's own endpoints (1.6.0.51-1.6.0.60): each names no other user's
+    # photo. A backup is instance-wide data behind IsAdminUser; a metadata
+    # rescan is scoped to the requester's library; reveal/open act on a file
+    # whose photo is owner-scoped (another account's photo is a 404); the
+    # transcode cache and the duplicate tools read the requester's own rows.
+    "api/db-backup/": "admin-only: a copy of every user's rows, never one photo",
+    "api/db-backup/export/": "admin-only: exports the whole database, never one photo",
+    "api/photos/rescan-metadata/": "queues a job on the requester's own library",
+    "api/photos/<uuid:photo_id>/reveal/": (
+        "shows the requester's own photo's file in Explorer; another account's photo is a 404"
+    ),
+    "api/photos/<uuid:photo_id>/open/": (
+        "opens the requester's own photo's file in its default program; another account's photo is a 404"
+    ),
+    "api/video/transcode-cache/": "deletes this install's transcode cache folder, not a photo row",
+    "api/duplicates/preview/": "counts the requester's own duplicate groups; writes nothing",
+    "api/duplicates/auto-resolve/": "resolves the requester's own duplicate groups",
     "api/user/": "sign-up creates a new account; touches no existing rows",
     "api/user/(?P<pk>[^/.]+)/": "PATCH is IsAdminOrSelf: staff or the account itself",
     "api/manage/user/(?P<pk>[^/.]+)/": "admin-only user management",

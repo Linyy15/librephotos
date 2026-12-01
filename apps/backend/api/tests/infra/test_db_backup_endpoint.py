@@ -11,13 +11,13 @@ from types import SimpleNamespace
 from unittest import mock
 
 from django.test import TestCase
-from django_q.models import Schedule
 from rest_framework.test import APIClient
 
 from api.jobs.db_backup_job import DAILY_BACKUP_TASK, backup_files
+from api.models.task_queue import TaskSchedule
 from api.tests.utils import create_test_user
 
-DAILY = Schedule.DAILY
+DAILY = TaskSchedule.DAILY
 
 
 def staff() -> object:
@@ -40,9 +40,9 @@ class DatabaseBackupViewTest(TestCase):
 
         self.assertEqual(200, first.status_code, first.content[:200])
         self.assertEqual(200, second.status_code)
-        self.assertEqual(1, Schedule.objects.filter(func=DAILY_BACKUP_TASK).count())
+        self.assertEqual(1, TaskSchedule.objects.filter(func=DAILY_BACKUP_TASK).count())
         self.assertEqual(
-            DAILY, Schedule.objects.get(func=DAILY_BACKUP_TASK).schedule_type
+            DAILY, TaskSchedule.objects.get(func=DAILY_BACKUP_TASK).schedule_type
         )
 
     def test_reading_lists_the_backups_newest_first(self):

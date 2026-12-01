@@ -201,6 +201,10 @@ class StartupStatusTest(SimpleTestCase):
             order.append(step)
             if "backup_database" in argv:
                 return 0, backup_lines
+            if "rename_local_migrations" in argv:
+                # The fork renames its own migration records between the backup
+                # and the migrate step, so old databases upgrade in place.
+                return 0, ["no version records to rename"]
             for line in migrate_lines:
                 on_line(line)
             if quit_during_migrate:
@@ -248,7 +252,14 @@ class StartupStatusTest(SimpleTestCase):
         order, _, _, _ = self.start([], [])
         self.assertEqual(order[0], "tray")
         self.assertEqual(
-            order[1:], ["page", "backup_database", "migrate", ("starting",)]
+            order[1:],
+            [
+                "page",
+                "backup_database",
+                "rename_local_migrations",
+                "migrate",
+                ("starting",),
+            ],
         )
 
     def test_the_browser_opens_on_the_start_up_page_at_once(self):

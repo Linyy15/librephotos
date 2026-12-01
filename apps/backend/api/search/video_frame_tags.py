@@ -13,6 +13,7 @@ import tempfile
 from collections import Counter
 from collections.abc import Iterable
 
+from api.mime import JPEG_EXTENSION
 from api.search.semantic import create_clip_embeddings
 from api.video import frames
 
@@ -47,7 +48,7 @@ def tags_from_frames(
     per_frame: list[list[str]] = []
     with tempfile.TemporaryDirectory(prefix="lp-tag-frames-") as folder:
         for index, point in enumerate(SAMPLE_POINTS):
-            target = os.path.join(folder, f"frame-{index}.jpg")
+            target = os.path.join(folder, f"frame-{index}{JPEG_EXTENSION}")
             try:
                 frames.grab_frame(path, duration * point, target, transfer)
             except frames.FrameError:
