@@ -86,6 +86,7 @@ class SqliteSettingsParityTest(SimpleTestCase):
             "mmap_size=134217728",
             "journal_size_limit=27103364",
             "cache_size=2000",
+            "temp_store=MEMORY",
         ):
             self.assertIn(f"PRAGMA {pragma};", options["init_command"])
 

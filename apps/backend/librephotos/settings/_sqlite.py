@@ -8,12 +8,19 @@ set the mmap and journal-size pragmas. Both build it here now.
 
 # Production-oriented pragmas, following
 # https://alldjango.com/articles/definitive-guide-to-using-django-sqlite-in-production
+#
+# temp_store=MEMORY keeps the sorters of a big ORDER BY (the library's "largest
+# files" view counts the whole library) in RAM instead of a temp file. On this
+# machine the temp directory sits under a user profile whose name is not ASCII,
+# and the packaged build then fails those queries with "unable to open database
+# file"; the library is a few thousand rows, so memory is the right place anyway.
 _INIT_COMMAND = """
     PRAGMA journal_mode=WAL;
     PRAGMA synchronous=NORMAL;
     PRAGMA mmap_size=134217728;
     PRAGMA journal_size_limit=27103364;
     PRAGMA cache_size=2000;
+    PRAGMA temp_store=MEMORY;
 """
 
 # Django's backend with chunked reads off (librephotos/sqlite_backend).
