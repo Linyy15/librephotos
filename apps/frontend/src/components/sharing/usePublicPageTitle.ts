@@ -1,7 +1,7 @@
 import { useDocumentTitle } from "@mantine/hooks";
 import { useLayoutEffect } from "react";
 
-const APP_TITLE = "LibrePhotos";
+const APP_TITLE = "Lumarcade";
 
 /**
  * Names the browser tab after what a share link shows, so a visitor with a few

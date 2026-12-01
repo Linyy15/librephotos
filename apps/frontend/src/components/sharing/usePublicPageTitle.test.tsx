@@ -2,7 +2,7 @@
  * The reset on leaving a public page ran in a passive effect cleanup, which
  * React runs after the next page's layout effects (where useDocumentTitle sets
  * the title): going straight from one public page to another left the tab
- * reading just "LibrePhotos".
+ * reading just "Lumarcade".
  */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -40,16 +40,16 @@ afterEach(async () => {
 describe("usePublicPageTitle", () => {
   it("keeps the next public page's title when one page replaces another", async () => {
     await act(async () => root.render(<AlbumPage />));
-    expect(document.title).toBe("Holiday · LibrePhotos");
+    expect(document.title).toBe("Holiday · Lumarcade");
 
     await act(async () => root.render(<PhotoPage />));
-    expect(document.title).toBe("Beach · LibrePhotos");
+    expect(document.title).toBe("Beach · Lumarcade");
   });
 
   it("puts the app name back when the page goes away", async () => {
     await act(async () => root.render(<AlbumPage />));
     await act(async () => root.render(<div />));
 
-    expect(document.title).toBe("LibrePhotos");
+    expect(document.title).toBe("Lumarcade");
   });
 });

@@ -79,7 +79,7 @@ describe("shell colour scheme on the default 'auto' setting", () => {
     await render();
 
     // The wordmark names the link; the logo beside it is decorative.
-    expect(container.querySelector("a")?.textContent).toBe("LibrePhotos");
+    expect(container.querySelector("a")?.textContent).toBe("Lumarcade");
     expect(container.querySelector("a img")?.getAttribute("alt")).toBe("");
     expect(container.querySelector("button")?.getAttribute("aria-label")).toBe("Toggle color scheme");
   });

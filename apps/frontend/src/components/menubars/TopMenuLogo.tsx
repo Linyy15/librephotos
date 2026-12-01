@@ -12,7 +12,7 @@ export function TopMenuLogo(): React.ReactNode {
       <Group gap={8} wrap="nowrap">
         <Logo size={26} />
         <Text component="span" className={classes.wordmark}>
-          LibrePhotos
+          Lumarcade
         </Text>
       </Group>
     </Link>

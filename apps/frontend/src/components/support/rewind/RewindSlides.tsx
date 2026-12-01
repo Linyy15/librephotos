@@ -44,7 +44,7 @@ function IntroSlide({ rewind }: SlideProps) {
   const { t } = useTranslation();
   return (
     <div className={clsx(classes.slide, classes.intro)}>
-      <div className={classes.eyebrow}>LibrePhotos</div>
+      <div className={classes.eyebrow}>Lumarcade</div>
       <div className={classes.title}>{t("rewind.title", { year: rewind.year })}</div>
       <div className={classes.body}>{t("rewind.intro")}</div>
       <Box className={classes.bottom}>

@@ -152,10 +152,10 @@ describe("shared photo page", () => {
   it("names the tab after the photo, and restores it on leaving", async () => {
     stubs.photo = { ...shared, video: false, video_url: null, captions_json: { user_caption: "Beach day" } };
     await renderPage();
-    expect(document.title).toBe("Beach day · LibrePhotos");
+    expect(document.title).toBe("Beach day · Lumarcade");
 
     while (mounted.length) await defined(mounted.pop())();
-    expect(document.title).toBe("LibrePhotos");
+    expect(document.title).toBe("Lumarcade");
   });
 
   it("shows the camera's wall-clock time whatever the visitor's zone", async () => {
