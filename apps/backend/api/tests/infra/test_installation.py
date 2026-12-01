@@ -200,7 +200,7 @@ class InnoScriptTest(SimpleTestCase):
         script = INNO_SCRIPT.read_text(encoding="utf-8")
         for line in (
             "PrivilegesRequired=lowest",
-            "DefaultDirName={userpf}\\LibrePhotos",
+            "DefaultDirName={userpf}\\Lumarcade",
             '#define ProgramExe "{app}\\librephotos\\librephotos.exe"',
             'DestDir: "{app}\\librephotos"',
             "UninstallDisplayIcon={#ProgramExe}",

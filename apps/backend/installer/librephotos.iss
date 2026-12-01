@@ -8,7 +8,7 @@
   #define OutputDir "."
 #endif
 #ifndef OutputName
-  #define OutputName "LibrePhotos-Setup-" + AppVersion
+  #define OutputName "Lumarcade-Setup-" + AppVersion
 #endif
 #ifndef Compression
   #define Compression "lzma2/max"
@@ -20,22 +20,22 @@
 
 [Setup]
 AppId={#AppIdSetup}
-AppName=LibrePhotos
+AppName=Lumarcade
 AppVersion={#AppVersion}
-AppVerName=LibrePhotos {#AppVersion}
-AppPublisher=LibrePhotos
-AppPublisherURL=https://docs.librephotos.com/
-AppSupportURL=https://github.com/LibrePhotos/librephotos/issues
-AppUpdatesURL=https://github.com/LibrePhotos/librephotos/releases
-AppCopyright=LibrePhotos contributors
+AppVerName=Lumarcade {#AppVersion}
+AppPublisher=Lumarcade
+AppPublisherURL=https://github.com/Linyy15/librephotos
+AppSupportURL=https://github.com/Linyy15/librephotos/issues
+AppUpdatesURL=https://github.com/Linyy15/librephotos/releases
+AppCopyright=Lumarcade; based on LibrePhotos (MIT, Copyright (c) 2017 Hooram Nam)
 VersionInfoVersion={#AppVersion}
-VersionInfoProductName=LibrePhotos
-VersionInfoDescription=LibrePhotos Setup
+VersionInfoProductName=Lumarcade
+VersionInfoDescription=Lumarcade Setup
 PrivilegesRequired=lowest
-DefaultDirName={userpf}\LibrePhotos
+DefaultDirName={userpf}\Lumarcade
 DisableDirPage=yes
 UsePreviousAppDir=yes
-DefaultGroupName=LibrePhotos
+DefaultGroupName=Lumarcade
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -43,7 +43,7 @@ MinVersion=10.0
 WizardStyle=modern
 SetupIconFile={#DistDir}\frontend_build\favicon.ico
 UninstallDisplayIcon={#ProgramExe}
-UninstallDisplayName=LibrePhotos
+UninstallDisplayName=Lumarcade
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}
 Compression={#Compression}
@@ -62,12 +62,12 @@ SignedUninstaller=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-en.AutostartTask=Start LibrePhotos when I sign in to Windows
-en.StartNow=Start LibrePhotos now
-en.Running=LibrePhotos is running. Quit it first: right-click its icon in the notification area (bottom right) and choose Quit LibrePhotos. Then run Setup again.
-en.UninstallRunning=LibrePhotos is running. Quit it first: right-click its icon in the notification area (bottom right) and choose Quit LibrePhotos. Then uninstall it again.
+en.AutostartTask=Start Lumarcade when I sign in to Windows
+en.StartNow=Start Lumarcade now
+en.Running=Lumarcade is running. Quit it first: right-click its icon in the notification area (bottom right) and choose Quit LibrePhotos. Then run Setup again.
+en.UninstallRunning=Lumarcade is running. Quit it first: right-click its icon in the notification area (bottom right) and choose Quit LibrePhotos. Then uninstall it again.
 en.KeepFailed=Setup could not rename %1 to keep it as the previous release. Close the programs that use files in it and run Setup again.
-en.DeleteData=Also delete your LibrePhotos library in %1?%n%nThat is the database (users, albums, people, settings), the thumbnails, the machine learning models and the logs. Your photos in your own folders are not touched.%n%nChoose No to keep it: installing LibrePhotos again picks it up where you left off.
+en.DeleteData=Also delete your Lumarcade library in %1?%n%nThat is the database (users, albums, people, settings), the thumbnails, the machine learning models and the logs. Your photos in your own folders are not touched.%n%nChoose No to keep it: installing LibrePhotos again picks it up where you left off.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -77,12 +77,12 @@ Name: "autostart"; Description: "{cm:AutostartTask}"; Flags: unchecked
 Source: "{#DistDir}\*"; DestDir: "{app}\librephotos"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\LibrePhotos"; Filename: "{#ProgramExe}"; Parameters: "{code:LaunchParameters}"; WorkingDir: "{app}"; Comment: "Start LibrePhotos"
-Name: "{autodesktop}\LibrePhotos"; Filename: "{#ProgramExe}"; Parameters: "{code:LaunchParameters}"; WorkingDir: "{app}"; Comment: "Start LibrePhotos"; Tasks: desktopicon
+Name: "{autoprograms}\Lumarcade"; Filename: "{#ProgramExe}"; Parameters: "{code:LaunchParameters}"; WorkingDir: "{app}"; Comment: "Start LibrePhotos"
+Name: "{autodesktop}\Lumarcade"; Filename: "{#ProgramExe}"; Parameters: "{code:LaunchParameters}"; WorkingDir: "{app}"; Comment: "Start LibrePhotos"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LibrePhotos"; ValueData: """{#ProgramExe}"" {code:AutostartParameters}"; Flags: uninsdeletevalue; Tasks: autostart
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "LibrePhotos"; Flags: deletevalue; Tasks: not autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Lumarcade"; ValueData: """{#ProgramExe}"" {code:AutostartParameters}"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Lumarcade"; Flags: deletevalue; Tasks: not autostart
 
 [Run]
 Filename: "{#ProgramExe}"; Parameters: "{code:LaunchParameters}"; WorkingDir: "{app}"; Description: "{cm:StartNow}"; Flags: nowait postinstall skipifsilent
@@ -250,7 +250,7 @@ var
 begin
   if (CurUninstallStep <> usPostUninstall) or UninstallSilent or (CustomDataDir <> '') then
     exit;
-  DataDir := ExpandConstant('{localappdata}\LibrePhotos');
+  DataDir := ExpandConstant('{localappdata}\Lumarcade');
   if not DirExists(DataDir) then
     exit;
   if MsgBox(FmtMessage(CustomMessage('DeleteData'), [DataDir]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then

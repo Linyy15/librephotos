@@ -295,10 +295,10 @@ def platform_options(version):
     if sys.platform == "darwin":
         return []
     return [
-        "--company-name=LibrePhotos",
-        "--product-name=LibrePhotos",
+        "--company-name=Lumarcade",
+        "--product-name=Lumarcade",
         f"--product-version={version}",
-        "--file-description=LibrePhotos standalone server",
+        "--file-description=Lumarcade standalone server",
         "--windows-console-mode=attach",
     ]
 

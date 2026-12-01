@@ -116,7 +116,7 @@ jobs:
       REPLACE_ASSET: ${{ inputs.replace_asset && 'true' || 'false' }}
       # build_standalone.py's archive(); SHA256SUMS lists both zips.
       STABLE_ZIP: librephotos-windows-x64.zip
-      STABLE_SETUP: LibrePhotos-Setup.exe
+      STABLE_SETUP: Lumarcade-Setup.exe
       CHECKSUMS: SHA256SUMS
       SIGNING_CERTIFICATE: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
       SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
@@ -140,7 +140,7 @@ jobs:
           {
             echo "VERSION=$VERSION"
             echo "VERSIONED_ZIP=librephotos-$VERSION-windows-x64.zip"
-            echo "VERSIONED_SETUP=LibrePhotos-Setup-$VERSION.exe"
+            echo "VERSIONED_SETUP=Lumarcade-Setup-$VERSION.exe"
           } >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
@@ -293,7 +293,7 @@ jobs:
         if: success() || steps.smoke.outcome == 'failure'
         with:
           name: librephotos-setup-windows-x64
-          path: apps/backend/build/standalone/LibrePhotos-Setup*.exe
+          path: apps/backend/build/standalone/Lumarcade-Setup*.exe
           if-no-files-found: error
           compression-level: 0
       - name: Download the latest release's zip

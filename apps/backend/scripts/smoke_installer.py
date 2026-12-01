@@ -79,7 +79,7 @@ def local_appdata() -> Path:
 
 
 def install_dir() -> Path:
-    return local_appdata() / "Programs" / "LibrePhotos"
+    return local_appdata() / "Programs" / "Lumarcade"
 
 
 def installed_program() -> Path:
