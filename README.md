@@ -1,6 +1,21 @@
 [![Discord](https://img.shields.io/badge/Discord-LibrePhotos-5865F2?style=plastic&logo=discord&logoColor=white)][discord] 
 [![Read the docs](https://img.shields.io/static/v1?label=Read&message=the%20docs&color=blue&style=plastic)](https://docs.librephotos.com/) [![GitHub contributors](https://img.shields.io/github/contributors/librephotos/librephotos?style=plastic)](https://github.com/LibrePhotos/librephotos/graphs/contributors) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=plastic)](LICENSE)
 
+# Lumarcade · 光廊
+
+**Lumarcade** is my own build of [LibrePhotos](https://github.com/LibrePhotos/librephotos): a photo library that
+runs on my Windows machine, in Chinese, with everything kept local. It is a modified version of LibrePhotos,
+not an official release, and it is not affiliated with or endorsed by the LibrePhotos project.
+
+What this build adds on top of upstream: a Chinese interface, a private space, a roam page, a library health
+card, duplicate review, a video transcode cache, one-click database backups, and a Windows standalone build with
+a tray icon. Windows installers are on the [releases page](https://github.com/Linyy15/librephotos/releases).
+
+LibrePhotos is MIT licensed, `Copyright (c) 2017 Hooram Nam`; the license is in [LICENSE](LICENSE) and ships in
+every release zip. Everything below is upstream's own README.
+
+---
+
 # LibrePhotos
 
 <picture>
