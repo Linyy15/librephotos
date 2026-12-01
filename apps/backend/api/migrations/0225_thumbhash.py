@@ -19,7 +19,7 @@ def seed_upgrade_task(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("api", "0224_error_report"),
+        ("api", "0254_user_grid_layout"),
     ]
 
     operations = [
