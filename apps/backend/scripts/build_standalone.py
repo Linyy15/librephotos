@@ -385,7 +385,10 @@ WINDOWS_DOCS_URL = "https://docs.librephotos.com/docs/installation/windows-stand
 # For people who open the zip and look for what to do (#2320). It follows
 # apps/docs/docs/installation/windows-standalone.md.
 START_HERE_TEXT = f"""\
-LibrePhotos for Windows
+Lumarcade for Windows
+
+This build is Lumarcade, a modified version of LibrePhotos (MIT, Copyright
+(c) 2017 Hooram Nam). It is not an official LibrePhotos release.
 
 Starting
   Double-click librephotos.exe. No window opens: LibrePhotos runs in the
