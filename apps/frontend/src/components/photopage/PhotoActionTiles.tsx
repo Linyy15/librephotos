@@ -25,6 +25,7 @@ import {
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { mediaUrl } from "../../api_client/media/mediaUrl";
+import { useSetOutOfLibraryMutation } from "../../api_client/photos/hooks";
 import { FAVORITE_COLOR, ICON_SIZE } from "../../uiConstants";
 import { parentFolder } from "../../util/folderPaths";
 import { DisabledReason } from "../common/DisabledReason";
@@ -188,6 +189,7 @@ type Props = Readonly<{
  */
 export function PhotoActionTiles({ photo, actions, onRotate, onCopy, onOpenViewer }: Props) {
   const { t } = useTranslation();
+  const setOutOfLibrary = useSetOutOfLibraryMutation();
   const [albumOpened, { open: openAlbum, close: closeAlbum }] = useDisclosure(false);
   const [moveOpened, { open: openMove, close: closeMove }] = useDisclosure(false);
   const [renameOpened, { open: openRename, close: closeRename }] = useDisclosure(false);
@@ -257,7 +259,11 @@ export function PhotoActionTiles({ photo, actions, onRotate, onCopy, onOpenViewe
             {t("photopage.openinviewer")}
           </Menu.Item>
           <Menu.Divider />
-          <FileActionItems photoIds={[photo.id]} single />
+          <FileActionItems
+            photoIds={[photo.id]}
+            single
+            onMoveOutOfLibrary={() => setOutOfLibrary.mutate({ image_hashes: [photo.image_hash], out: true })}
+          />
           <Menu.Divider />
           <Menu.Item
             color={actions.inTrash ? undefined : "red"}

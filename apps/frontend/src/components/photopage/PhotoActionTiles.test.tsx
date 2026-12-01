@@ -25,6 +25,9 @@ const stubs = vi.hoisted(() => {
   return { album, move, rename, saved };
 });
 
+vi.mock("../../api_client/photos/hooks", () => ({
+  useSetOutOfLibraryMutation: () => ({ mutate: () => {} }),
+}));
 vi.mock("../editor/engine/canEdit", () => ({ canEdit: () => true }));
 vi.mock("../editor/LazyPhotoEditor", () => ({
   photoEditor: { prefetch: () => {} },

@@ -35,6 +35,7 @@ vi.mock("../../api_client/photos/hooks", () => ({
   useSetFavoritePhotosMutation: () => ({ mutate: stubs.favorite }),
   useSetPhotosHiddenMutation: () => ({ mutate: stubs.hidden }),
   useSetPhotosArchivedMutation: () => ({ mutate: stubs.archived }),
+  useSetOutOfLibraryMutation: () => ({ mutate: () => {} }),
   useSetPhotosRatingMutation: () => ({ mutate: stubs.rating, isPending: false, variables: undefined }),
 }));
 vi.mock("../../api_client/photos/hooks/useRotatePhotosMutation", () => ({

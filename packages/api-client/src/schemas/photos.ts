@@ -306,3 +306,12 @@ export const LocalFileAction = z.object({
   status: z.literal("opened"),
 });
 export type LocalFileAction = z.infer<typeof LocalFileAction>;
+
+/** A photo the user moved out of the library: the file stays, the lists hide it. */
+export const OutOfLibraryPhoto = z.object({
+  image_hash: z.string(),
+  out_of_library_at: z.string().nullable(),
+  size_bytes: z.number(),
+  video: z.boolean(),
+});
+export type OutOfLibraryPhoto = z.infer<typeof OutOfLibraryPhoto>;

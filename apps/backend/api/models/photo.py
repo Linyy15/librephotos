@@ -158,6 +158,7 @@ def shown_photo_q(prefix: str = "") -> Q:
             f"{prefix}hidden": False,
             f"{prefix}in_trashcan": False,
             f"{prefix}removed": False,
+            f"{prefix}out_of_library": False,
         }
     )
 
@@ -386,6 +387,12 @@ class Photo(SyncedModel):
     # every write, so it is no clock).
     removed_at = models.DateTimeField(blank=True, null=True)
     hidden = models.BooleanField(default=False, db_index=True)
+    # Moved out of the library but still on disk (2026-12-02): the scan skips
+    # the file instead of importing it again, every list hides it, and the
+    # settings page lists it so it can be brought back. `hidden` is set with
+    # it, which is what takes it off the timeline.
+    out_of_library = models.BooleanField(default=False, db_index=True)
+    out_of_library_at = models.DateTimeField(blank=True, null=True)
     # Archived (#545): off the timeline and Memories only. Unlike ``hidden``
     # it is not part of ``visible_photo_q``: an archived photo stays in its
     # albums, people, places, folders and search.

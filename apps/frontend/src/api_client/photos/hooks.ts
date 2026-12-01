@@ -44,3 +44,4 @@ export * from "./hooks/useFetchPublicPhotoDetailQuery";
 export * from "./hooks/useRotatePhotosMutation";
 export * from "./hooks/useLocalFileMutations";
 export * from "./hooks/usePhotoShareMutation";
+export * from "./hooks/useOutOfLibrary";

@@ -1611,6 +1611,12 @@ class SetPhotosFavoriteRequest(PhotoSelectionRequest):
     favorite = JsonBooleanField()
 
 
+class SetPhotosOutOfLibraryRequest(PhotoSelectionRequest):
+    out = JsonBooleanField(
+        help_text="true moves the photos out of the library, false puts them back"
+    )
+
+
 class SetPhotosHiddenRequest(PhotoSelectionRequest):
     hidden = JsonBooleanField()
 
@@ -1860,3 +1866,12 @@ class SetPhotoShareRequest(serializers.Serializer[None]):
         if action not in SHARE_ACTIONS:
             raise serializers.ValidationError("Unknown action")
         return action
+
+
+class OutOfLibraryPhotoSerializer(serializers.Serializer[None]):
+    """One photo moved out of the library (2026-12-02): the file is still on disk."""
+
+    image_hash = serializers.CharField()
+    out_of_library_at = serializers.DateTimeField(allow_null=True)
+    size_bytes = serializers.IntegerField()
+    video = serializers.BooleanField()

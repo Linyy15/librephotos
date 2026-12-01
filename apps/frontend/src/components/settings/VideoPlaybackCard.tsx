@@ -7,7 +7,7 @@
  * scrubbable, so how much room it takes, and getting that room back, is a
  * setting the page owns rather than something only the log knows.
  */
-import { Badge, Button, Group, Progress, Stack, Switch, Text } from "@mantine/core";
+import { Badge, Button, Group, Progress, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import { useTranscodeCacheClearMutation, useTranscodeCacheQuery } from "../../api_client/video/hooks";
@@ -18,14 +18,14 @@ import { DisabledReason } from "../common/DisabledReason";
 import { ConfirmModal } from "../modals/ConfirmModal";
 import type { UserSettingsCardProps } from "./userSettingsCard";
 
-// Only the one switch lives on this card: taking the whole user would force every
-// test to build one.
+// The switch that used to live here is back on the experimental card (2026-12-02): one control
+// in one place, as upstream has it. The user is still passed for the cache's own sake.
 type Props = Readonly<{
   user: Pick<UserSettingsCardProps["user"], "transcode_videos">;
   onChange: UserSettingsCardProps["onChange"];
 }>;
 
-export function VideoPlaybackCard({ user, onChange }: Props) {
+export function VideoPlaybackCard({ user: _user, onChange: _onChange }: Props) {
   const { t } = useTranslation();
   const locale = useFormatLocale();
   const { data, isPending } = useTranscodeCacheQuery();
@@ -43,15 +43,6 @@ export function VideoPlaybackCard({ user, onChange }: Props) {
 
   return (
     <Stack gap="sm">
-      {/* Where the switch lived before (1.6.0.40): the card about video playback is
-          where someone looks for it, not "experimental". */}
-      <Switch
-        label={t("settings.transcodevideo")}
-        description={t("settings.transcodevideodescription")}
-        checked={user.transcode_videos}
-        onChange={event => onChange({ transcode_videos: event.currentTarget.checked })}
-      />
-
       {isPending || !data ? null : (
         <>
           <Text size="sm" c="dimmed">

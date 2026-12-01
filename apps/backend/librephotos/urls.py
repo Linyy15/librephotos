@@ -629,6 +629,9 @@ urlpatterns = [
     re_path(r"^api/photosedit/delete/?$", photos.DeletePhotos.as_view()),
     path("api/photosedit/empty-trash/", scan_triggers.EmptyTrashView.as_view()),
     re_path(r"^api/photosedit/setdeleted/?$", photos.SetPhotosDeleted.as_view()),
+    # Moved out of the library: the file stays, the lists hide it (2026-12-02).
+    path("api/library/out-of-library/", photos.SetPhotosOutOfLibrary.as_view()),
+    path("api/library/out-of-library/list/", photos.OutOfLibraryListView.as_view()),
     re_path(r"^api/photosedit/favorite/?$", photos.SetPhotosFavorite.as_view()),
     re_path(r"^api/photosedit/rating/?$", photos.SetPhotosRating.as_view()),
     re_path(r"^api/photosedit/hide/?$", photos.SetPhotosHidden.as_view()),

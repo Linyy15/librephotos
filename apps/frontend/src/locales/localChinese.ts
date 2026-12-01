@@ -24,6 +24,16 @@ const overlay = {
     showfewer: "收起",
     bucketname: "{{name}} {{value}}",
   },
+  outOfLibrary: {
+    title: "已移出图库",
+    description: "这些照片在所有列表里都不显示，扫描也会跳过；文件仍在原来的磁盘位置。",
+    count_one: "已移出 {{count}} 张",
+    count_other: "已移出 {{count}} 张",
+    review: "查看",
+    empty: "没有移出的照片。",
+    row: "占用 {{size}}",
+    putBack: "放回图库",
+  },
   sharing: {
     expiresOn: "{{date}} 过期",
     expiredOn: "已于 {{date}} 过期",
@@ -112,6 +122,8 @@ const overlay = {
     donedescription: "这里没有要命名的了。下次扫描或再跑聚类后，新的人会出现在这里。",
   },
   fileactions: {
+    moveout: "移出图库",
+    moveoutnote: "文件留在原处；这张照片从所有列表消失，扫描也会跳过。",
     reveal: "在资源管理器中显示",
     openexternally: "用默认程序打开",
   },

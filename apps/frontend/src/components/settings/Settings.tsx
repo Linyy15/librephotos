@@ -13,9 +13,11 @@ import { CaptionContextCard } from "./CaptionContextCard";
 import { ConfigBurstDetection } from "./ConfigBurstDetection";
 import { ConfigDateTime } from "./ConfigDateTime";
 import { DuplicateDetectionCard } from "./DuplicateDetectionCard";
+import { ExperimentalOptionsCard } from "./ExperimentalOptionsCard";
 import { FaceOptionsCard } from "./FaceOptionsCard";
 import { InterfaceCard } from "./InterfaceCard";
 import { MetadataOptionsCard } from "./MetadataOptionsCard";
+import { OutOfLibraryCard } from "./OutOfLibraryCard";
 import { PublicGalleryCard } from "./PublicGalleryCard";
 import { PublicSharingDefaultsCard } from "./PublicSharingDefaultsCard";
 import { RightsDefaultCard } from "./RightsDefaultCard";
@@ -107,9 +109,12 @@ export function Settings() {
           <SettingsSection id={SETTINGS_SECTIONS.sharing}>
             <UserSharingCard {...cardProps} />
             <PublicSharingDefaultsCard {...cardProps} />
+            {/* Moved out of the library: hidden everywhere, files kept (2026-12-02). */}
             <PublicGalleryCard {...cardProps} />
           </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.interface}>
+            <OutOfLibraryCard />
+            <ExperimentalOptionsCard {...cardProps} />
             <InterfaceCard {...cardProps} />
           </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.duplicates}>

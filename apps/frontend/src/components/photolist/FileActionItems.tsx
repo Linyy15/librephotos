@@ -30,6 +30,8 @@ type Props = Readonly<{
   single?: boolean;
   /** Called once a request was sent, to end a selection. */
   onDone?: () => void;
+  /** One photo: move it out of the library, keeping the file (2026-12-02). */
+  onMoveOutOfLibrary?: () => void;
 }>;
 
 /**
@@ -37,7 +39,13 @@ type Props = Readonly<{
  * selection's Photo Actions, the lightbox's ⋮ and the photo page's More. Both start a job at once;
  * while the queue is busy they say so instead (#2237).
  */
-export function FileActionItems({ photoIds, disabledReason = false, single = false, onDone }: Props) {
+export function FileActionItems({
+  photoIds,
+  disabledReason = false,
+  single = false,
+  onDone,
+  onMoveOutOfLibrary,
+}: Props) {
   const { t } = useTranslation();
   const noteId = useId();
   const queue = useJobQueue();
@@ -100,6 +108,20 @@ export function FileActionItems({ photoIds, disabledReason = false, single = fal
           >
             {t("fileactions.openexternally")}
           </Menu.Item>
+          {onMoveOutOfLibrary !== undefined && (
+            <Menu.Item
+              leftSection={<FolderOpen size={ICON_SIZE.menu} />}
+              onClick={() => {
+                onMoveOutOfLibrary();
+                onDone?.();
+              }}
+            >
+              <Text size="sm">{t("fileactions.moveout")}</Text>
+              <Text size="xs" c="dimmed">
+                {t("fileactions.moveoutnote")}
+              </Text>
+            </Menu.Item>
+          )}
         </>
       )}
     </>

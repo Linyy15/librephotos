@@ -49,6 +49,7 @@ vi.mock("../../api_client/photos/hooks", () => ({
   useSetPhotosRatingMutation: () => ({ mutate: () => {} }),
   useSetPhotosHiddenMutation: () => ({ mutate: stubs.hidden }),
   useSetPhotosArchivedMutation: () => ({ mutate: stubs.archived }),
+  useSetOutOfLibraryMutation: () => ({ mutate: () => {} }),
   useSetPhotosPublicMutation: () => ({ mutate: stubs.public }),
   useSetPhotosCategoryMutation: () => ({ mutate: stubs.category }),
 }));

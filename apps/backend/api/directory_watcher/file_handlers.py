@@ -456,6 +456,19 @@ def rekey_replaced_file(user: User, path: str, hash_value: str) -> Reindexed | N
     return Reindexed(verdict, main_photo)
 
 
+def _moved_out_of_library(user: User, path: str) -> bool:
+    """Whether `path` belongs to a photo the user moved out of the library.
+
+    The file is still on disk and still has its rows; a scan must not take it
+    back in, or moving a photo out would last until the next scan (2026-12-02).
+    """
+    return (
+        Photo.objects.owned_by(user)
+        .filter(out_of_library=True, main_file__path=path)
+        .exists()
+    )
+
+
 def create_file_record(user: User, path: str) -> File | None:
     """
     Phase 1: Create a File record for a path without creating/grouping Photos.
@@ -482,6 +495,10 @@ def create_file_record(user: User, path: str) -> File | None:
     # Skip if this is embedded media (already attached to another file)
     if File.embedded_media.through.objects.filter(Q(to_file_id=hash_value)).exists():
         logger.warning("embedded content file found %s", path)
+        return None
+
+    if _moved_out_of_library(user, path):
+        logger.info("Skipping a file moved out of the library: %s", path)
         return None
 
     reindex_replaced_file(user, path, hash_value)

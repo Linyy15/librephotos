@@ -49,6 +49,7 @@ vi.mock("../../api_client/photos/hooks", () => ({
   useSetPhotosRatingMutation: () => ({ mutate: stubs.setRating, isPending: false }),
   useSetPhotosHiddenMutation: () => ({ mutate: () => {} }),
   useSetPhotosArchivedMutation: () => ({ mutate: stubs.setArchived }),
+  useSetOutOfLibraryMutation: () => ({ mutate: () => {} }),
 }));
 vi.mock("../../api_client/user/hooks/useCurrentUserSelfDetailsQuery", () => ({
   useCurrentUserSelfDetailsQuery: () => ({ data: stubs.user }),

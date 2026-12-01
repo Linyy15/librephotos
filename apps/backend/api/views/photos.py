@@ -30,7 +30,7 @@ from api.albums.member_grants import photos_seen_through_albums, seen_links
 from api.albums.timeline_filter import timeline_filter_q
 from api.classification import captioning
 from api.drf.exceptions import ServiceUnavailable
-from api.drf.pagination import DefaultPagination
+from api.drf.pagination import DefaultPagination, PaginatedViewMixin
 from api.drf.params import parse_body, parse_query
 from api.drf.request_user import request_user, scope_user
 from api.jobs.queue import JobStep
@@ -77,6 +77,7 @@ from api.serializers.album_user import (
 from api.serializers.photos import (
     BulkPhotoMutationResponse,
     DeletePhotosResponse,
+    OutOfLibraryPhotoSerializer,
     PhotoCaptionRequest,
     PhotoDetailsSummarySerializer,
     PhotoEditSerializer,
@@ -96,6 +97,7 @@ from api.serializers.photos import (
     SetPhotosDeletedRequest,
     SetPhotosFavoriteRequest,
     SetPhotosHiddenRequest,
+    SetPhotosOutOfLibraryRequest,
     SetPhotosPublicRequest,
     SetPhotosRatingRequest,
     SetPhotosSharedRequest,
@@ -461,6 +463,65 @@ class SetPhotosDeleted(BulkPhotoMutationView):
     def write(self, user: User, photos: QuerySet[Photo], value: object) -> int:
         # Through the trash helpers, which set and clear trashed_at with it.
         return trash_photos(photos) if value else restore_photos(photos)
+
+
+class SetPhotosOutOfLibrary(BulkPhotoMutationView):
+    """Move photos out of the library, or back in, keeping the files on disk.
+
+    Out of the library means: hidden from every list (``out_of_library`` joins
+    ``shown_photo_q`` and ``hidden`` is set with it), and skipped by the scan,
+    which would otherwise import the file again on its next pass. The file,
+    its hash and its rows stay, so putting it back is one UPDATE.
+    """
+
+    serializer_class = SetPhotosOutOfLibraryRequest
+    value_field = "out"
+    flag_name = "out_of_library"
+    past_tense = {True: "moved out of the library", False: "put back in the library"}
+    refreshes_tag_counts = True
+
+    def differs(self, user: User, value: object) -> Q:
+        return ~Q(out_of_library=value)
+
+    def write(self, user: User, photos: QuerySet[Photo], value: object) -> int:
+        now = timezone.now()
+        return photos.update(
+            out_of_library=value,
+            out_of_library_at=now if value else None,
+            hidden=value,
+        )
+
+
+class OutOfLibraryListView(PaginatedViewMixin, APIView):
+    """The photos this user moved out of the library, newest first.
+
+    They are gone from every other list, so this is the one place that can put
+    them back; the scan skips their files while they are here.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(responses=OutOfLibraryPhotoSerializer(many=True))
+    def get(self, request: Request, format: str | None = None) -> Response:
+        user = request_user(request)
+        photos = (
+            Photo.objects.owned_by(user)
+            .filter(out_of_library=True)
+            .select_related("main_file", "thumbnail")
+            .annotate(size_bytes=F("main_file__size"))
+            .order_by("-out_of_library_at", "-added_on")
+        )
+        page = self.paginate_queryset(photos)
+        rows = [
+            {
+                "image_hash": photo.image_hash,
+                "out_of_library_at": photo.out_of_library_at,
+                "size_bytes": int(getattr(photo, "size_bytes", 0) or 0),
+                "video": photo.video,
+            }
+            for photo in page
+        ]
+        return self.get_paginated_response(rows)
 
 
 class RatingMutationView(BulkPhotoMutationView):

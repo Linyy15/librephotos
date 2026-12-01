@@ -6904,6 +6904,104 @@
         }
       }
     },
+    "/api/library/out-of-library/": {
+      "post": {
+        "operationId": "api_library_out_of_library_create",
+        "description": "Move photos out of the library, or back in, keeping the files on disk.\n\nOut of the library means: hidden from every list (``out_of_library`` joins\n``shown_photo_q`` and ``hidden`` is set with it), and skipped by the scan,\nwhich would otherwise import the file again on its next pass. The file,\nits hash and its rows stay, so putting it back is one UPDATE.",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPhotosOutOfLibraryRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPhotosOutOfLibraryRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPhotosOutOfLibraryRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkPhotoMutationResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/library/out-of-library/list/": {
+      "get": {
+        "operationId": "api_library_out_of_library_list_list",
+        "description": "The photos this user moved out of the library, newest first.\n\nThey are gone from every other list, so this is the one place that can put\nthem back; the scan skips their files while they are here.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedOutOfLibraryPhotoList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/library/processing-status/": {
       "get": {
         "operationId": "api_library_processing_status_retrieve",
@@ -26034,6 +26132,32 @@
           "results"
         ]
       },
+      "OutOfLibraryPhoto": {
+        "type": "object",
+        "description": "One photo moved out of the library (2026-12-02): the file is still on disk.",
+        "properties": {
+          "image_hash": {
+            "type": "string"
+          },
+          "out_of_library_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "video": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "image_hash",
+          "out_of_library_at",
+          "size_bytes",
+          "video"
+        ]
+      },
       "OutcomeEnum": {
         "enum": [
           "applies",
@@ -26555,6 +26679,54 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetadataEdit"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "example": 100
+          },
+          "num_pages": {
+            "type": "integer",
+            "example": 2
+          }
+        }
+      },
+      "PaginatedOutOfLibraryPhotoList": {
+        "type": "object",
+        "required": [
+          "count",
+          "next",
+          "previous",
+          "results",
+          "page",
+          "page_size",
+          "num_pages"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutOfLibraryPhoto"
             }
           },
           "page": {
@@ -32881,6 +33053,43 @@
           "count",
           "geocoded",
           "skipped_with_location"
+        ]
+      },
+      "SetPhotosOutOfLibraryRequestRequest": {
+        "type": "object",
+        "description": "The photos a bulk action applies to.\n\nEither ``image_hashes``, or ``select_all`` with a filter ``query`` (see\n``api.photos.selection.build_photo_queryset``) minus ``excluded_hashes``.",
+        "properties": {
+          "select_all": {
+            "type": "boolean",
+            "default": false,
+            "description": "Apply to every photo the query matches"
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The photo filter, with select_all"
+          },
+          "excluded_hashes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Photos the query matches that are left out, with select_all"
+          },
+          "image_hashes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The photos, without select_all"
+          },
+          "out": {
+            "type": "boolean",
+            "description": "true moves the photos out of the library, false puts them back"
+          }
+        },
+        "required": [
+          "out"
         ]
       },
       "SetPhotosPublicRequestRequest": {

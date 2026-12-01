@@ -67,6 +67,7 @@ vi.mock("../../api_client/photos/hooks", () => ({
   useSetFavoritePhotosMutation: () => ({ mutate: () => {} }),
   useSetPhotosHiddenMutation: () => ({ mutate: stubs.setHidden }),
   useSetPhotosArchivedMutation: () => ({ mutate: stubs.setArchived }),
+  useSetOutOfLibraryMutation: () => ({ mutate: () => {} }),
   useSetPhotosRatingMutation: () => ({ mutate: () => {}, isPending: false }),
   useUpdatePhotoMutation: () => ({ mutate: () => {}, isPending: false }),
 }));

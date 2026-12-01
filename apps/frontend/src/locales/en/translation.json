@@ -1216,6 +1216,8 @@
     "setrights": "Set rights…"
   },
   "fileactions": {
+    "moveout": "Move out of the library",
+    "moveoutnote": "The file stays on disk; the photo leaves every list and the scan skips it.",
     "files": "Files",
     "rescanfiles": "Rescan files",
     "rescanfile": "Rescan file",
@@ -5275,5 +5277,15 @@
     "description": "With this on, only this computer, the home network and the tunnel (100.64.0.0/10: Tailscale, WireGuard) are answered. A caller from the internet is refused with a reason.",
     "switch": "Only this machine, the home network and the tunnel",
     "note": "There is no second password in this build, so leave this on unless a reverse proxy in front asks for its own login."
+  },
+  "outOfLibrary": {
+    "title": "Moved out of the library",
+    "description": "These photos are hidden from every list and skipped by the scan, but their files are still on disk where they were.",
+    "count_one": "{{count}} photo moved out",
+    "count_other": "{{count}} photos moved out",
+    "review": "Review",
+    "empty": "Nothing is moved out.",
+    "row": "{{size}} on disk",
+    "putBack": "Put back"
   }
 }
