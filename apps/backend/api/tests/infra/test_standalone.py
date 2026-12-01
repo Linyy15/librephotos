@@ -774,10 +774,17 @@ class StartupStepTest(SimpleTestCase):
 
     def test_a_refused_migration_names_the_check(self):
         message, commands = self.start(
-            (0, ["No pending migrations"]), (1, NEWER_DATABASE_OUTPUT)
+            (0, ["No pending migrations"]),
+            (0, ["no version records to rename"]),
+            (1, NEWER_DATABASE_OUTPUT),
         )
 
-        self.assertEqual(commands[1][-3:], ["manage", "migrate", "--noinput"])
+        # The fork renames its own migration records between the backup and the
+        # migrate step, so a 1.6.0.x database upgrades without re-running them.
+        self.assertEqual(
+            commands[1][-3:], ["manage", "rename_local_migrations", "--apply"]
+        )
+        self.assertEqual(commands[2][-3:], ["manage", "migrate", "--noinput"])
         self.assertIn("could not update its database", message)
         self.assertIn("was last used by a newer LibrePhotos release", message)
         self.assertIn("Start the newer release again", message)
@@ -786,7 +793,9 @@ class StartupStepTest(SimpleTestCase):
         self.assertEqual(self.reason_code, "E002")
 
     def test_a_failure_without_a_known_reason_still_says_what_failed(self):
-        message, _ = self.start((0, []), (1, ["Segmentation fault"]))
+        message, _ = self.start(
+            (0, []), (0, ["no version records to rename"]), (1, ["Segmentation fault"])
+        )
         self.assertEqual(
             message, "LibrePhotos could not update its database, so it did not start."
         )

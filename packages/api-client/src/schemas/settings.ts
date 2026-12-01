@@ -69,6 +69,8 @@ export const SiteSettings = z.object({
   demo_site: z.boolean().optional(),
   demo_username: z.string().optional(),
   demo_password: z.string().optional(),
+  /** Answer only this machine, the home network and the tunnel (1.6.0.84). */
+  access_local_only: z.boolean(),
   skip_patterns: z.string(),
   map_api_key: z.string(),
   map_api_provider: z.string(),
@@ -99,6 +101,9 @@ export const SiteSettings = z.object({
   // Days a photo stays in the trash before the daily cleanup deletes it and its files; 0 = never
   // (#2203). Sent to every user for the trash page; older backends lack it.
   trash_retention_days: z.number().optional(),
+  // How large the video cache may grow, and the free space it keeps (1.6.0.61); older backends lack both.
+  transcode_cache_max_gb: z.number().optional(),
+  transcode_cache_min_free_gb: z.number().optional(),
   email_configured: z.boolean().optional(),
   // Days a "Remember me" sign-in lasts (#2024); 0 = the login page does not offer it. Sent to
   // everyone; older backends lack it and have no such option.

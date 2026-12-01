@@ -9,16 +9,19 @@ import {
   validateTimelineSearch,
   type TimelineFilter,
 } from "./timelineFilter";
+import { resolveTimelineSort, sortSearchFor, validateSortSearch, type TimelineSort } from "./timelineSort";
 
-// The main timeline's filter state. The URL holds only the keys that differ
-// from the user's saved default, so a bare "/" is the default; `ready` is
-// false until that default has loaded, and the timeline waits for it rather
-// than fetching (and showing) an unfiltered library first.
+// The main timeline's filter and sort state. The URL holds only the filter keys
+// that differ from the user's saved default, so a bare "/" is the default, plus
+// the sort when it is not the default day view; `ready` is false until the
+// default has loaded, and the timeline waits for it rather than fetching (and
+// showing) an unfiltered library first.
 export function useTimelineFilter() {
   const navigate = useNavigate();
-  // The filter's keys only, kept equal by structural sharing: the lightbox's `?photo=` neither
-  // re-renders the timeline nor gives the filter a new identity.
+  // The filter's keys (and the sort's) only, kept equal by structural sharing: the lightbox's
+  // `?photo=` neither re-renders the timeline nor gives the filter a new identity.
   const search = useSearch({ strict: false, select: validateTimelineSearch, structuralSharing: true });
+  const sortSearch = useSearch({ strict: false, select: validateSortSearch, structuralSharing: true });
   const userQuery = useCurrentUserSelfDetailsQuery();
   const { data: user } = userQuery;
   // Without the user there is no default to wait for: the timeline shows this instead of loading forever
@@ -30,20 +33,37 @@ export function useTimelineFilter() {
   // The router and the query cache keep both inputs' identity until they
   // change, so `current` is stable across unrelated renders.
   const current = useMemo(() => resolveTimelineFilter(savedRaw, search), [savedRaw, search]);
+  const sort = useMemo(() => resolveTimelineSort(sortSearch), [sortSearch]);
 
+  // A filter change keeps the sort and a sort change keeps the filter: both are
+  // one URL, and navigating replaces it whole.
   const setFilter = useCallback(
     (filter: TimelineFilter) => {
-      // "/" has no search params besides the filter's.
-      // Replace, not push: Back leaves the timeline rather than stepping
-      // through every switch the user flipped.
-      navigate({ to: "/", search: timelineSearchFor(filter, savedRaw), replace: true });
+      void navigate({
+        to: "/",
+        search: { ...timelineSearchFor(filter, savedRaw), ...sortSearchFor(sort) },
+        replace: true,
+      });
     },
-    [navigate, savedRaw]
+    [navigate, savedRaw, sort]
   );
 
+  const setSort = useCallback(
+    (next: TimelineSort) => {
+      void navigate({
+        to: "/",
+        search: { ...timelineSearchFor(current, savedRaw), ...sortSearchFor(next) },
+        replace: true,
+      });
+    },
+    [navigate, current, savedRaw]
+  );
+
+  // Back to the saved default filter; the sort is not part of that default, so
+  // it stays.
   const reset = useCallback(() => {
-    navigate({ to: "/", search: {}, replace: true });
-  }, [navigate]);
+    void navigate({ to: "/", search: sortSearchFor(sort), replace: true });
+  }, [navigate, sort]);
 
   const saveAsDefault = useCallback(() => {
     if (!user) return;
@@ -62,7 +82,9 @@ export function useTimelineFilter() {
     // Whether the library has any photos at all, to tell an empty library
     // from a filter that hides everything.
     libraryEmpty: user?.photo_count === 0,
+    sort,
     setFilter,
+    setSort,
     reset,
     saveAsDefault,
     saving: saveDefault.isPending,

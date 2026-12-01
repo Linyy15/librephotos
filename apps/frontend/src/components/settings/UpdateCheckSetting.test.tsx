@@ -105,6 +105,7 @@ describe("UpdateCheckSetting", () => {
     [{ status: "failed", error: "timeout" }, "failed (timeout). LibrePhotos tries again tomorrow."],
     [{ status: "off", enabled: false }, "Off. LibrePhotos does not contact github.com."],
     [{ status: "development", current: "dev" }, "Development build (commit abc1234)"],
+    [{ status: "local", current: "1.6.0.30" }, "Local build (1.6.0.30): official updates are off"],
     [{ status: "not_checked", checked_at: null }, "Not checked yet."],
     [{ status: "available", latest: "1.6.0" }, "1.6.0 is available. Checked 2 hours ago."],
   ])("explains %j", async (overrides, text) => {

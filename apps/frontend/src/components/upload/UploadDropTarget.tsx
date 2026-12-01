@@ -1,5 +1,6 @@
 import React from "react";
 import { useDropzone } from "react-dropzone";
+import { filesOfDrop } from "./droppedFiles";
 import { UPLOAD_ACCEPT } from "./uploadAccept";
 import { useDropAlbum, useUpload, type DropAlbum } from "./UploadContext";
 import { UploadDropOverlay, type DropVerdict } from "./UploadDropOverlay";
@@ -33,8 +34,12 @@ export function UploadDropTarget({ children }: { children: React.ReactNode }) {
     noClick: true,
     noKeyboard: true,
     disabled: availability === "off",
-    onDrop: files => {
-      if (availability === "ready" && files.length > 0) start(files, albumTarget(dropAlbum));
+    onDrop: (files, _rejections, event) => {
+      if (availability !== "ready") return;
+      // A dropped folder arrives as its files: react-dropzone alone only sees files (1.6.0.78).
+      void filesOfDrop(event, files).then(picked => {
+        if (picked.length > 0) start(picked, albumTarget(dropAlbum));
+      });
     },
   });
 

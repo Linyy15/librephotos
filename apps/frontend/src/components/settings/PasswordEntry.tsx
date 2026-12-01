@@ -1,10 +1,11 @@
-import { ActionIcon, Group, PasswordInput, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Group, Stack, Text, Title } from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import { IconLock as Lock, IconLockOpen as LockOpen } from "@tabler/icons-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { NewPasswordFields } from "../../util/formSchemas";
 import { toolbarLook } from "../common/toolbarLook";
+import { PasswordInput } from "../form/PasswordInput";
 import classes from "./PasswordEntry.module.css";
 
 type Props = Readonly<{

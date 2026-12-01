@@ -95,17 +95,11 @@ export function DirectoryPicker(props: DirectoryPickerProps) {
     if (!directoryTree) {
       return;
     }
-    setTreeData(prev => {
-      if (prev.length === 0) {
-        return directoryTree;
-      }
-      const branch = directoryTree[0];
-      if (branch === undefined) {
-        return prev;
-      }
-      const tree = mergeDirTree(prev, branch);
-      return [...tree];
-    });
+    // Several roots on a desktop install (one per drive): merge every branch,
+    // not just the first, so browsing a second drive updates its own row.
+    setTreeData(prev =>
+      prev.length === 0 ? directoryTree : directoryTree.reduce((tree, branch) => mergeDirTree(tree, branch), prev)
+    );
   }, [directoryTree]);
 
   useEffect(() => {

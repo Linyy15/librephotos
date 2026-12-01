@@ -35,6 +35,10 @@ def list_subdirectories(path: str) -> list[str]:
 
 def path_to_dict(path: str, recurse: int = 2) -> PathNode:
     d = PathNode(title=os.path.basename(path), absolute_path=path, children=[])
+    if not d["title"]:
+        # A drive root ("G:\\") or a UNC share has no basename; its own path is
+        # the only name a picker row can show.
+        d["title"] = path
     if recurse > 0:
         d["children"] = [
             path_to_dict(x, recurse - 1) for x in list_subdirectories(path)

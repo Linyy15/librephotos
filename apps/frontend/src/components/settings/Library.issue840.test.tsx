@@ -80,6 +80,7 @@ vi.mock("../../api_client/folders/hooks/useFetchNextcloudDirsQuery", () => ({
 vi.mock("../../api_client/jobs/hooks", () => ({
   useApplyDateRules: () => ({ start: () => {}, running: false }),
   useGenerateAutoAlbumsMutation: () => stubs.noopMutation,
+  useRescanLibraryMetadataMutation: () => stubs.noopMutation,
   useGenerateOcrMutation: () => stubs.noopMutation,
   useFindThingsMutation: () => stubs.noopMutation,
   useRegenerateEventTitlesMutation: () => stubs.noopMutation,
@@ -89,9 +90,24 @@ vi.mock("../../api_client/jobs/hooks", () => ({
   useWorkerQuery: () => ({ data: stubs.worker }),
 }));
 vi.mock("../../api_client/photos/hooks", () => ({ useDeleteMissingPhotosMutation: () => stubs.noopMutation }));
-vi.mock("../../api_client/settings/hooks", () => ({ useGetSettingsQuery: () => stubs.siteSettings }));
+vi.mock("../../api_client/settings/hooks", () => ({
+  useGetSettingsQuery: () => stubs.siteSettings,
+  useUpdateSettingsMutation: () => ({ mutate: () => {}, isPending: false }),
+}));
 vi.mock("../../api_client/stats/hooks", () => ({ useFetchCountStatsQuery: () => stubs.countStats }));
 vi.mock("../../api_client/albums/hooks", () => ({ useFetchDateAlbumsQuery: () => ({ data: [] }) }));
+vi.mock("../../api_client/admin/hooks", () => ({
+  useLibraryHealthQuery: () => ({
+    data: { photos: 0, videos: 0, undated: 0, unlocated: 0, without_thumbnail: 0, duplicates: 0, trash: 0 },
+  }),
+  useRecheckMetadataMutation: () => ({ mutate: () => {}, isPending: false }),
+  useAccessInfoQuery: () => ({
+    data: { scheme: "http", host: "192.168.1.22:8000", is_secure: false, lan_urls: [], tunnel_urls: [] },
+  }),
+  useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
+  useBackupDatabaseMutation: () => ({ mutate: () => {}, isPending: false }),
+  useExportDatabaseBackupMutation: () => ({ mutate: () => {}, isPending: false }),
+}));
 vi.mock("../../api_client/user/hooks", () => ({
   useFetchUserListQuery: () => stubs.userList,
   useUpdateUserMutation: () => stubs.noopMutation,

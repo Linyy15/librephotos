@@ -119,8 +119,6 @@ async function renderControls(props: Partial<LightboxControlsProps> & { photo?: 
             toggleZoom={() => {}}
             onCloseRequest={() => {}}
             onRotate={() => {}}
-            playing={false}
-            setPlaying={() => {}}
             isFullscreen={false}
             toggleFullscreen={() => {}}
             isSlideshowActive={false}

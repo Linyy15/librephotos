@@ -16,10 +16,14 @@ import classes from "./SideMenuNarrow.module.css";
 export function VersionItem() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: imageInfos } = useFetchImageTagQuery();
+  const imageTag = useFetchImageTagQuery();
+  const { data: imageInfos } = imageTag;
   const { data: user } = useCurrentUserSelfDetailsQuery();
   const update = useUpdateNotice(user?.is_superuser === true);
   const whatsNew = useWhatsNew();
+  // No "dev" while the request is out (1.6.0.26): this is a local build, and the
+  // line claimed its version was "dev" for as long as the tag took to arrive.
+  if (!imageInfos && imageTag.isPending) return null;
   const version = imageInfos?.image_tag || "dev";
   const content = t("version", { version });
 

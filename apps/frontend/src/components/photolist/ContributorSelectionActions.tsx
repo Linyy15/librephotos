@@ -1,14 +1,11 @@
-import { Button } from "@mantine/core";
-import { IconFileMinus } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useRemovePhotosFromSharedAlbumMutation } from "../../api_client/albums/hooks";
 import { useAuth } from "../../hooks/useAuth";
-import { ICON_SIZE } from "../../uiConstants";
-import { DisabledReason } from "../common/DisabledReason";
 import { pickedPhotos } from "./photoListSelection";
 import type { Selected } from "./photoListSelection";
+import { RemoveFromAlbumAction } from "./RemoveFromAlbumAction";
 
 type Props = Readonly<{
   selected: Selected;
@@ -26,8 +23,9 @@ export function contributorRemoveReason(
 ): string | undefined {
   if (selected.kind === "all") return t("collab.selectAllRemove");
   if (albumLocked) return t("useralbum.lockedCannotRemove");
-  if (selected.items.length === 0) return t("selectionactions.selectphotosfirst");
-  if (selected.items.some(item => item.owner?.id !== myId)) return t("collab.onlyYourOwn");
+  const photos = pickedPhotos(selected);
+  if (photos.length === 0) return t("selectionactions.selectphotosfirst");
+  if (myId === null || photos.some(item => item.owner?.id !== myId)) return t("collab.onlyYourOwn");
   return undefined;
 }
 
@@ -40,23 +38,24 @@ export function ContributorSelectionActions(props: Props) {
   const { userId } = useAuth();
   const remove = useRemovePhotosFromSharedAlbumMutation();
   const { selected, albumID, title, onDone } = props;
+  const photos = pickedPhotos(selected);
   return (
-    <DisabledReason reason={contributorRemoveReason(t, props, userId)} position="bottom">
-      <Button
-        variant="light"
-        color="red"
-        size="xs"
-        loading={remove.isPending}
-        leftSection={<IconFileMinus size={ICON_SIZE.menu} />}
-        onClick={() =>
-          remove.mutate(
-            { albumId: albumID, title, photoIds: pickedPhotos(selected).map(item => item.id) },
-            { onSuccess: onDone }
-          )
-        }
-      >
-        {t("collab.removeMine")}
-      </Button>
-    </DisabledReason>
+    <RemoveFromAlbumAction
+      title={title}
+      count={photos.length}
+      reason={contributorRemoveReason(t, props, userId)}
+      loading={remove.isPending}
+      onRemove={close => {
+        remove.mutate(
+          { albumId: albumID, title, photoIds: photos.map(item => item.id) },
+          {
+            onSuccess: () => {
+              close();
+              onDone();
+            },
+          }
+        );
+      }}
+    />
   );
 }

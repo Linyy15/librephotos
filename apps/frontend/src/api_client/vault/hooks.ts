@@ -1,0 +1,116 @@
+import { endpoints, vaultKeys } from "@librephotos/api-client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "../api";
+import { mutationErrorMeta, type MutationErrorOptions } from "../mutationErrors";
+
+/**
+ * The private space. The grant token from an unlock is kept in component state
+ * only: it is never written to storage, so a reload locks the space again.
+ */
+
+export const useVaultStatusQuery = (grant: string, enabled: boolean) =>
+  useQuery({
+    queryKey: vaultKeys.status(grant),
+    queryFn: () => endpoints.fetchVaultStatus(apiClient, grant || undefined),
+    enabled,
+    // The grant expires server-side; asking again keeps the badge honest.
+    staleTime: 30_000,
+  });
+
+export const useVaultAlbumsQuery = (grant: string) =>
+  useQuery({
+    queryKey: vaultKeys.albums(grant),
+    queryFn: () => endpoints.fetchVaultAlbums(apiClient, grant),
+    enabled: grant !== "",
+  });
+
+/**
+ * The items on screen: one album's, or every album's when `albumId` is null
+ * (the "All" view, 1.6.0.27). The tiles draw the server-made stills, so this
+ * asks for a list of a few kilobytes per item, never for the items themselves.
+ */
+export const useVaultItemsQuery = (albumId: number | null, grant: string) =>
+  useQuery({
+    queryKey: albumId === null ? vaultKeys.allItems(grant) : vaultKeys.items(albumId, grant),
+    queryFn: () =>
+      albumId === null
+        ? endpoints.fetchVaultItems(apiClient, grant)
+        : endpoints.fetchVaultAlbumItems(apiClient, albumId, grant),
+    enabled: grant !== "",
+  });
+
+function useRefreshVault() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: vaultKeys.all });
+}
+
+export const useSetVaultPassphraseMutation = (options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (data: { passphrase: string; current_passphrase?: string }) =>
+      endpoints.setVaultPassphrase(apiClient, data),
+    onSuccess: refresh,
+  });
+};
+
+export const useUnlockVaultMutation = () =>
+  useMutation({
+    mutationFn: (passphrase: string) => endpoints.unlockVault(apiClient, passphrase),
+  });
+
+export const useLockVaultMutation = () => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    mutationFn: () => endpoints.lockVault(apiClient),
+    onSettled: refresh,
+  });
+};
+
+export const useCreateVaultAlbumMutation = (grant: string, options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (title: string) => endpoints.createVaultAlbum(apiClient, title, grant),
+    onSuccess: refresh,
+  });
+};
+
+/**
+ * Files into one album, one request each and in order (a phone's camera roll
+ * is several files, and the server reads one upload at a time). Resolves to
+ * how many went in, so the page can say so.
+ */
+export const useUploadVaultItemsMutation = (albumId: number, grant: string, options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: async (files: File[]) => {
+      let uploaded = 0;
+      for (const file of files) {
+        await endpoints.uploadVaultItem(apiClient, albumId, file, grant);
+        uploaded += 1;
+      }
+      return uploaded;
+    },
+    onSuccess: refresh,
+  });
+};
+
+export const useDeleteVaultItemMutation = (grant: string, options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (itemId: number) => endpoints.deleteVaultItem(apiClient, itemId, grant),
+    onSuccess: refresh,
+  });
+};
+
+export const useDeleteVaultAlbumMutation = (grant: string, options: MutationErrorOptions = {}) => {
+  const refresh = useRefreshVault();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (albumId: number) => endpoints.deleteVaultAlbum(apiClient, albumId, grant),
+    onSuccess: refresh,
+  });
+};

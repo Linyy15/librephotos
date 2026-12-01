@@ -1,12 +1,13 @@
 import { Photoset } from "@librephotos/api-client";
 import { IconVideo as Video } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDateAlbumDayPages, useFetchDateAlbumsQuery } from "../../api_client/albums/hooks";
 import { useSearchPhotosQuery } from "../../api_client/search/hooks";
 import { usePhotoOrder } from "../../api_client/user/hooks/usePhotoOrder";
 import { useListFailure } from "../../components/common/useListFailure";
+import { DurationChips } from "../../components/photolist/DurationChips";
 import { PhotoListView } from "../../components/photolist/PhotoListView";
 import type { EmptyStateConfig } from "../../components/photolist/PhotoListView";
 import { validatePhotoSearch } from "../../components/photolist/photoSearch";
@@ -24,13 +25,19 @@ export const Route = createFileRoute("/_protected/videos")({
 
 function OnlyVideos() {
   const { t } = useTranslation();
+  // 时长筛选（1.6.0.73）：0 表示不限，其余是秒数。
+  const [minSeconds, setMinSeconds] = useState(0);
   const { order: photoOrder } = usePhotoOrder();
   const photoSort = usePhotoSort(STORAGE_KEYS.photoSortVideos, photoOrder);
   const { sort } = photoSort;
   const sizeSort = isSizeSort(sort);
 
   const photosQuery = useFetchDateAlbumsQuery(
-    { photosetType: Photoset.VIDEOS, order: sort === "oldest" ? "oldest" : "newest" },
+    {
+      photosetType: Photoset.VIDEOS,
+      order: sort === "oldest" ? "oldest" : "newest",
+      minVideoSeconds: minSeconds === 0 ? undefined : minSeconds,
+    },
     { skip: sizeSort }
   );
   const sizeQuery = useSearchPhotosQuery("", "videos", {}, sort, { sizeSortWithoutTerm: true });
@@ -41,7 +48,11 @@ function OnlyVideos() {
   const flat = sizeSort ? (sizeQuery.data?.photosFlat ?? []) : photosFlat;
 
   const getAlbums = useDateAlbumDayPages(
-    { photosetType: Photoset.VIDEOS, order: sort === "oldest" ? "oldest" : "newest" },
+    {
+      photosetType: Photoset.VIDEOS,
+      order: sort === "oldest" ? "oldest" : "newest",
+      minVideoSeconds: minSeconds === 0 ? undefined : minSeconds,
+    },
     { skip: sizeSort }
   );
 
@@ -77,6 +88,7 @@ function OnlyVideos() {
           />
         ) : undefined
       }
+      filterBar={<DurationChips value={minSeconds} onChange={setMinSeconds} />}
     />
   );
 }

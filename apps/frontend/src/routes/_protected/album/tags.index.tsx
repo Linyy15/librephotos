@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_protected/album/tags/")({
 });
 
 function AlbumTag() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tagsQuery = useFetchTagsQuery();
   const { data, isFetching } = tagsQuery;
   const tags = data ?? NO_TAGS;
@@ -78,7 +78,7 @@ function AlbumTag() {
     return (
       <CollectionCard
         size={size}
-        title={cardTitle(tag.name)}
+        title={cardTitle(tag.name, i18n.resolvedLanguage ?? "en")}
         meta={t("numberofphotos", { count: tag.photo_count, number: tag.photo_count })}
         covers={tag.cover_photos.slice(0, 1)}
         placeholder={<Tag />}

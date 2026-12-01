@@ -1,4 +1,5 @@
 import type { BulkPhotoQuery } from "@librephotos/api-client";
+import { Box } from "@mantine/core";
 import { IconCalendarOff as CalendarOff } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useMemo } from "react";
@@ -10,6 +11,8 @@ import type { EmptyStateConfig } from "../../components/photolist/PhotoListView"
 import { PhotoListView } from "../../components/photolist/PhotoListView";
 import { useMediaTypeFilter } from "../../components/photolist/useMediaTypeFilter";
 import { usePagedPhotoList, useRequestedPages } from "../../components/photolist/usePagedPhotoList";
+import { LibraryHealthBanner } from "../../components/settings/LibraryHealthBanner";
+import { PAGE_GUTTER_PX } from "../../uiConstants";
 
 // The page loads 100 photos at a time, so select all names the whole set for the server.
 // The list shows stacked photos too, not only each stack's primary photo.
@@ -52,6 +55,12 @@ function NoTimestampPhotosView() {
       emptyStateConfig={mediaType === "all" ? emptyStateConfig : undefined}
       error={listFailure}
       mediaType={mediaType}
+      filterBar={
+        <Box px={PAGE_GUTTER_PX}>
+          {/* 这些文件为什么没有时间、怎么补（1.6.0.71） */}
+          <LibraryHealthBanner />
+        </Box>
+      }
     />
   );
 }

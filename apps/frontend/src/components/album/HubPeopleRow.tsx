@@ -1,13 +1,17 @@
-import { Skeleton, Text } from "@mantine/core";
+import { Button, Skeleton } from "@mantine/core";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
-import React from "react";
+import { IconUsers } from "@tabler/icons-react";
+import { Link } from "@tanstack/react-router";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { Person } from "../../api_client/albums/hooks";
 import { ErrorState } from "../common/ErrorState";
 import type { ListFailure } from "../common/useListFailure";
-import { AlbumSectionHeading } from "./AlbumSection";
+import { AlbumSectionHeading, SectionEmpty } from "./AlbumSection";
 import classes from "./AlbumSection.module.css";
 import { PersonCard } from "./PersonCard";
+import { TrainFacesButton } from "./TrainFacesButton";
+import { unnamedPeople } from "./unnamedPeople";
 
 type Props = Readonly<{
   people: readonly Person[] | undefined;
@@ -36,6 +40,7 @@ function columnsFor(width: number, min: number, gap: number): number {
  */
 export function HubPeopleRow({ people, isLoading, error, total }: Props) {
   const { t } = useTranslation();
+  const unnamed = useMemo(() => unnamedPeople(people ?? []).length, [people]);
   const { ref, width } = useElementSize();
   const isPhone = useMediaQuery("(max-width: 47.99em)", undefined, { getInitialValueInEffect: false }) === true;
   const min = isPhone ? CARD_MIN.phone : CARD_MIN.desktop;
@@ -56,9 +61,12 @@ export function HubPeopleRow({ people, isLoading, error, total }: Props) {
     body = <ErrorState failure={error} compact />;
   } else if (!people || people.length === 0) {
     body = (
-      <div className={classes.emptyState}>
-        <Text c="dimmed">{t("emptystate.people.title")}</Text>
-      </div>
+      <SectionEmpty
+        icon={<IconUsers size={20} stroke={1.5} />}
+        title={t("emptystate.people.title")}
+        description={t("emptystate.people.hint")}
+        action={<TrainFacesButton />}
+      />
     );
   } else if (isPhone) {
     // A phone swipes sideways through more of them, as Google Photos' People row does
@@ -84,6 +92,15 @@ export function HubPeopleRow({ people, isLoading, error, total }: Props) {
         title={t("sidemenu.people")}
         summary={isLoading ? undefined : t("explore.peopleCount", { count })}
         viewAllLink="/album/persons"
+        action={
+          // The clusters the model named: naming twenty of them one page at a
+          // time was the slow way (1.6.0.50).
+          unnamed > 0 ? (
+            <Button component={Link} to="/album/name-people" variant="light" size="compact-sm">
+              {t("namepeople.action", { count: unnamed })}
+            </Button>
+          ) : undefined
+        }
       />
       {body}
     </div>

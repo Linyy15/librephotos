@@ -116,6 +116,13 @@ export function isTileEntry<T extends ImageItem>(entry: PigEntry<T>): entry is T
 
 export type HeaderSize = "large" | "normal" | "small";
 
+/**
+ * How a date-grouped grid lays its days out (1.6.0.34): "standard" starts each day on its own
+ * line, so every date sits on the content's left edge; "compact" lets the short days of a line
+ * share it under their own headers, so no width is left empty. The user's choice, on `User`.
+ */
+export type GridLayout = "standard" | "compact";
+
 export type PigSettings = {
   gridGap: number;
   bgColor: string;
@@ -126,6 +133,7 @@ export type PigSettings = {
   groupGapSm: number;
   groupGapLg: number;
   headerSize?: HeaderSize;
+  gridLayout?: GridLayout;
 };
 
 /** How fast the user scrolls; tiles only load their images while it is "slow". */

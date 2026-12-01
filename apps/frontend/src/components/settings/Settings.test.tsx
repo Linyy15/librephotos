@@ -126,11 +126,11 @@ describe("Settings section anchors", () => {
       "settings-faces",
       "settings-datetime",
       "settings-burst",
-      "settings-experimental",
       "settings-captions",
       "settings-sharing",
       "settings-interface",
       "settings-duplicates",
+      "settings-video",
     ];
     for (const id of ids) {
       expect(document.getElementById(id)?.tagName, id).toBe("SECTION");

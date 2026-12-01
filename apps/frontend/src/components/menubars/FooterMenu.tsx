@@ -10,7 +10,7 @@ import { UserAvatar } from "../common/UserAvatar";
 import { LogoutWhileUploadingModal, useLogoutGuard, useOptionalUploadProcessing } from "../upload";
 import { AccountSheet } from "./AccountSheet";
 import classes from "./FooterMenu.module.css";
-import { getNavigationItems, isNavItemActive, TRASH_LINK } from "./navigation";
+import { getNavigationItems, isNavItemActive, phoneNavigationItems } from "./navigation";
 
 export function FooterMenu(): React.JSX.Element {
   const { isAuthenticated } = useAuth();
@@ -24,9 +24,10 @@ export function FooterMenu(): React.JSX.Element {
   const { requestLogout, modalProps } = useLogoutGuard(() => logout());
   const [sheetOpened, { open: openSheet, close: closeSheet }] = useDisclosure(false);
 
-  // Trash is a rare destination: on a phone it sits in the account menu, so the bar keeps the
-  // three sections people switch between (as Google Photos' and Immich's phone tabs do).
-  const navigationItems = getNavigationItems(t, isAuthenticated).filter(item => item.link !== TRASH_LINK);
+  // Three sections and the account button (1.6.0.26): Trash and the private
+  // space are rare destinations, so they sit in the account sheet, as Google
+  // Photos' and Immich's phone tabs do.
+  const navigationItems = phoneNavigationItems(getNavigationItems(t, isAuthenticated));
 
   const links = navigationItems.map(item => {
     const key = item.label;

@@ -492,13 +492,39 @@ def process_names(processes: Iterable[psutil.Process]) -> set[str]:
     return names
 
 
-def check_process_names(program: Path, services: Iterable[str]) -> None:
+def check_process_names(
+    program: Path,
+    services: Iterable[str],
+    still_running: Callable[[], bool] | None = None,
+    timeout: float = SERVICE_TIMEOUT_SECONDS,
+) -> None:
+    """Every role runs from its own copy of the executable in the program folder.
+
+    The copies are made while the app starts, a little after its sidecars answer /health, so this
+    waits for them like the checks before it instead of reading the process table once. When it
+    gives up it names what it was still missing: a bare timeout says nothing about which one.
+    """
     expected = expected_process_names(services)
-    seen = process_names(processes_in(program))
+    seen: set[str] = set()
+
+    def ready() -> bool:
+        nonlocal seen
+        seen = process_names(processes_in(program))
+        return not (expected - seen)
+
+    try:
+        wait_until(
+            ready,
+            SERVICE_TIMEOUT_SECONDS,
+            "the sidecar processes under their own names",
+            still_running,
+        )
+    except SmokeError as error:
+        missing = sorted(expected - seen)
+        raise SmokeError(
+            f"{error}; missing: {missing}; seen: {sorted(seen)}"
+        ) from error
     step(f"processes running from {program}: {', '.join(sorted(seen))}")
-    missing = sorted(expected - seen)
-    if missing:
-        raise SmokeError(f"processes not running under their own name: {missing}")
 
 
 def thumbnailed_photos(api: Api, expected: int) -> list[dict[str, Any]] | None:
@@ -683,7 +709,7 @@ def run_checks(app: App, program: Path | None, tag: str | None) -> None:
     services = check_services(app, api, ports)
     check_perceptual_hash(app)
     if program is not None:
-        check_process_names(program, services)
+        check_process_names(program, services, app.running)
     scan_samples(app, api, user_id)
     check_shutdown(app, program)
 

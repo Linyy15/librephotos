@@ -321,3 +321,23 @@ def wait(process: Process, timeout: float) -> int | None:
         return process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         return None
+
+
+def reveal_in_file_manager(path: str) -> None:
+    """Open the desktop's file manager with ``path`` selected (1.6.0.51).
+
+    Windows only, and only ever the owner's own file: the path goes as data,
+    never through a shell. Explorer reads ``/select,<path>`` as one argument.
+    """
+    subprocess.Popen(
+        [
+            "explorer",
+            f"/select,{path}",
+        ],
+        start_new_session=True,
+    )
+
+
+def open_with_default_app(path: str) -> None:
+    """Hand ``path`` to whatever the desktop opens that file with (1.6.0.51)."""
+    # os.startfile exists on Windows only; the caller checks the platform first.\n    start = getattr(os, "startfile", None)\n    if start is None:\n        raise OSError("opening a file with its default program needs Windows")\n    start(path)

@@ -220,6 +220,14 @@ def set_photo_album_things(
 def get_album_thing(
     title: str, owner: User, thing_type: str | None = None
 ) -> AlbumThing:
+    """The album for a classifier label, created under its Chinese word (1.6.0.51).
+
+    The label is the tagger's English; the album the library shows is named in
+    Chinese, as the display layer already read it. A word the map lacks keeps
+    the label it came with.
+    """
+    from api.models.thing_labels import chinese_label
+
     return AlbumThing.objects.get_or_create(
-        title=title, owner=owner, thing_type=thing_type
+        title=chinese_label(title) or title, owner=owner, thing_type=thing_type
     )[0]

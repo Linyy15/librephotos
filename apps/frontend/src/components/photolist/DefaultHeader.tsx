@@ -216,10 +216,14 @@ export function DefaultHeader(props: Props) {
     return <ScanDirectoryWelcome userSelfDetails={userSelfDetails} userList={userList} />;
   }
 
-  // The view switcher on the views that have one; otherwise the plain title
+  const extra = belowHeader({ loading, numPhotosetItems, filterHint, additionalSubHeader });
+  // The view switcher on the views that have one; otherwise the plain title. The
+  // views it switches between (timeline, photos, videos) are in its dropdown, not
+  // a second row of pills: the Filter's media type is the one media control here
+  // (1.6.0.25).
   let titleNode: React.ReactNode =
     auth?.access && isPhotosView(location.pathname) ? (
-      <PhotosViewSwitcher title={title} publicName={auth.access.name} />
+      <PhotosViewSwitcher title={title} publicName={auth.access.name} hidePrimaryViews={false} />
     ) : (
       title
     );
@@ -250,7 +254,7 @@ export function DefaultHeader(props: Props) {
         />
       }
       size={collection ? "collection" : "page"}
-      below={belowHeader({ loading, numPhotosetItems, filterHint, additionalSubHeader })}
+      below={extra}
       actions={actions}
     />
   );

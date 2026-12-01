@@ -37,6 +37,7 @@ import { PhotoListSelectionBar } from "./PhotoListSelectionBar";
 import { PhotoListToolbar } from "./PhotoListToolbar";
 import classes from "./PhotoListView.module.css";
 import { isSizeSort } from "./photoSort";
+import { SizeOverlay } from "./SizeOverlay";
 import { TopRightOverlay } from "./TopRightOverlay";
 import { usePhotoListAlbumCover } from "./usePhotoListAlbumCover";
 import { usePhotoListClick } from "./usePhotoListClick";
@@ -118,7 +119,7 @@ type Props = Readonly<{
   /** Before the title and its subtitle in the header, e.g. a person's face. */
   titleLeading?: React.ReactNode;
   albumID?: string;
-  ownerUsername?: string;
+  ownUserAlbum?: boolean;
   albumLocked?: boolean;
   /** A contributor in an album shared with them (#464): selects to take out their own photos. */
   contributor?: boolean;
@@ -132,6 +133,12 @@ type Props = Readonly<{
   // the current selection (from the route's `?media` param) — passing it keeps
   // the memoized grid re-rendering when the filter changes.
   mediaType?: MediaType;
+  // The count line says "videos" rather than "photos": a videos-only view, from
+  // `mediaType` or from the timeline filter's media type (1.6.0.25).
+  countsVideos?: boolean;
+  // Each tile shows its file size in its bottom-right corner (1.6.0.28): the
+  // sorted library grid, where the size is what the reader is choosing by.
+  sizeBadge?: boolean;
   // Extra controls for the header's right-hand toolbar, before the display
   // options (the main timeline's Filter button). Shown even when the view is
   // empty, so a filter that matches nothing can always be changed back, and on
@@ -224,13 +231,15 @@ function PhotoListViewComponent({
   titleBadge,
   titleLeading,
   albumID,
-  ownerUsername,
+  ownUserAlbum = false,
   albumLocked = false,
   contributor,
   emptyStateConfig,
   error,
   photosetQuery,
   mediaType,
+  countsVideos,
+  sizeBadge,
   headerActions,
   headerMenu,
   filterBar,
@@ -259,7 +268,7 @@ function PhotoListViewComponent({
   const isFirstTimeSetup = isFirstTimeSetupView(isLoading, location.pathname, auth, userSelfDetails);
 
   const preferences = usePhotoListPreferences(userSelfDetails);
-  const { localImageScale, localTextAlignment, localHeaderSize, localScrubberStyle } = preferences;
+  const { localImageScale, localTextAlignment, localHeaderSize, localGridLayout, localScrubberStyle } = preferences;
 
   const lightbox = usePhotoListLightbox(idx2hash, pigRef, gridRef, { ready: !isLoading, isPublic });
   const slideshowState = usePhotoListSlideshow(idx2hash, lightbox, { slideshow, ready: !isLoading, onSlideshowClose });
@@ -294,9 +303,12 @@ function PhotoListViewComponent({
   // Live: a select all counts the photos the list has now, not those it had when it started
   const totalCount = numberOfItems || idx2hash.length;
 
+  // Read-only views select nothing, except a contributor's album, where they remove their own.
+  const canSelect = !viewOnly && canSelectPhotos(isPublic, contributor);
   const handleClick = usePhotoListClick({
     idx2hashRef,
-    selectable,
+    // A read-only view has nothing to select, except a contributor's album (#464).
+    selectable: selectable && canSelect,
     readSelection,
     handleSelection,
     handleSelections,
@@ -306,8 +318,6 @@ function PhotoListViewComponent({
 
   // Use live prop length so UI reflects data availability immediately on load
   const getNumPhotos = () => idx2hash.length;
-  // Read-only views select nothing, except a contributor's album, where they remove their own.
-  const canSelect = !viewOnly && canSelectPhotos(isPublic, contributor);
   const isUserAlbum = location.pathname.startsWith("/album/user/");
   // While selecting, the selection bar takes the header's place (Google Photos, Immich): the
   // title and toolbar come back when select mode ends.
@@ -334,7 +344,7 @@ function PhotoListViewComponent({
                 sizeCap={sizeSortCap(sort, getNumPhotos(), sortTotal)}
                 hasEmptyState={!!emptyStateConfig && !isFirstTimeSetup}
                 isPublic={isPublic}
-                countsVideos={mediaType === "videos" || location.pathname.startsWith("/videos")}
+                countsVideos={countsVideos ?? (mediaType === "videos" || location.pathname.startsWith("/videos"))}
                 titleOrder={titleOrder}
                 filterHint={mediaType === undefined ? undefined : <MediaTypeHint />}
                 oldestFirst={pageOrSettingOldestFirst(photoOrder, preferences.photoOrder, sort, isDateView)}
@@ -348,7 +358,6 @@ function PhotoListViewComponent({
                       hasPhotos={getNumPhotos() > 0}
                       mediaFilter={mediaType !== undefined}
                       preferences={preferences}
-                      photoOrder={photoOrder}
                       selectMode={
                         selectable
                           ? {
@@ -372,7 +381,7 @@ function PhotoListViewComponent({
               photosetQuery={photosetQuery}
               totalCount={totalCount}
               albumID={albumID}
-              ownerUsername={ownerUsername}
+              ownUserAlbum={isUserAlbum && ownUserAlbum}
               albumLocked={albumLocked}
               contributor={contributor === true}
               title={title}
@@ -401,7 +410,7 @@ function PhotoListViewComponent({
                 ref={pigRef}
                 className={SCROLL_SCRUBBER_TARGET}
                 imageData={photos}
-                selectable={selectable}
+                selectable={selectable && canSelect}
                 selectedItems={pigSelectedItems}
                 handleSelection={handleSelection}
                 handleClick={handleClick}
@@ -410,13 +419,14 @@ function PhotoListViewComponent({
                 getUrl={getTileUrl}
                 toprightoverlay={TopRightOverlay}
                 bottomleftoverlay={BottomLeftOverlay}
-                bottomrightoverlay={BottomRightOverlay}
+                bottomrightoverlay={sizeBadge ? SizeOverlay : BottomRightOverlay}
                 numberOfItems={numberOfItems}
                 updateItems={updateItems ? throttledUpdateItems : noop}
                 updateGroups={updateGroups ? throttledUpdateGroups : noop}
                 bgColor="inherit"
                 textAlignment={localTextAlignment}
                 headerSize={localHeaderSize}
+                gridLayout={localGridLayout}
               />
             </FileSizeMarksContext>
           </Box>

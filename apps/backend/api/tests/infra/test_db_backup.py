@@ -238,7 +238,13 @@ def sqlite_connection(name, vendor="sqlite"):
 
 class BackupDatabaseTest(BackupTestCase):
     def run_backup(
-        self, fake, *, only_if_pending=True, pending=("api.0159_new",), applied=160
+        self,
+        fake,
+        *,
+        only_if_pending=True,
+        pending=("api.0159_new",),
+        applied=160,
+        directory=None,
     ):
         with (
             patch.object(db_backup, "migrate_will_refuse", return_value=False),
@@ -247,7 +253,10 @@ class BackupDatabaseTest(BackupTestCase):
             ),
         ):
             return db_backup.backup_database(
-                fake, only_if_pending=only_if_pending, keep=3
+                fake,
+                only_if_pending=only_if_pending,
+                keep=3,
+                directory=directory,
             )
 
     def test_pending_migrations_back_up_into_the_folder_next_to_the_database(self):
@@ -306,6 +315,107 @@ class BackupDatabaseTest(BackupTestCase):
             )
         self.assertIn("migrate will stop", message)
         self.assertFalse((self.root / "backups").exists())
+
+
+class OneClickBackupTest(BackupTestCase):
+    """The tray's Back up database (1.6.0.29): the folder it names wins."""
+
+    def test_the_copy_goes_to_the_folder_the_tray_names(self):
+        beside = self.root / db_backup.LOCAL_BACKUP_DIR_NAME
+        with (
+            patch.object(db_backup, "migrate_will_refuse", return_value=False),
+            patch.object(db_backup, "migration_state", return_value=([], 160)),
+        ):
+            message = db_backup.backup_database(
+                sqlite_connection(str(self.source)),
+                only_if_pending=False,
+                keep=3,
+                directory=beside,
+            )
+
+        [backup] = beside.glob("*.sqlite3")
+        self.assertIn(str(backup), message)
+        self.assertFalse((self.root / "backups").exists())
+
+    def test_it_prefers_the_folder_beside_the_data_directory(self):
+        workspace = self.root / "workspace"
+        database = workspace / "data" / "db" / "librephotos.sqlite3"
+        database.parent.mkdir(parents=True)
+        make_database(database)
+
+        # No 备份 folder yet: the database's own backups folder.
+        self.assertEqual(
+            db_backup.local_backup_dir(database), database.parent / "backups"
+        )
+
+        beside = workspace / db_backup.LOCAL_BACKUP_DIR_NAME
+        beside.mkdir()
+        self.assertEqual(db_backup.local_backup_dir(database), beside)
+
+    def test_the_newest_backup_is_found_in_either_folder(self):
+        workspace = self.root / "workspace"
+        database = workspace / "data" / "db" / "librephotos.sqlite3"
+        database.parent.mkdir(parents=True)
+        make_database(database)
+        beside = workspace / db_backup.LOCAL_BACKUP_DIR_NAME
+        (beside / "db-1.6.0.8-20261126").mkdir(parents=True)
+        older = beside / "db-1.6.0.8-20261126" / "librephotos.sqlite3"
+        older.write_bytes(b"old")
+        own = database.parent / "backups"
+        own.mkdir()
+        newer = own / "librephotos-1.6.0.28-20261127T010000Z.sqlite3"
+        newer.write_bytes(b"new")
+        os.utime(older, (1_700_000_000, 1_700_000_000))
+        os.utime(newer, (1_800_000_000, 1_800_000_000))
+
+        self.assertEqual(db_backup.newest_backup(database), newer)
+
+    def test_no_backup_anywhere_is_none(self):
+        database = self.root / "workspace" / "data" / "db" / "librephotos.sqlite3"
+        database.parent.mkdir(parents=True)
+        make_database(database)
+        self.assertIsNone(db_backup.newest_backup(database))
+
+
+class OffDiskCopyTest(BackupTestCase):
+    """The second, off-disk copy (1.6.0.31): the tray copies each backup there."""
+
+    def setUp(self):
+        super().setUp()
+        self.workspace = self.root / "workspace"
+        self.database = self.workspace / "data" / "db" / "librephotos.sqlite3"
+        self.database.parent.mkdir(parents=True)
+        make_database(self.database)
+        self.off_disk = self.root / "usb" / "备份"
+        self.off_disk.mkdir(parents=True)
+        self.local = self.workspace / "data" / "备份"
+        self.local.mkdir(parents=True)
+
+    def test_the_destination_is_remembered_and_can_be_forgotten(self):
+        self.assertIsNone(db_backup.read_destination(self.database))
+        db_backup.write_destination(self.database, self.off_disk)
+        self.assertEqual(db_backup.read_destination(self.database), self.off_disk)
+        db_backup.write_destination(self.database, None)
+        self.assertIsNone(db_backup.read_destination(self.database))
+
+    def test_each_backup_is_copied_and_the_newest_few_are_kept(self):
+        kept = []
+        for index in range(4):
+            backup = self.local / f"librephotos-1.6.0.31-2026112{index}T010000Z.sqlite3"
+            backup.write_bytes(b"x" * (100 + index))
+            kept.append(backup)
+            copied = db_backup.copy_to_destination(backup, self.off_disk, 3)
+            self.assertEqual(copied.read_bytes(), backup.read_bytes())
+
+        names = sorted(path.name for path in self.off_disk.glob("*.sqlite3"))
+        self.assertEqual(names, sorted(backup.name for backup in kept[1:]))
+
+    def test_a_destination_that_is_not_there_is_a_plain_error(self):
+        backup = self.local / "librephotos-1.6.0.31-20261127T010000Z.sqlite3"
+        backup.write_bytes(b"x" * 10)
+        with self.assertRaises(BackupError) as caught:
+            db_backup.copy_to_destination(backup, self.root / "missing-usb", 3)
+        self.assertIn("drive connected", str(caught.exception))
 
 
 class MigrationStateTest(TestCase):

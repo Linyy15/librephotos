@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_protected/album/things/")({
 const NO_THINGS: ThingAlbumInfo[] = [];
 
 function AlbumThing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const albumsQuery = useFetchThingsAlbumsQuery();
   const { data: albums, isFetching } = albumsQuery;
   const listFailure = useListFailure(albumsQuery);
@@ -72,7 +72,7 @@ function AlbumThing() {
           renderItem={(album, size) => (
             <CollectionCard
               size={size}
-              title={cardTitle(album.title)}
+              title={cardTitle(album.title, i18n.resolvedLanguage ?? "en")}
               meta={t("numberofphotos", { count: album.photo_count, number: album.photo_count })}
               covers={album.cover_photos.slice(0, 1)}
               placeholder={<Tags />}

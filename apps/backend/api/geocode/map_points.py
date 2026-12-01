@@ -42,6 +42,8 @@ class MapBounds:
 class MapPoints(TypedDict):
     """``GET /api/photos/map-points/``."""
 
+    # The years a positioned photo was taken in, oldest first (1.6.0.57)
+    years: list[int]
     # [latitude, longitude, photos taken there]
     points: list[tuple[float, float, int]]
     photo_count: int
@@ -85,7 +87,28 @@ def map_points(photos: QuerySet[Photo]) -> MapPoints:
         .values_list("lat", "lon", "n")
     )
     points = sorted(rows)
-    return {"points": points, "photo_count": sum(n for _, _, n in points)}
+    return {
+        "points": points,
+        "photo_count": sum(n for _, _, n in points),
+        "years": photo_years(photos),
+    }
+
+
+def photo_years(photos: QuerySet[Photo]) -> list[int]:
+    """The years ``photos`` with a position were taken in, oldest first (1.6.0.57).
+
+    The Places page offers them in its year filter, so the map never offers a
+    year that would draw nothing. One grouped query; photos without a date are
+    left out, as they cannot answer a year.
+    """
+    rows = (
+        photos.filter(HAS_POSITION)
+        .exclude(exif_timestamp__isnull=True)
+        .order_by()
+        .values_list("exif_timestamp__year", flat=True)
+        .distinct()
+    )
+    return sorted(year for year in rows if year is not None)
 
 
 def place_albums_in_bounds(

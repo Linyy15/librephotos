@@ -70,6 +70,7 @@ vi.mock("../../api_client/folders/hooks/useFetchNextcloudDirsQuery", () => ({
 vi.mock("../../api_client/jobs/hooks", () => ({
   useApplyDateRules: () => ({ start: mocks.applyDateRules, running: false }),
   useGenerateAutoAlbumsMutation: () => ({ ...noopMutation, mutate: mocks.generateAutoAlbums }),
+  useRescanLibraryMetadataMutation: () => noopMutation,
   useGenerateCaptionsMutation: () => noopMutation,
   useFindThingsMutation: () => noopMutation,
   useGenerateOcrMutation: () => noopMutation,
@@ -82,11 +83,24 @@ vi.mock("../../api_client/jobs/hooks", () => ({
 vi.mock("../../api_client/photos/hooks", () => ({ useDeleteMissingPhotosMutation: () => noopMutation }));
 vi.mock("../../api_client/settings/hooks", () => ({
   useGetSettingsQuery: () => ({ data: mocks.settings }),
+  useUpdateSettingsMutation: () => ({ mutate: () => {}, isPending: false }),
 }));
 vi.mock("../../api_client/stats/hooks", () => ({ useFetchCountStatsQuery: () => ({ data: undefined }) }));
 vi.mock("../../api_client/user/hooks", () => ({
   useFetchUserListQuery: () => ({ data: [] }),
   useUpdateUserMutation: () => ({ mutateAsync: mocks.save, isPending: false }),
+}));
+vi.mock("../../api_client/admin/hooks", () => ({
+  useLibraryHealthQuery: () => ({
+    data: { photos: 0, videos: 0, undated: 0, unlocated: 0, without_thumbnail: 0, duplicates: 0, trash: 0 },
+  }),
+  useRecheckMetadataMutation: () => ({ mutate: () => {}, isPending: false }),
+  useAccessInfoQuery: () => ({
+    data: { scheme: "http", host: "192.168.1.22:8000", is_secure: false, lan_urls: [], tunnel_urls: [] },
+  }),
+  useDatabaseBackupsQuery: () => ({ data: { message: "", backups: [] }, isLoading: false }),
+  useBackupDatabaseMutation: () => ({ mutate: vi.fn<(options?: object) => void>(), isPending: false }),
+  useExportDatabaseBackupMutation: () => ({ mutate: () => {}, isPending: false }),
 }));
 vi.mock("../../api_client/user/hooks/useCurrentUserSelfDetailsQuery", () => ({
   useCurrentUserSelfDetailsQuery: () => ({ data: mocks.user }),
@@ -261,7 +275,12 @@ describe("Library Nextcloud settings", () => {
 // #2224: the "Save changes?" prompt is what guards leaving the page (SaveChangesDialog.leaving.test.tsx),
 // so it has to be open exactly while edits are pending: from the first edit until Save or Cancel.
 describe("Library Nextcloud status", () => {
-  const badge = () => found(container.querySelector<HTMLElement>(".mantine-Badge-root"), "the status badge");
+  // Several cards on this page render a badge; the Nextcloud status is the
+  // last one in the document, after the health and coverage cards.
+  const badge = () => {
+    const badges = container.querySelectorAll<HTMLElement>(".mantine-Badge-root");
+    return found(badges[badges.length - 1], "the Nextcloud status badge");
+  };
 
   it("follows the connection check instead of keeping an old colour", async () => {
     mocks.user = { ...mocks.user, nextcloud_server_address: "https://cloud.example.com" };

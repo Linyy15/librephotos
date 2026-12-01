@@ -170,6 +170,17 @@ class CheckForUpdatesTest(TestCase):
                 self.assertEqual(status["status"], "development")
                 self.assertFalse(status["update_available"])
 
+    def test_a_local_build_says_so_and_sends_nothing(self):
+        # 1.6.0.22: the fork's X.Y.Z.N version is not semver, so the official
+        # check stays off, but the status distinguishes it from a dev build.
+        with override_settings(IMAGE_TAG="1.6.0.30"):
+            session = session_answering()
+            status = check_for_updates(session)
+            session.get.assert_not_called()
+            self.assertEqual(status["status"], "local")
+            self.assertFalse(status["update_available"])
+            self.assertFalse(status["notice"])
+
     def test_without_a_session_it_opens_and_closes_its_own(self):
         answer = session_answering().get.return_value
         with patch.object(check.requests, "Session") as session_class:

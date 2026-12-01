@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 import logging
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import NamedTuple
 
 from django.db import IntegrityError, transaction
@@ -264,6 +264,26 @@ def enqueue_task(func: TaskFunc, *args: object, **kwargs: object) -> None:
     store.add(func, args, kwargs)
 
 
+def enqueue_task_later(
+    func: TaskFunc, *args: object, delay_seconds: int, **kwargs: object
+) -> None:
+    """Queue ``func(*args, **kwargs)``, held back for ``delay_seconds``.
+
+    A worker takes it only after that long: the queued row's ``run_after`` is
+    pushed that far forward. A scan uses this to keep one large video from
+    blocking every photo behind it (``api.jobs.file_order``).
+
+    Separate from ``enqueue_task`` on purpose: its keyword arguments are the
+    task's own, and a ``delay_seconds`` there would be taken as one of them.
+    """
+    store.add(
+        func,
+        args,
+        kwargs,
+        store.Placement(run_after=timezone.now() + timedelta(seconds=delay_seconds)),
+    )
+
+
 def schedule_once(func: str, *args: object, at: datetime) -> None:
     TaskSchedule.objects.create(
         func=func, args=list(args), schedule_type=TaskSchedule.ONCE, next_run=at
@@ -337,6 +357,48 @@ def remove_schedule(func: str) -> bool:
 
 def tasks_are_waiting() -> bool:
     return store.tasks_are_waiting()
+
+
+class QueueDepth(NamedTuple):
+    """What waits in the queue, so the job page can show it instead of a script."""
+
+    #: Tasks queued and not taken by a worker yet.
+    waiting: int
+    #: How many of them carry a job row of a scan or an import, by job type.
+    #: A task without a row of its own (a per-photo piece, maintenance) is
+    #: left out: the user cannot act on those, and there may be thousands.
+    by_type: dict[str, int]
+
+
+def queue_depth() -> QueueDepth:
+    """How many tasks wait, and how many of the tracked ones wait per job type.
+
+    The native queue keeps a task's job id in its own column (``job_id``), so the
+    type is read from the ``LongRunningJob`` rows those ids name: a queued row is
+    written before its task (``enqueue_job``), so every tracked task has one.
+    """
+    waiting = 0
+    job_ids: list[str] = []
+    for queued in QueuedTask.objects.filter(status__in=(WAITING, QUEUED)):
+        waiting += 1
+        if queued.job_id:
+            job_ids.append(str(queued.job_id))
+    by_type: dict[str, int] = {}
+    if job_ids:
+        # A job id appears once per queued task, so the rows are read once and
+        # the ids are counted one by one: two tasks of one job are two waiting
+        # tasks of its type.
+        types_by_id = {
+            str(job_id): str(job_type)
+            for job_id, job_type in LongRunningJob.objects.filter(
+                job_id__in=job_ids
+            ).values_list("job_id", "job_type")
+        }
+        for job_id in job_ids:
+            job_type = types_by_id.get(job_id)
+            if job_type is not None:
+                by_type[job_type] = by_type.get(job_type, 0) + 1
+    return QueueDepth(waiting=waiting, by_type=by_type)
 
 
 def remove_queued_tasks(job_id: str) -> int:

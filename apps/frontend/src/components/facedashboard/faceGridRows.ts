@@ -27,9 +27,9 @@ const MIN_COLUMN_PHONE = 150;
 const MAX_FACE = 128;
 const MIN_FACE = 48;
 /** Under a tile's faces: 8px, its name line (with its buttons) and its count. */
-const TILE_CAPTION = 8 + 24 + 16;
+const TILE_CAPTION = 8 + 36 + 16;
 /** A section's header line and the space under it. */
-const SECTION_HEADER = 32 + 12;
+const SECTION_HEADER = 36 + 12;
 /** Room for a scrollbar that takes width (Windows): the rows stop short of it. Not on a phone,
  * where scrollbars overlay the content and the room would only widen the right margin. */
 const SCROLLBAR_ROOM = 16;

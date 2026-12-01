@@ -102,7 +102,16 @@ allow-star-arg-any = true
 "scripts/{build_installer,smoke_installer,macos_bundle,smoke_macos}.py" = ["E402"]
 # Console entry points that print to the terminal on purpose; standalone.py
 # also builds the environment of the child processes it starts.
-"librephotos/standalone.py" = ["T20", "TID251"]
+"librephotos/standalone.py" = ["T20", "TID251", "PLR0913"]
+# The start-up page fills one object from many settings; it prints nothing.
+"librephotos/startup_page.py" = ["PLR0913"]
+# The notification-area icon is the GUI layer: it reads BASE_DATA for the
+# autostart command and pipes the LAN address to clip.exe (1.6.0.20).
+"librephotos/tray.py" = ["TID251", "PLR0913"]
+# It writes CSRF_TRUSTED_ORIGINS before Django imports the settings (1.6.0.20).
+"librephotos/lan.py" = ["TID251"]
+# The `check` console command prints its health report on purpose (1.6.0.21).
+"librephotos/check.py" = ["T20"]
 # Files that may touch os.environ (issue #2337), subprocess (issue #2338) or
 # django_q.tasks (issue #2333) directly; keep this list short. An entry lifts every banned API in the file.
 # The parser itself.
@@ -154,7 +163,8 @@ module = ["allauth.*", "constance.*",
           "geopy.*", "onnxruntime.*", "onnxruntime_ep_webgpu",
           "pyclipper.*", "pystray.*", "pyvips.*", "tokenizers.*",
           "AppKit", "Foundation", "objc", "PyObjCTools.*",
-          "lfm2_vl", "openclip.*", "ppocr.*", "retrieval_index", "utils", "vulture"]
+          "lfm2_vl", "openclip.*", "ppocr.*", "retrieval_index", "utils", "vulture",
+          "flashraw"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]          # strict modules: this list only grows, and each entry names a checked module (scripts/typecheck.py enforces both)
@@ -194,7 +204,7 @@ type = "layers"
 layers = [
   "api.views : nextcloud.views",
   "api.serializers",
-  "api.accounts : api.albums : api.classification : api.dataviz : api.directory_watcher : api.drf : api.duplicates : api.editing : api.error_reports : api.faces : api.geocode : api.jobs : api.metadata : api.photos : api.places : api.runtime : api.search : api.serving : api.sharing : api.stacks : api.thumbnails : api.timeline : api.updates : api.video",
+  "api.accounts : api.albums : api.classification : api.dataviz : api.directory_watcher : api.drf : api.duplicates : api.editing : api.error_reports : api.faces : api.geocode : api.jobs : api.metadata : api.photos : api.places : api.runtime : api.search : api.serving : api.sharing : api.stacks : api.thumbnails : api.timeline : api.updates : api.vault : api.video",
   "api.models",
 ]
 ignore_imports = [

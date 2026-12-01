@@ -1,14 +1,14 @@
 """Join this fork's migrations back onto upstream's chain.
 
-Upstream 1.7.0 ends the api chain at 0247_thumbnail_revision while this fork's
-own migrations (0250_vault .. 0254_user_grid_layout, renumbered from 0225-0229
-because upstream took those numbers) hang off 0224_error_report. That is two
-leaf nodes: ``migrate`` refuses to plan anything until they are joined.
+Upstream 1.7.0 ends the api chain at ``0247_thumbnail_revision``; this fork's
+own five (renumbered to 0250-0254 because upstream took 0225 and 0226) hang off
+``0224_error_report``, which every database that ran 1.6.0.x has applied. Two
+leaf nodes are legal for ``migrate`` but leave a graph no new migration can be
+built on, and a schema roll-back test that walks the graph sees a state where
+both halves are half applied.
 
-This migration depends on both leaves and does nothing to the schema. It is the
-Django answer to a merged migration graph, and it keeps the fork's migrations
-honest: they do not depend on anything upstream added in 1.7.0, they only have
-to run after it when both are present.
+Depending on both leaves makes the app linear again. The migration itself does
+nothing: the tables and columns it stands between exist already.
 """
 
 from django.db import migrations

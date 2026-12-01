@@ -111,8 +111,14 @@
 /* The "#" next to a card title: shown while the title is hovered or the link has focus. */
 .link {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* A 24px target around the 16px glyph (1.6.0.35): a bare icon is a 16px target. */
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mantine-radius-sm);
   vertical-align: middle;
-  margin-inline-start: 6px;
+  margin-inline-start: 4px;
   color: var(--mantine-color-dimmed);
   opacity: 0;
   transition: opacity 120ms ease;

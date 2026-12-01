@@ -1,4 +1,4 @@
-import { endpoints, statsKeys, userKeys, type LibraryFolders } from "@librephotos/api-client";
+import { endpoints, folderKeys, statsKeys, userKeys, type LibraryFolders } from "@librephotos/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../../api";
 import { mutationErrorMeta, type MutationErrorOptions } from "../../mutationErrors";
@@ -25,6 +25,8 @@ function useStoreFolders(userId: number) {
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: userKeys.libraryFolders("self") }),
       queryClient.invalidateQueries({ queryKey: statsKeys.counts() }),
+      // The disks the library lives on follow its folders.
+      queryClient.invalidateQueries({ queryKey: folderKeys.diskUsage() }),
     ]);
   };
 }

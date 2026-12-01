@@ -14,9 +14,10 @@ assets include its zip, so it is never told to update while the zip builds.
 
 The check is off while the ``UPDATE_CHECK`` site setting is off, for good while
 the ``UPDATE_CHECK`` environment variable is false (``UPDATE_CHECK_ALLOWED``),
-and for development builds (``dev``, no tag): they have no version to compare.
-A failed check is stored with its reason and never raised; the release found
-before stays known.
+for development builds (``dev``, no tag) and for local fork builds
+(``X.Y.Z.N``, see ``librephotos.versioning``): they have no official release to
+compare. A failed check is stored with its reason and never raised; the release
+found before stays known.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from librephotos import release_layout
+from librephotos.versioning import is_local_build
 
 from .install import InstallState, install_state
 from .versions import Version, is_newer, parse_version
@@ -68,6 +70,9 @@ SNOOZE = datetime.timedelta(days=7)
 LOCKED = "locked"
 OFF = "off"
 DEVELOPMENT = "development"
+# A local fork build (X.Y.Z.N): its version is deliberately not semver, so the
+# official check stays off, and the UI says "local" instead of "development".
+LOCAL = "local"
 NOT_CHECKED = "not_checked"
 FAILED = "failed"
 UP_TO_DATE = "up_to_date"
@@ -262,7 +267,9 @@ def _blocked_state(enabled: bool, current: str) -> str | None:
         return LOCKED
     if not enabled:
         return OFF
-    return DEVELOPMENT if parse_version(current) is None else None
+    if parse_version(current) is not None:
+        return None
+    return LOCAL if is_local_build(current) else DEVELOPMENT
 
 
 def _result_state(result: CheckResult | None, available: bool, skipped: bool) -> str:

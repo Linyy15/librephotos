@@ -16,6 +16,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
+import { defined } from "../../util/defined.test-utils";
 import { DuplicatesPageContent } from "./DuplicatesPageContent";
 
 type PageState = {
@@ -30,6 +31,8 @@ const stubs = vi.hoisted(() => {
   return {
     deleteDuplicate: vi.fn<(id: string) => Promise<void>>(),
     detectDuplicates: vi.fn<(options: Record<string, unknown>) => void>(),
+    dismissDuplicate: vi.fn<(id: string) => void>(),
+    autoResolve: vi.fn<(request: { ids: string[]; trashOthers?: boolean }, options?: unknown) => void>(),
     user: undefined as { duplicate_sensitivity: string; duplicate_clear_existing: boolean } | undefined,
     ...state,
   };
@@ -59,7 +62,9 @@ vi.mock("../../api_client/duplicates", () => {
   return {
     useDeleteDuplicateMutation: () => ({ mutateAsync: stubs.deleteDuplicate }),
     useDetectDuplicatesMutation: () => ({ mutate: stubs.detectDuplicates, isPending: false }),
-    useDismissDuplicateMutation: idle,
+    useDismissDuplicateMutation: () => ({ mutate: stubs.dismissDuplicate, isPending: false }),
+    useAutoResolveDuplicatesMutation: () => ({ mutate: stubs.autoResolve, isPending: false }),
+    usePreviewDuplicatesMutation: () => ({ mutate: vi.fn<(...args: unknown[]) => void>(), isPending: false }),
     useResolveDuplicateMutation: idle,
     useRevertDuplicateMutation: idle,
     useDuplicateQuery: () => ({ data: undefined, isLoading: false }),
@@ -112,6 +117,8 @@ beforeAll(async () => {
 beforeEach(() => {
   stubs.deleteDuplicate.mockReset().mockResolvedValue(undefined);
   stubs.detectDuplicates.mockReset();
+  stubs.dismissDuplicate.mockReset();
+  stubs.autoResolve.mockReset();
   stubs.user = undefined;
   stubs.pages = { 1: [{ id: "a" }, { id: "b" }], 2: [{ id: "c" }, { id: "d" }] };
   stubs.numPages = 2;
@@ -263,6 +270,55 @@ describe("detection option checkboxes", { timeout: 15_000 }, () => {
       await click(option);
       expect(option.checked).toBe(initial);
     }
+  });
+});
+
+describe("marking groups as not duplicates (1.6.0.36)", { timeout: 15_000 }, () => {
+  // A group that is not a duplicate is the common case for visual detection: 51 such
+  // groups took 51 review dialogs before, one per group.
+  it("dismisses one group from its card menu, without opening the review", async () => {
+    await render();
+    const cardMenus = Array.from(container.querySelectorAll<HTMLButtonElement>("button[aria-haspopup=menu]")).filter(
+      target => !target.textContent
+    );
+    await click(rendered(cardMenus[0], "the first card menu"));
+    await click(button("Not duplicates"));
+
+    expect(stubs.dismissDuplicate).toHaveBeenCalledTimes(1);
+    expect(stubs.dismissDuplicate).toHaveBeenCalledWith("a");
+    // The dialog stayed shut: the group was not opened.
+    expect(container.textContent).not.toContain(i18n.t("duplicates.review"));
+  });
+
+  it("dismisses every selected group at once and clears the selection", async () => {
+    await render();
+    await click(selectAll());
+    expect(container.textContent).toContain("2 selected");
+
+    await click(button("Not duplicates"));
+
+    expect(stubs.dismissDuplicate.mock.calls.map(([id]) => id)).toEqual(["a", "b"]);
+    expect(container.textContent).not.toContain("2 selected");
+  });
+
+  // Resolving the selection keeps the server's pick in each group (1.6.0.37); it
+  // trashes photos, so it asks first.
+  it("resolves the selection once confirmed, then clears it", async () => {
+    await render();
+    await click(selectAll());
+    await click(button("Resolve selected"));
+
+    expect(stubs.autoResolve).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Resolve 2 duplicate groups?");
+
+    // The bar's button and the dialog's say the same thing: pick the dialog's.
+    const dialog = defined(document.body.querySelector('[role="dialog"]'));
+    const confirmButton = Array.from(dialog.querySelectorAll<HTMLButtonElement>("button")).find(
+      candidate => candidate.textContent === "Resolve selected"
+    );
+    await click(defined(confirmButton));
+    expect(stubs.autoResolve).toHaveBeenCalledTimes(1);
+    expect(defined(stubs.autoResolve.mock.calls[0])[0]).toEqual({ ids: ["a", "b"] });
   });
 });
 

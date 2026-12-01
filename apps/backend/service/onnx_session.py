@@ -6,15 +6,19 @@ its session here. The device is the first of these that works:
 CUDA
     When the installed onnxruntime is a CUDA build (``onnxruntime-gpu``). The
     images ship the regular ``onnxruntime``, so this is for custom installs.
-WebGPU
-    The ``onnxruntime-ep-webgpu`` plugin, which the images ship: any GPU with
-    a Vulkan driver on Linux (Intel and AMD through Mesa, NVIDIA through its
-    own driver), Direct3D 12 on Windows, Metal on macOS. Selecting it by
-    provider name gives a session that silently runs on the CPU, so it is
-    selected by device (``SessionOptions.add_provider_for_devices``).
 CPU
-    Always. When WebGPU finds no GPU, or a session cannot start on it, the
-    process says so once in the log and stays on the CPU.
+    Always the fallback. When CUDA is not available the session runs on the
+    CPU, which the local benchmark found faster than WebGPU on the test
+    hardware (see LOCAL-WINDOWS-ROADMAP.md, "GPU 基准").
+WebGPU
+    Opt-in: include ``WebGpuExecutionProvider`` in ``ONNX_PROVIDERS``. The
+    ``onnxruntime-ep-webgpu`` plugin, which the images ship, gives any GPU
+    with a Vulkan driver on Linux (Intel and AMD through Mesa, NVIDIA through
+    its own driver), Direct3D 12 on Windows, or Metal on macOS. Selecting it
+    by provider name gives a session that silently runs on the CPU, so it is
+    selected by device (``SessionOptions.add_provider_for_devices``). It was
+    the default until 1.6.0.19; the benchmark found it 8-37x slower than the
+    CPU on an RTX 3070, so it is now off unless requested.
 
 ONNX Runtime offers the WebGPU device for any GPU it sees in sysfs, and a
 container sees the host's GPUs there even when it cannot use them. Vulkan
@@ -29,9 +33,11 @@ once the first session started on it, not when the device is found.
 ``ONNX_PROVIDERS``
     Comma-separated execution providers in order of preference, e.g.
     ``CPUExecutionProvider`` to keep a GPU off, or
-    ``WebGpuExecutionProvider,CPUExecutionProvider``. Names this onnxruntime
-    build does not offer are skipped. Unset: CUDA, WebGPU, CPU. The first one
-    decides the device; the CPU runs whatever nodes the GPU provider leaves.
+    ``WebGpuExecutionProvider,CPUExecutionProvider`` to opt in to WebGPU (off
+    by default since 1.6.0.19: the local benchmark found it slower than the
+    CPU on the test hardware). Names this onnxruntime build does not offer are
+    skipped. Unset: CUDA, CPU. The first one decides the device; the CPU runs
+    whatever nodes the GPU provider leaves.
 ``ONNX_INTRA_OP_THREADS``
     Threads one session may use inside an operator. Unset or 0: onnxruntime's
     default, one per physical core.
@@ -72,7 +78,14 @@ from service._common import logger
 CPU = "CPUExecutionProvider"
 CUDA = "CUDAExecutionProvider"
 WEBGPU = "WebGpuExecutionProvider"
-DEFAULT_PROVIDERS = (CUDA, WEBGPU, CPU)
+# 1.6.0.19: WebGPU is opt-in (set ONNX_PROVIDERS to include it), not the
+# default. The local benchmark (LOCAL-WINDOWS-ROADMAP.md, "GPU 基准") measured
+# WebGPU at 200-740 ms/image vs CPU's 20-30 ms on an RTX 3070, so the previous
+# default (CUDA, WebGPU, CPU) silently ran every model on WebGPU when the
+# build did not ship onnxruntime-gpu — an order of magnitude slower than the
+# CPU. CUDA stays first because it is 7-15x faster when the build carries
+# onnxruntime-gpu; without it the session lands on CPU.
+DEFAULT_PROVIDERS = (CUDA, CPU)
 GPU_PROVIDERS = frozenset({CUDA, WEBGPU})
 # The name the plugin library is registered under; any name works.
 WEBGPU_PLUGIN = "webgpu"

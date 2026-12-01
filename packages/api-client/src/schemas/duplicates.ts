@@ -117,6 +117,14 @@ export const RevertDuplicateResponse = z.looseObject({
 });
 export type RevertDuplicateResponse = z.infer<typeof RevertDuplicateResponse>;
 
+/** `POST /duplicates/auto-resolve`: how many groups were resolved, photos trashed and ids skipped. */
+export const AutoResolveResponse = z.object({
+  status: z.literal("resolved"),
+  resolved: z.number(),
+  trashed: z.number(),
+  skipped: z.number(),
+});
+export type AutoResolveResponse = z.infer<typeof AutoResolveResponse>;
 /** What duplicate detection looks for (backend DetectDuplicatesRequest; unset keys take its defaults). */
 export type DetectDuplicatesRequest = {
   detect_exact_copies?: boolean;
@@ -124,3 +132,10 @@ export type DetectDuplicatesRequest = {
   visual_threshold?: number;
   clear_pending?: boolean;
 };
+
+/** `POST /duplicates/preview`: what a threshold would find, nothing saved (1.6.0.52). */
+export const DuplicatePreview = z.object({
+  groups: z.number(),
+  photos: z.number(),
+});
+export type DuplicatePreview = z.infer<typeof DuplicatePreview>;

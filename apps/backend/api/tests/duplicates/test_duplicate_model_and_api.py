@@ -15,7 +15,13 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from api.models.duplicate import Duplicate
-from api.tests.utils import create_test_duplicate, create_test_photos, create_test_user
+from api.models.photo_caption import PhotoCaption
+from api.tests.utils import (
+    create_test_duplicate,
+    create_test_photos,
+    create_test_tag,
+    create_test_user,
+)
 
 
 class DuplicateModelTest(TestCase):
@@ -95,6 +101,67 @@ class DuplicateModelTest(TestCase):
         self.assertEqual(duplicate.review_status, Duplicate.ReviewStatus.RESOLVED)
         self.assertEqual(duplicate.kept_photo, keep_photo)
         self.assertEqual(duplicate.trashed_count, 2)
+
+    def test_resolve_carries_the_copies_rating_description_and_tags_onto_the_keeper(
+        self,
+    ):
+        """The photo kept at the end keeps what the thrown-away copies carried (1.6.0.37)."""
+        duplicate = Duplicate.create_or_merge(
+            owner=self.user,
+            duplicate_type=Duplicate.DuplicateType.VISUAL_DUPLICATE,
+            photos=self.photos[:2],
+            similarity_score=0.91,
+        )
+        kept_photo, duplicate_photo = self.photos[0], self.photos[1]
+        # The keeper is the plain one: no rating, no description, no tags.
+        kept_photo.rating = 0
+        kept_photo.save(update_fields=["rating"])
+        PhotoCaption.objects.create(photo=kept_photo, captions_json={"im2txt": ""})
+        duplicate_photo.rating = 5
+        duplicate_photo.save(update_fields=["rating"])
+        PhotoCaption.objects.create(
+            photo=duplicate_photo, captions_json={"user_caption": "The beach at dusk"}
+        )
+        tag = create_test_tag(owner=self.user)
+        duplicate_photo.tags.add(tag)
+
+        duplicate.resolve(kept_photo, trash_others=True)
+
+        kept_photo.refresh_from_db()
+        self.assertEqual(kept_photo.rating, 5)
+        kept_caption = PhotoCaption.objects.get(photo=kept_photo)
+        self.assertEqual(
+            (kept_caption.captions_json or {}).get("user_caption"), "The beach at dusk"
+        )
+        self.assertTrue(kept_photo.tags.filter(id=tag.id).exists())
+        duplicate_photo.refresh_from_db()
+        self.assertTrue(duplicate_photo.in_trashcan)
+
+    def test_resolve_keeps_the_keepers_own_rating_and_description(self):
+        """Nothing the keeper has is overwritten by a copy."""
+        duplicate = Duplicate.create_or_merge(
+            owner=self.user,
+            duplicate_type=Duplicate.DuplicateType.VISUAL_DUPLICATE,
+            photos=self.photos[:2],
+        )
+        kept_photo, duplicate_photo = self.photos[0], self.photos[1]
+        kept_photo.rating = 4
+        kept_photo.save(update_fields=["rating"])
+        PhotoCaption.objects.create(
+            photo=kept_photo, captions_json={"user_caption": "Mine"}
+        )
+        duplicate_photo.rating = 2
+        duplicate_photo.save(update_fields=["rating"])
+        PhotoCaption.objects.create(
+            photo=duplicate_photo, captions_json={"user_caption": "Theirs"}
+        )
+
+        duplicate.resolve(kept_photo, trash_others=True)
+
+        kept_photo.refresh_from_db()
+        self.assertEqual(kept_photo.rating, 4)
+        kept_caption = PhotoCaption.objects.get(photo=kept_photo)
+        self.assertEqual((kept_caption.captions_json or {}).get("user_caption"), "Mine")
 
     def test_resolve_duplicate_without_trashing(self):
         """Test resolving without trashing others."""

@@ -1,7 +1,8 @@
 import os
+import tempfile
 
 from django.conf import settings
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from pyfakefs.fake_filesystem_unittest import Patcher
 from rest_framework.test import APIClient
 
@@ -82,3 +83,43 @@ class DirTreeTest(TestCase):
         self.client.force_authenticate(user=None)
         response = self.client.get("/api/dirtree/")
         self.assertEqual(401, response.status_code)
+
+
+class DirectoryPickerRootsTest(TestCase):
+    """A desktop library on another drive is browsable, not hidden behind DATA_ROOT."""
+
+    def setUp(self) -> None:
+        self.admin = create_test_user(
+            username="picker-root-admin",
+            email="picker-root@test.com",
+            password=create_password(),
+            is_admin=True,
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.admin)
+        self.dirs = [tempfile.mkdtemp(prefix="picker-root-") for _ in range(2)]
+        for path in self.dirs:
+            os.makedirs(os.path.join(path, "Photos"))
+        self.override = override_settings(DIRECTORY_PICKER_ROOTS=self.dirs)
+        self.override.enable()
+        self.addCleanup(self.override.disable)
+
+    def test_a_path_outside_every_root_is_refused(self) -> None:
+        outside = tempfile.mkdtemp(prefix="picker-outside-")
+        response = self.client.get("/api/dirtree/", {"path": outside})
+        self.assertEqual(403, response.status_code)
+
+    def test_each_configured_root_is_listed_in_the_first_answer(self) -> None:
+        response = self.client.get("/api/dirtree/")
+        self.assertEqual(200, response.status_code)
+        roots = response.json()
+        self.assertEqual(
+            sorted(node["absolute_path"] for node in roots), sorted(self.dirs)
+        )
+
+    def test_a_folder_inside_a_second_root_is_listed(self) -> None:
+        response = self.client.get("/api/dirtree/", {"path": self.dirs[1]})
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(
+            [child["title"] for child in response.json()[0]["children"]], ["Photos"]
+        )

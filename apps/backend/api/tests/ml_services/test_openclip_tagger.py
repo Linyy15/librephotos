@@ -597,9 +597,15 @@ class OpenCLIPTaggerTest(SimpleTestCase):
         self.assertEqual(len(embeddings), 20)
         self.assertIsNone(embeddings[3])
         self.assertTrue(all(e is not None for i, e in enumerate(embeddings) if i != 3))
+        # 19 valid images (paths[3] is broken), batched at IMAGE_BATCH_SIZE
+        # each run, a shorter last batch for the remainder.
+        bs = openclip_module.IMAGE_BATCH_SIZE
+        expected_batches = [bs] * (19 // bs)
+        if 19 % bs:
+            expected_batches.append(19 % bs)
         self.assertEqual(
             [len(call["pixel_values"]) for call in self.vision_session.calls],
-            [openclip_module.IMAGE_BATCH_SIZE, 19 - openclip_module.IMAGE_BATCH_SIZE],
+            expected_batches,
         )
         # Embedding needs neither the tags nor the text tower.
         self.assertFalse(tagger.is_loaded)

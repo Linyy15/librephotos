@@ -430,6 +430,30 @@ class DetectVisualDuplicatesTestCase(TestCase):
 
         self.assertEqual(count, 1)
 
+    def test_a_detected_group_records_how_alike_it_is(self):
+        """The group carries its similarity, not only its type (1.6.0.37).
+
+        Identical hashes are as alike as it gets: 1.0. Two hashes 2 bits apart
+        are 1 - 2/64 = 0.9688; the review page shows the percentage.
+        """
+        self._create_photo_with_phash("aaaaaaaaaaaaaaaa")
+        self._create_photo_with_phash("aaaaaaaaaaaaaaaa")
+
+        detect_visual_duplicates(self.user, threshold=0)
+
+        group = Duplicate.objects.get(owner=self.user)
+        self.assertEqual(group.similarity_score, 1.0)
+
+    def test_the_group_score_is_the_mean_distance_of_its_pairs(self):
+        """Two hashes 4 bits apart on a 16-hex-digit hash: 1 - 4/64 = 0.9375."""
+        self._create_photo_with_phash("0000000000000000")
+        self._create_photo_with_phash("000000000000000f")
+
+        detect_visual_duplicates(self.user, threshold=8)
+
+        group = Duplicate.objects.get(owner=self.user)
+        self.assertEqual(group.similarity_score, 0.9375)
+
     def test_threshold_excludes_dissimilar(self):
         """Test threshold excludes dissimilar photos."""
         self._create_photo_with_phash("aaaaaaaaaaaaaaaa")

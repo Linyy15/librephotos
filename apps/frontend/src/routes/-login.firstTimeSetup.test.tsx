@@ -16,7 +16,7 @@ const stubs = vi.hoisted(() => ({
   signup: vi.fn<(variables: Record<string, string>, options: { onSuccess?: () => void }) => void>(),
   login: vi.fn<(variables: unknown, options: { onSuccess?: () => void }) => void>(),
   updateSettings: vi.fn<(variables: unknown) => Promise<unknown>>(),
-  siteSettings: { allow_registration: false, allow_upload: false, email_configured: false },
+  siteSettings: { allow_registration: false, allow_upload: false, access_local_only: false, email_configured: false },
   noopMutation: { mutate: () => {}, isPending: false },
   currentUser: undefined as { id: number } | undefined,
   saveDirectory: vi.fn<(variables: unknown, options: { onSuccess?: () => void }) => void>(),
@@ -104,7 +104,12 @@ beforeEach(() => {
   stubs.saveDirectory.mockReset();
   stubs.workersDone.mockReset();
   stubs.currentUser = undefined;
-  stubs.siteSettings = { allow_registration: false, allow_upload: false, email_configured: false };
+  stubs.siteSettings = {
+    allow_registration: false,
+    allow_upload: false,
+    access_local_only: false,
+    email_configured: false,
+  };
 });
 
 afterEach(async () => {

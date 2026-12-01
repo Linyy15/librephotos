@@ -18,6 +18,7 @@ from rest_framework import serializers
 
 from api.albums.member_grants import NOTHING
 from api.drf.params import (
+    ClampedIntegerField,
     JsonBooleanField,
     JsonIntegerField,
     JsonStringField,
@@ -316,6 +317,24 @@ class GroupedPhotosSerializer(serializers.ModelSerializer):
         return [summary.to_representation(photo) for photo in obj.photos]
 
 
+class PhotoRoamQuery(serializers.Serializer[None]):
+    """What ``/api/photos/roam/`` takes (1.6.0.77): how many, what kind, and what to skip."""
+
+    count = ClampedIntegerField(
+        default=5,
+        lowest=1,
+        highest=20,
+        help_text="How many photos to draw (1.6.0.77)",
+    )
+    videos_only = serializers.BooleanField(default=False, help_text="Draw only videos")
+    exclude = serializers.ListField(
+        child=serializers.UUIDField(),
+        default=list,
+        allow_empty=True,
+        help_text="Ids the page already showed, so the next batch is new",
+    )
+
+
 class PhotoMediaQuery(serializers.Serializer[None]):
     """The media filter of the Recently added, No timestamp and No location lists.
 
@@ -330,6 +349,16 @@ class PhotoMediaQuery(serializers.Serializer[None]):
         help_text="Only screenshots (false: no screenshots)"
     )
     is_document = TristateFlagField(help_text="Only documents (false: no documents)")
+    min_video_seconds = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Only videos at least this long, in seconds (1.6.0.73)",
+    )
+    min_height = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Only photos and videos at least this tall, in pixels (1.6.0.73)",
+    )
 
 
 # The two unpaginated photo lists answer one object around their rows; these
@@ -1051,6 +1080,12 @@ class PhotoSerializer(serializers.ModelSerializer):
         return edit_summary(_edit_of(obj))
 
     def get_similar_photos(self, obj: Photo) -> list:
+        if isinstance(self.parent, serializers.ListSerializer):
+            # A list is never asked for each photo's matches: the sidecar call is
+            # one HTTP round trip per row, and a day's 200 uploads took 14.6 s
+            # inside a single request (same failure as the bulk endpoints, #2328).
+            # The photo page reads them from the detail answer.
+            return []
         if self._visitor_grant(obj) is not None or self._album_grant(obj) is not None:
             # Matches come from the owner's whole library; an album or a
             # public page shows none of it (and the sidecar call would be

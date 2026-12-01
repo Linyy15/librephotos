@@ -43,6 +43,7 @@ from api.models.photo_edit import PhotoEdit
 from api.models.photo_metadata import MetadataEdit
 from api.models.photo_ocr import PhotoOcr
 from api.models.photo_stack import PhotoStack
+from api.models.playback import PhotoPlayback
 from api.models.tag import Tag
 from api.models.thumbnail import Thumbnail
 from api.models.upgrade_task_state import UpgradeTaskState
@@ -388,6 +389,18 @@ def create_test_photo_edit(photo: Photo, **kwargs: Any) -> PhotoEdit:
 def create_test_upload_followup_state(user: User, **kwargs: Any) -> UploadFollowupState:
     """The upload follow-up state of ``user`` (``api.jobs.upload_followups``): idle, nothing pending."""
     return UploadFollowupState.objects.create(user=user, **kwargs)
+
+
+def create_test_playback(
+    owner: User, photo: Photo, *, position: float = 0, duration: float = 0
+) -> PhotoPlayback:
+    """Where ``owner`` stopped watching ``photo`` (1.6.0.33): the film's start."""
+    return PhotoPlayback.objects.create(
+        owner=owner,
+        photo=photo,
+        position_seconds=position,
+        duration_seconds=duration,
+    )
 
 
 def create_test_cluster(owner: User, **kwargs: Any) -> Cluster:

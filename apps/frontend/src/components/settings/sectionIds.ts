@@ -9,11 +9,11 @@ export const SETTINGS_SECTIONS = {
   faces: "settings-faces",
   datetime: "settings-datetime",
   burst: "settings-burst",
-  experimental: "settings-experimental",
   captions: "settings-captions",
   sharing: "settings-sharing",
   interface: "settings-interface",
   duplicates: "settings-duplicates",
+  video: "settings-video",
 } as const;
 
 export const ADMIN_SECTIONS = {

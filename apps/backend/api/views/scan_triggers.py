@@ -25,7 +25,7 @@ from api.drf.request_user import request_user
 from api.faces.deduplicate import deduplicate_faces_job
 from api.jobs.start import start_job
 from api.metadata.date_rules_job import reapply_date_rules_job
-from api.models import LongRunningJob
+from api.models import LongRunningJob, Photo
 from api.models.user import User
 from api.photos.library_files import rescan_targets, scannable_files
 from api.photos.outside_library import trash_photos_outside_library_job
@@ -225,6 +225,38 @@ class RescanPhotosView(APIView):
             )
         response = _start_file_scan(
             user, targets.paths, True, "the rescan of the selected photos"
+        )
+        response.data["photo_count"] = targets.photo_count
+        response.data["file_count"] = len(targets.paths)
+        return response
+
+
+class RescanLibraryMetadataView(APIView):
+    """Read every file of the requester's library again (1.6.0.58).
+
+    The same read as ``POST /api/photos/rescan/``, over the whole library: a
+    library whose files were indexed before their metadata could be read (a
+    video's QuickTime date and location, say) fills those fields in without
+    being scanned afresh. Dates set by hand, locations, captions and albums
+    stay (exif-data.md, How a rescan treats your edits); no face, thing or
+    thumbnail is redone. 400 when no photo has a file in the library, 409 while
+    a scan runs.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(request=None, responses=RescanPhotosResponseSerializer)
+    def post(self, request: Request, format: str | None = None) -> Response:
+        user = request_user(request)
+        photo_ids = Photo.objects.owned_by(user).values_list("pk", flat=True)
+        targets = rescan_targets(user, list(photo_ids))
+        if not targets.paths:
+            raise ValidationError(
+                "None of your photos has a file in your library.",
+                code="no_files_to_scan",
+            )
+        response = _start_file_scan(
+            user, targets.paths, True, "reading the metadata of every file"
         )
         response.data["photo_count"] = targets.photo_count
         response.data["file_count"] = len(targets.paths)

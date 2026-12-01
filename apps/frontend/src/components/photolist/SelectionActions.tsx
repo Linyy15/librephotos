@@ -10,7 +10,6 @@ import {
 import { useLocation } from "@tanstack/react-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useRemovePhotoFromUserAlbumMutation } from "../../api_client/albums/hooks";
 import { useDownloadPhotosMutation } from "../../api_client/jobs";
 import { shareMediaUrl } from "../../api_client/media/mediaUrl";
 import {
@@ -52,15 +51,12 @@ type Props = {
   onAddTags: () => void;
   title: string;
   albumID?: number | string;
-  ownerUsername?: string;
-  albumLocked?: boolean;
 };
 
 export function SelectionActions(props: Readonly<Props>) {
   const { t } = useTranslation();
   const location = useLocation();
   const { userId } = useAuth();
-  const removePhotosFromAlbum = useRemovePhotoFromUserAlbumMutation();
   const setPhotosPublic = useSetPhotosPublicMutation();
   const setPhotosDeleted = useMarkPhotosDeletedMutation();
   const setPhotosCategory = useSetPhotosCategoryMutation();
@@ -76,7 +72,6 @@ export function SelectionActions(props: Readonly<Props>) {
     albumID,
     onAddToAlbum,
     onAddTags,
-    albumLocked = false,
   } = props;
 
   const selectAllMode = selected.kind === "all";
@@ -236,16 +231,11 @@ export function SelectionActions(props: Readonly<Props>) {
               kind={albumPage}
               selectedCount={selectedItems.length}
               selectAllMode={selectAllMode}
-              albumLocked={albumLocked}
               onSetCover={() => {
                 setAlbumCover(albumPage);
                 resetSelection();
               }}
               onShareAlbum={onShareAlbum}
-              onRemoveFromAlbum={() => {
-                removePhotosFromAlbum.mutate({ id: `${albumID ?? ""}`, title, photos: getImageHashes() });
-                resetSelection();
-              }}
               onRemoveFromPerson={openRemoveFromPerson}
             />
           )}

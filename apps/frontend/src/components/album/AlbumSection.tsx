@@ -8,6 +8,7 @@ import { CollectionCard } from "../common/CollectionCard";
 import { ErrorState } from "../common/ErrorState";
 import type { ListFailure } from "../common/useListFailure";
 import classes from "./AlbumSection.module.css";
+import { cardTitle } from "./cardTitle";
 
 type AlbumPreview = {
   id: string | number;
@@ -35,6 +36,8 @@ type AlbumSectionProps = {
   isLoading?: boolean;
   /** The list failed to load: Retry instead of the empty message (the card variant only links to the list). */
   error?: ListFailure;
+  /** The cards hold classifier words (things): show their titles in the reader's language. */
+  translateTitles?: boolean;
   emptyMessage?: string;
   count?: number;
   /** What the count is shown as; defaults to "N albums", wrong for people, tags or folders. */
@@ -139,6 +142,41 @@ export function AlbumSectionHeading({ title, summary, viewAllLink, action }: Hea
   );
 }
 
+type SectionEmptyProps = Readonly<{
+  icon?: React.ReactNode;
+  title: string;
+  description?: string;
+  /** Something to do about the emptiness, under the words (1.6.0.46). */
+  action?: React.ReactNode;
+}>;
+
+/**
+ * A hub section with nothing in it: one quiet row on the page's left edge instead of a centred
+ * block of empty page (1.6.0.34). Three 100px blocks of air pushed the Collections below a phone's
+ * first screen; the row says the same in 56px and keeps the section's own left edge.
+ */
+export function SectionEmpty({ icon, title, description, action }: SectionEmptyProps) {
+  return (
+    <div className={classes.sectionEmpty}>
+      {icon ? (
+        <span className={classes.sectionEmptyIcon} aria-hidden>
+          {icon}
+        </span>
+      ) : null}
+      <span className={classes.sectionEmptyText}>
+        <Text size="sm" fw={500}>
+          {title}
+        </Text>
+        {description ? (
+          <Text size="xs" c="dimmed">
+            {description}
+          </Text>
+        ) : null}
+        {action}
+      </span>
+    </div>
+  );
+}
 export function AlbumSection({
   title,
   icon,
@@ -151,8 +189,9 @@ export function AlbumSection({
   countLabel,
   variant = "scroll",
   maxItems,
+  translateTitles = false,
 }: AlbumSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const displayCount = count ?? albums.length;
   const countText = countLabel ?? t("explore.albumCount", { count: displayCount });
 
@@ -190,9 +229,7 @@ export function AlbumSection({
       {error ? (
         <ErrorState failure={error} compact />
       ) : albums.length === 0 ? (
-        <div className={classes.emptyState}>
-          <Text c="dimmed">{emptyMessage ?? t("explore.noAlbums")}</Text>
-        </div>
+        <SectionEmpty title={emptyMessage ?? t("explore.noAlbums")} />
       ) : (
         <div className={classes.scrollContainer}>
           {albums.slice(0, itemLimit).map(album => (
@@ -200,7 +237,7 @@ export function AlbumSection({
               key={album.id}
               className={classes.rowCard}
               size={ROW_CARD_SIZE}
-              title={album.title}
+              title={translateTitles ? cardTitle(album.title, i18n.resolvedLanguage ?? "en") : album.title}
               meta={t("numberofphotos", { count: album.photoCount, number: album.photoCount })}
               covers={album.coverUrl ? [{ image_hash: album.coverUrl, video: album.isVideo }] : []}
               placeholder={album.icon}

@@ -28,6 +28,7 @@ import { LightboxStage } from "./LightboxStage";
 import { MediaDisplay } from "./MediaDisplay";
 import { photoActionHotkeys } from "./photoActionHotkeys";
 import { useEditorJustClosed } from "./photoEditorLauncher";
+import { playPause } from "./playPause";
 import { Sidebar } from "./Sidebar";
 import { ThumbnailNavigation } from "./ThumbnailNavigation";
 import { useAfterTrashToggle } from "./useAfterTrashToggle";
@@ -88,7 +89,7 @@ export function ContentViewer({
     sphere: type === "photo" && isPhotoSphere(photoDetails ?? gridItem),
     onStartFace: clearFaceLocation,
   });
-  const { zoom, panorama, faceDrawing, rotation, playing, setPlaying, showOcrText, toggleOcrText, held } = modes;
+  const { zoom, panorama, faceDrawing, rotation, showOcrText, toggleOcrText, held } = modes;
   const { isZoomed, scale, toggleZoom } = zoom;
   // The rotate buttons only show once the details are in.
   const { rotationAngle, imageCacheKey, suppressRotationTransition, rotate, onImageLoad } = rotation;
@@ -163,7 +164,7 @@ export function ContentViewer({
     // input, the face-drawing layer or a nested dialog closed the lightbox too.
     // This hotkey skips inputs and contenteditable, and the face layer stops it.
     ["Escape", handleEscape],
-    [PLAY_PAUSE_KEY, () => type === "video" && setPlaying(prev => !prev)],
+    [PLAY_PAUSE_KEY, event => playPause(event, mainType, contentRef.current, commands), { preventDefault: false }],
     ["z", () => type === "photo" && !panorama.active && toggleZoom()],
     [PANORAMA_KEY, panorama.toggle],
     ["i", () => setLightBoxSidebarShow(prev => !prev)], // Toggle info panel
@@ -217,8 +218,6 @@ export function ContentViewer({
                   toggleZoom={toggleZoom}
                   onCloseRequest={handleClose}
                   onRotate={rotate}
-                  playing={playing}
-                  setPlaying={setPlaying}
                   isFullscreen={isFullscreen}
                   toggleFullscreen={toggleFullscreen}
                   isSlideshowActive={slideshow.isSlideshowActive}
@@ -266,7 +265,7 @@ export function ContentViewer({
                       faceLocation={faceLocation}
                       scale={scale}
                       handleDragStart={handleDragStart}
-                      playing={playing && !wallDisplay.asleep}
+                      playing={slideshow.isSlideshowActive && !wallDisplay.asleep}
                       onEnded={slideshow.handleVideoEnded}
                       onUnplayable={slideshow.handleVideoUnplayable}
                       rotationAngle={rotationAngle}

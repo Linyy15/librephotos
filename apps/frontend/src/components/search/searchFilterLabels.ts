@@ -2,6 +2,7 @@ import type { SearchFilters } from "@librephotos/api-client";
 import type { TFunction } from "i18next";
 import { formatCalendarDay } from "../../util/dateUtils";
 import { formatExposureValue } from "../../util/exifFormat";
+import { intlLocale } from "../../util/formatCount";
 import { RANGE_FIELDS, type RangeField } from "./searchFilterRanges";
 
 // The chips under the search title: one sentence per active filter ("ISO 3,200 or more",
@@ -28,7 +29,7 @@ export type ChipContext = {
 
 function numberFormat(language: string) {
   try {
-    return new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+    return new Intl.NumberFormat(intlLocale(language), { maximumFractionDigits: 2 });
   } catch {
     // An unknown language tag
     return new Intl.NumberFormat("en", { maximumFractionDigits: 2 });

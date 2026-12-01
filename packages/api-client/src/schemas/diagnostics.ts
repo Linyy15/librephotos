@@ -40,3 +40,49 @@ export const MediaDiagnostics = z.object({
   remedies: z.array(z.string()),
 });
 export type MediaDiagnostics = z.infer<typeof MediaDiagnostics>;
+
+/** `GET/POST /db-backup/` (1.6.0.60): the SQLite backups of this install, newest first. */
+export const DatabaseBackupResponse = z.object({
+  message: z.string(),
+  backups: z.array(
+    z.object({
+      name: z.string(),
+      size_bytes: z.number(),
+      created_at: z.string(),
+    })
+  ),
+});
+export type DatabaseBackupResponse = z.infer<typeof DatabaseBackupResponse>;
+
+/** `GET /access/` (1.6.0.63): where this install answers, from the request's view. */
+export const AccessInfo = z.object({
+  scheme: z.string(),
+  host: z.string(),
+  is_secure: z.boolean(),
+  lan_urls: z.array(z.string()),
+  tunnel_urls: z.array(z.string()),
+});
+export type AccessInfo = z.infer<typeof AccessInfo>;
+
+/** `GET /library-health/` (1.6.0.64): what is still waiting for a decision. */
+export const LibraryHealth = z.object({
+  photos: z.number(),
+  videos: z.number(),
+  undated: z.number(),
+  unlocated: z.number(),
+  without_thumbnail: z.number(),
+  duplicates: z.number(),
+  trash: z.number(),
+  unnamed_people: z.number(),
+  duplicate_bytes: z.number().optional(),
+  trash_bytes: z.number().optional(),
+});
+export type LibraryHealth = z.infer<typeof LibraryHealth>;
+
+/** `POST /db-backup/export/` (1.6.0.75): where the copy of a backup went. */
+export const ExportBackupResponse = z.object({
+  message: z.string(),
+  path: z.string(),
+  size_bytes: z.number(),
+});
+export type ExportBackupResponse = z.infer<typeof ExportBackupResponse>;

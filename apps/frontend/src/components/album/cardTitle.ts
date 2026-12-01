@@ -3,6 +3,8 @@
  * so the tagger's lower-case words sit well next to Title Case albums. Display only: links,
  * search and sorting keep the stored word.
  */
-export function cardTitle(name: string): string {
-  return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+import { categoryLabel } from "../../util/categoryLabels";
+
+export function cardTitle(name: string, locale: string = "en"): string {
+  return categoryLabel(name, locale);
 }

@@ -2,20 +2,25 @@ import { Box, Divider, SegmentedControl, Slider, Stack, Switch, Text } from "@ma
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import type { ScrubberStyle } from "../scrollscrubber/scrollScrubberTypes";
-import { PhotoOrderSection } from "./PhotoOrderSection";
-import { isHeaderSize, isScrubberStyle, type HeaderSize } from "./usePhotoListPreferences";
+import {
+  isGridLayoutPreference,
+  isHeaderSize,
+  isScrubberStyle,
+  type GridLayoutPreference,
+  type HeaderSize,
+} from "./usePhotoListPreferences";
 
 type Props = Readonly<{
   localImageScale: number;
   localTextAlignment: "left" | "right";
   localHeaderSize: HeaderSize;
+  localGridLayout: GridLayoutPreference;
   localScrubberStyle: ScrubberStyle;
   onThumbnailSizeChange: (value: number) => void;
   onTextAlignmentChange: (alignment: "left" | "right") => void;
   onHeaderSizeChange: (size: HeaderSize) => void;
+  onGridLayoutChange: (layout: GridLayoutPreference) => void;
   onScrubberStyleChange: (style: ScrubberStyle) => void;
-  /** The Order section, on a list whose days it orders (#2712); left out on the others. */
-  photoOrder?: React.ComponentProps<typeof PhotoOrderSection>;
 }>;
 
 function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -27,24 +32,27 @@ function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
 }
 
 /**
- * A photo list's view options: order, photo size, text alignment, header size and scroll bar.
- * The page's ⋯ opens them under itself ("View options…", HeaderActionsMenu).
+ * A photo list's view options: photo size, the days' layout, text alignment, header size and the
+ * scroll bar. The page's ⋯ opens them under itself ("View options…", HeaderActionsMenu).
+ *
+ * The day order (newest or oldest first) is not here any more (1.6.0.34): the timeline's filter
+ * owns it, beside the sort it belongs to, so the same thing is not offered from two panels.
  */
 export function PhotoListDisplayOptions({
   localImageScale,
   localTextAlignment,
   localHeaderSize,
+  localGridLayout,
   localScrubberStyle,
   onThumbnailSizeChange,
   onTextAlignmentChange,
   onHeaderSizeChange,
+  onGridLayoutChange,
   onScrubberStyleChange,
-  photoOrder,
 }: Props) {
   const { t } = useTranslation();
   return (
     <div>
-      {photoOrder && <PhotoOrderSection {...photoOrder} />}
       <SectionLabel>{t("photodisplay.photoSize")}</SectionLabel>
       <Box p="xs">
         <Stack gap={6}>
@@ -67,6 +75,31 @@ export function PhotoListDisplayOptions({
           </Text>
           <Text size="xs" fw={500}>
             {t("photodisplay.current", { value: localImageScale.toFixed(2) })}
+          </Text>
+        </Stack>
+      </Box>
+
+      <Divider my={4} />
+
+      <SectionLabel>{t("photodisplay.dayLayout")}</SectionLabel>
+      <Box p="xs">
+        <Stack gap={6}>
+          <SegmentedControl
+            size="xs"
+            fullWidth
+            aria-label={t("photodisplay.dayLayout")}
+            value={localGridLayout}
+            onChange={value => {
+              // The options below are the two day layouts.
+              if (isGridLayoutPreference(value)) onGridLayoutChange(value);
+            }}
+            data={[
+              { value: "standard", label: t("photodisplay.layoutStandard") },
+              { value: "compact", label: t("photodisplay.layoutCompact") },
+            ]}
+          />
+          <Text size="xs" c="dimmed">
+            {t("photodisplay.layoutHint")}
           </Text>
         </Stack>
       </Box>

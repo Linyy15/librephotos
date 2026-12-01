@@ -4,6 +4,21 @@
  * below the top bar and the lightbox toolbar; a `top` on the bottom containers would stretch them
  * across the screen.
  */
+
+/*
+ * Chinese typography (1.6.0.17): text-autospace inserts a hairline gap between
+ * Han characters and Latin letters/digits and between Han characters and
+ * punctuation, so mixed text like "扫描 12 张照片" reads without manual spaces.
+ * Punctuation kerning pulls the paired marks in. Chrome 131+/Edge 131+/Safari 18+
+ * apply it; older browsers ignore the unknown property and render as before.
+ * `text-spacing-trim` trims the full-width punctuation side bearings so a line
+ * of Chinese does not look over-spaced at the edges.
+ */
+:global(body) {
+  text-autospace: ideograph-alpha ideograph-numeric;
+  text-spacing-trim: trim-start;
+}
+
 .notifications:is([data-position="top-center"], [data-position="top-right"], [data-position="top-left"]) {
   top: var(--app-notifications-top);
 }

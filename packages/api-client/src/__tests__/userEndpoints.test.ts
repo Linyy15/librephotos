@@ -107,6 +107,38 @@ describe("managing users (admin)", () => {
     ]);
   });
 
+  it("lists the disks the library lives on (#123), one row per volume", async () => {
+    const answer = {
+      disks: [
+        {
+          volume: "G:",
+          path: "G:/photos",
+          available: true,
+          total_storage: 500107862016,
+          used_storage: 312345678901,
+          free_storage: 187762183115,
+        },
+        {
+          volume: "H:",
+          path: "H:/videos",
+          available: false,
+          total_storage: null,
+          used_storage: null,
+          free_storage: null,
+        },
+      ],
+    };
+    const { client, requests } = fakeServer(answer);
+    const usage = await endpoints.fetchLibraryDiskUsage(client);
+    expect(defined(requests[0])).toMatchObject({
+      url: "https://demo.example.com/api/library/disk-usage/",
+      method: "GET",
+    });
+    expect(usage.disks.map(disk => disk.volume)).toEqual(["G:", "H:"]);
+    expect(usage.disks[0]?.available).toBe(true);
+    expect(usage.disks[1]?.total_storage).toBeNull();
+  });
+
   it("leaves folders out of the own library and lists a folder's subfolders (#791)", async () => {
     const saved = { folders: [], excluded_folders: ["/data/a/trip"], outside_count: 3 };
     const { client, requests } = fakeServer(saved);

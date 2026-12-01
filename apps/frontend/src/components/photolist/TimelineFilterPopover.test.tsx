@@ -1,7 +1,13 @@
 /**
- * The main timeline's Filter popover (issue #2130): toggling a switch hands the
- * new filter up, the button shows how many filters are active, and the footer
+ * The main timeline's Filter popover (issue #2130, 1.6.0.25): toggling a switch
+ * hands the new filter up and keeps the panel open, a media type or a sort hands
+ * it up and closes, the button shows how many filters are active, and the footer
  * offers Reset / Save as default only when the view differs from the default.
+ * Closing from the outside (a click elsewhere, Escape) goes through the same
+ * panel, which used to stay open until the button was pressed again.
+ *
+ * Since 1.6.0.34 the day view's direction row is the day order (newest or
+ * oldest first), which the view options used to carry.
  */
 import { MantineProvider } from "@mantine/core";
 import React, { act } from "react";
@@ -11,10 +17,13 @@ import i18n from "../../i18n";
 import { defined } from "../../util/defined.test-utils";
 import { SHOW_EVERYTHING, type TimelineFilter } from "./timelineFilter";
 import { TimelineFilterPopover } from "./TimelineFilterPopover";
+import { DEFAULT_TIMELINE_SORT, type TimelineSort } from "./timelineSort";
 
 type PopoverProps = React.ComponentProps<typeof TimelineFilterPopover>;
 
 const onChange = vi.fn<PopoverProps["onChange"]>();
+const onSortChange = vi.fn<PopoverProps["onSortChange"]>();
+const onOrderChange = vi.fn<PopoverProps["onOrderChange"]>();
 const onReset = vi.fn<PopoverProps["onReset"]>();
 const onSaveDefault = vi.fn<PopoverProps["onSaveDefault"]>();
 
@@ -43,6 +52,8 @@ beforeAll(async () => {
 beforeEach(() => {
   document.body.innerHTML = "";
   onChange.mockReset();
+  onSortChange.mockReset();
+  onOrderChange.mockReset();
   onReset.mockReset();
   onSaveDefault.mockReset();
 });
@@ -51,7 +62,9 @@ async function renderPopover(
   current: TimelineFilter,
   saved: TimelineFilter = SHOW_EVERYTHING,
   ready = true,
-  saving = false
+  saving = false,
+  sort: TimelineSort = DEFAULT_TIMELINE_SORT,
+  order: PopoverProps["order"] = "newest"
 ) {
   const container = document.createElement("div");
   document.body.appendChild(container);
@@ -63,6 +76,10 @@ async function renderPopover(
           current={current}
           saved={saved}
           onChange={onChange}
+          sort={sort}
+          onSortChange={onSortChange}
+          order={order}
+          onOrderChange={onOrderChange}
           onReset={onReset}
           onSaveDefault={onSaveDefault}
           ready={ready}
@@ -82,10 +99,21 @@ function buttonByText(text: string): HTMLButtonElement {
   return button;
 }
 
-// The Filter button is the first button on the page.
+// The Filter button is the first button on the page; `aria-expanded` is the
+// panel's own state, which needs no transition to settle.
+function filterButton(): HTMLButtonElement {
+  const button = document.body.querySelector("button");
+  if (!button) throw new Error("no filter button");
+  return button;
+}
+
+function panelOpened(): boolean {
+  return filterButton().getAttribute("aria-expanded") === "true";
+}
+
 async function open() {
   await act(async () => {
-    defined(document.body.querySelector("button")).click();
+    filterButton().click();
   });
 }
 
@@ -95,6 +123,16 @@ function switchLabelled(text: string): HTMLInputElement {
   );
   const input = label?.closest(".mantine-Switch-root")?.querySelector("input");
   if (!input) throw new Error(`no switch "${text}"`);
+  return input;
+}
+
+// The radio of a SegmentedControl, by its value: the option's label is a child
+// of the same label element, and the value is what the control reports.
+function segmentedOption(value: string): HTMLInputElement {
+  const input = Array.from(document.body.querySelectorAll<HTMLInputElement>("input[type=radio]")).find(
+    candidate => candidate.value === value
+  );
+  if (!input) throw new Error(`no segmented option "${value}"`);
   return input;
 }
 
@@ -108,18 +146,90 @@ describe("TimelineFilterPopover", () => {
     expect(defined(filtered.querySelector("button")).textContent).toBe("Filter2");
   });
 
-  it("hands the toggled filter up", async () => {
+  it("hands the toggled filter up and stays open", async () => {
     await renderPopover(SHOW_EVERYTHING);
     await open();
     await act(async () => {
       switchLabelled("Screenshots").click();
     });
     expect(onChange).toHaveBeenCalledWith({ ...SHOW_EVERYTHING, hide_screenshots: true });
+    expect(panelOpened()).toBe(true);
 
     await act(async () => {
       switchLabelled("Favorites").click();
     });
     expect(onChange).toHaveBeenLastCalledWith({ ...SHOW_EVERYTHING, favorites: true });
+  });
+
+  it("closes when a media type is picked", async () => {
+    await renderPopover(SHOW_EVERYTHING);
+    await open();
+    await act(async () => {
+      segmentedOption("photos").click();
+    });
+    expect(onChange).toHaveBeenCalledWith({ ...SHOW_EVERYTHING, media: "photos" });
+    expect(panelOpened()).toBe(false);
+  });
+
+  it("sorts by size, largest first, and closes", async () => {
+    await renderPopover(SHOW_EVERYTHING);
+    await open();
+    expect(document.body.textContent).toContain("File size");
+    await act(async () => {
+      segmentedOption("size").click();
+    });
+    expect(onSortChange).toHaveBeenCalledWith({ key: "size", descending: true });
+    expect(panelOpened()).toBe(false);
+  });
+
+  it("offers the other direction once a sort is picked, and flips it", async () => {
+    await renderPopover(SHOW_EVERYTHING, SHOW_EVERYTHING, true, false, { key: "length", descending: true });
+    await open();
+    expect(document.body.textContent).toContain("Longest first");
+    await act(async () => {
+      segmentedOption("asc").click();
+    });
+    expect(onSortChange).toHaveBeenCalledWith({ key: "length", descending: false });
+    expect(panelOpened()).toBe(false);
+  });
+
+  it("shows the day order in the day view, hands it up and closes", async () => {
+    await renderPopover(SHOW_EVERYTHING, SHOW_EVERYTHING, true, false, DEFAULT_TIMELINE_SORT, "oldest");
+    await open();
+    expect(document.body.textContent).toContain("Oldest first");
+    expect(document.body.textContent).not.toContain("Largest first");
+    await act(async () => {
+      segmentedOption("newest").click();
+    });
+    expect(onOrderChange).toHaveBeenCalledWith("newest");
+    expect(panelOpened()).toBe(false);
+  });
+
+  it("has no direction to pick in the day view", async () => {
+    await renderPopover(SHOW_EVERYTHING);
+    await open();
+    expect(document.body.textContent).not.toContain("Largest first");
+    expect(document.body.textContent).not.toContain("Smallest first");
+  });
+
+  it("closes on a click outside the panel", async () => {
+    await renderPopover(SHOW_EVERYTHING);
+    await open();
+    expect(panelOpened()).toBe(true);
+
+    await act(async () => {
+      document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    });
+    expect(panelOpened()).toBe(false);
+  });
+
+  it("closes when the filter button is pressed again", async () => {
+    await renderPopover(SHOW_EVERYTHING);
+    await open();
+    await act(async () => {
+      filterButton().click();
+    });
+    expect(panelOpened()).toBe(false);
   });
 
   it("only says so on the default view, with nothing to reset or save", async () => {
@@ -156,6 +266,7 @@ describe("TimelineFilterPopover", () => {
     await renderPopover(SHOW_EVERYTHING);
     await open();
     expect(document.body.querySelector('[aria-label="Media type"]')).not.toBeNull();
+    expect(document.body.querySelector('[aria-label="Sort by"]')).not.toBeNull();
   });
 
   it("shrinks to an icon with a count on a phone", async () => {

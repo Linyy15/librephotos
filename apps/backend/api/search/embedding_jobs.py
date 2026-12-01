@@ -59,6 +59,23 @@ def photos_with_existing_thumbnail(objs: Iterable[Photo]) -> list[Photo]:
     ]
 
 
+def _voted_tags(photo: Photo) -> list[str] | None:
+    """The tags three sampled frames agree on, or None for a photo or an unreadable clip."""
+    if not photo.video:
+        return None
+    main_file = getattr(photo, "main_file", None)
+    path = getattr(main_file, "path", None)
+    if not path:
+        return None
+    try:
+        duration = float(photo.video_length or 0)
+    except TypeError, ValueError:
+        return None
+    from api.search.video_frame_tags import tags_from_frames
+
+    return tags_from_frames(str(path), duration)
+
+
 def _store_tags_if_missing(photo: Photo, tags: Iterable[str]) -> None:
     """File the tags of the embedding run for a photo the tagger has not done.
 
@@ -103,8 +120,10 @@ def store_clip_embeddings(objs: list[Photo], with_tags: bool = False) -> list[Ph
             ]
         )
         if photo_tags is not None:
+            # 视频：多帧投票（1.6.0.82）；取不到帧就用封面的标签。
+            final_tags = _voted_tags(obj) or photo_tags
             try:
-                _store_tags_if_missing(obj, photo_tags)
+                _store_tags_if_missing(obj, final_tags)
             except Exception:
                 logger.exception("Could not store the tags of %s", obj.image_hash)
     return unreadable

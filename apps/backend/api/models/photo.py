@@ -358,9 +358,13 @@ class Photo(SyncedModel):
     # or re-dated since the columns came.
     exif_timestamp_offset = models.SmallIntegerField(blank=True, null=True)
     exif_timestamp_source = models.IntegerField(blank=True, null=True)
+    # The file's own modification time on disk, for the photos and videos no
+    # EXIF date covers (most videos). The Largest files view falls back to it
+    # when exif_timestamp is NULL, so a video without EXIF still shows when it
+    # was changed instead of no date at all (1.6.0.24).
+    file_modified = models.DateTimeField(blank=True, null=True, db_index=True)
 
     exif_json = models.JSONField(blank=True, null=True)
-
     geolocation_json = models.JSONField(blank=True, null=True, db_index=True)
     # The town of ``geolocation_json`` (``town_name``), "" without one. Kept
     # with it by ``save`` (also a save of ``update_fields`` that names

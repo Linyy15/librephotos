@@ -76,8 +76,9 @@ class UpdateStatusSerializer(serializers.Serializer[UpdateStatus]):
     )
     # A string, not an enum: a state a later server adds must not break clients.
     status = serializers.CharField(
-        help_text="locked, off, development (no version to compare), not_checked,"
-        " failed, up_to_date, available or skipped"
+        help_text="locked, off, local (a local fork build, updated by hand),"
+        " development (no version to compare), not_checked, failed, up_to_date,"
+        " available or skipped"
     )
     current = serializers.CharField(
         help_text="The release this server runs; empty for a source checkout."

@@ -11,12 +11,10 @@ import {
   IconFileText as FileText,
   IconGlobe as Globe,
   IconMapPinOff as MapPinOff,
-  IconPhoto as Photo,
   IconScreenshot as Screenshot,
   IconSparkles as Sparkles,
   IconLayersSubtract as Stacks,
   IconStar as Star,
-  IconVideo as Video,
 } from "@tabler/icons-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import React from "react";
@@ -71,7 +69,11 @@ function DuplicatesMenuItem({ onClick }: Readonly<{ onClick: () => void }>) {
 // The page title as a menu of the Photos views, with a check mark on the current one. Its icons are
 // the theme's dimmed ones, like every menu's. The dropdown opens under the title's left edge.
 // `publicName` is the signed-in user's name, for My Public Photos.
-export function PhotosViewSwitcher({ title, publicName }: Readonly<{ title: string; publicName: string }>) {
+export function PhotosViewSwitcher({
+  title,
+  publicName,
+  hidePrimaryViews,
+}: Readonly<{ title: string; publicName: string; hidePrimaryViews: boolean }>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useRouter().state.location;
@@ -81,19 +83,17 @@ export function PhotosViewSwitcher({ title, publicName }: Readonly<{ title: stri
     <Menu position="bottom-start" offset={4}>
       {/* A real button, so the view switcher is reachable from the keyboard. */}
       <Menu.Target>
-        <UnstyledButton fz="inherit">
+        <UnstyledButton fz="inherit" className={classes.trigger}>
           {title} <ChevronDown size={ICON_SIZE.toolbar} className={classes.chevron} />
         </UnstyledButton>
       </Menu.Target>
 
       <Menu.Dropdown>
-        <Menu.Item
-          leftSection={<Calendar size={ICON_SIZE.menu} />}
-          rightSection={currentView("/")}
-          onClick={() => void navigate({ to: "/" })}
-        >
-          {t("sidemenu.photos")}
-        </Menu.Item>
+        {!hidePrimaryViews && (
+          <Menu.Item leftSection={<Calendar size={ICON_SIZE.menu} />} onClick={() => void navigate({ to: "/" })}>
+            {t("sidemenu.timeline")}
+          </Menu.Item>
+        )}
 
         <Menu.Item
           leftSection={<Calendar size={ICON_SIZE.menu} />}
@@ -159,21 +159,9 @@ export function PhotosViewSwitcher({ title, publicName }: Readonly<{ title: stri
           {t("sidemenu.favorites")}
         </Menu.Item>
 
-        <Menu.Item
-          leftSection={<Photo size={ICON_SIZE.menu} />}
-          rightSection={currentView("/photos")}
-          onClick={() => void navigate({ to: "/photos" })}
-        >
-          {t("mediafilter.photos")}
-        </Menu.Item>
-
-        <Menu.Item
-          leftSection={<Video size={ICON_SIZE.menu} />}
-          rightSection={currentView("/videos")}
-          onClick={() => void navigate({ to: "/videos" })}
-        >
-          {t("sidemenu.videos")}
-        </Menu.Item>
+        {/* Media type lives in the timeline's filter alone (1.6.0.34): "Only
+            photos" and "Videos" here were the same view twice, reached two
+            ways. The pages stay, for links made before this. */}
 
         <Menu.Item
           leftSection={<Screenshot size={ICON_SIZE.menu} />}

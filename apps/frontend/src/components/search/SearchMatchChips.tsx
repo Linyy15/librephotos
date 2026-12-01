@@ -23,7 +23,8 @@ const PER_KIND = 4;
  * Nothing when nothing matches.
  */
 export function SearchMatchChips({ term }: Readonly<{ term: string }>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? "en";
   const { data: people } = useFetchPeopleAlbumsQuery();
   const { data: places } = useFetchPlacesAlbumsQuery();
   const { data: things } = useFetchThingsAlbumsQuery();
@@ -70,7 +71,7 @@ export function SearchMatchChips({ term }: Readonly<{ term: string }>) {
           data-icon
         >
           <IconTag size={16} aria-hidden className={classes.icon} />
-          {displayLabel(thing.title)}
+          {displayLabel(thing.title, locale)}
         </Link>
       ))}
     </div>

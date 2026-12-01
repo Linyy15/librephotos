@@ -29,6 +29,12 @@ MEDIA_ROOT = protected_media_root(BASE_DATA)
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 DATA_ROOT = PHOTOS
 
+# What the folder picker may browse. Empty means the data root, which is what a
+# server uses; the Windows build sets every drive (see settings/standalone.py),
+# so a library on a second disk is reachable without a junction. A chosen scan
+# directory still has to be inside one of these roots.
+DIRECTORY_PICKER_ROOTS = env_list("DIRECTORY_PICKER_ROOTS", [])
+
 # Serving an original file is nginx's job: the backend authorizes the request
 # and hands off with X-Accel-Redirect. nginx's workers run as uid/gid 101 in the
 # stock proxy image ("user nginx;" in its nginx.conf) while the backend runs as
@@ -379,6 +385,25 @@ CONSTANCE_ADDITIONAL_FIELDS = {
     ],
 }
 CONSTANCE_CONFIG = {
+    # The video cache (1.6.0.61): how large it may grow, and how much free
+    # space it always leaves on its volume. The environment variables keep
+    # their meaning as the defaults; the Site Settings page stores a value.
+    "TRANSCODE_CACHE_MAX_GB": (
+        env_float("TRANSCODE_CACHE_MAX_GB", 10.0),
+        "How large the video transcode cache may grow, in GB (0 turns it off)",
+        float,
+    ),
+    # 只允许本机、局域网与隧道来源访问；公网直连被 403 拒绝（1.6.0.83）。
+    "ACCESS_LOCAL_ONLY": (
+        env_flag("ACCESS_LOCAL_ONLY", False),
+        "Answer only this machine, the home network and the tunnel (100.64.0.0/10)",
+        bool,
+    ),
+    "TRANSCODE_CACHE_MIN_FREE_GB": (
+        env_float("TRANSCODE_CACHE_MIN_FREE_GB", 2.0),
+        "Free space the cache always leaves on its volume, in GB",
+        float,
+    ),
     "ALLOW_REGISTRATION": (False, "Publicly allow user registration", bool),
     "ALLOW_UPLOAD": (
         # A blank ALLOW_UPLOAD has always meant "on", like leaving it unset.
@@ -776,6 +801,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Required by allauth (>=0.56): rebuilds request state for the account flow.
     "allauth.account.middleware.AccountMiddleware",
+    # 只允许本机、局域网与隧道来源（1.6.0.83，默认关闭）
+    "api.accounts.local_only.LocalOnlyGate",
 ]
 
 # allauth adds its authentication backend alongside the default ModelBackend so

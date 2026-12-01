@@ -1,4 +1,4 @@
-import { Button, Divider, PasswordInput, Stack, TextInput } from "@mantine/core";
+import { Button, Divider, Stack, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { Navigate } from "@tanstack/react-router";
 import React from "react";
@@ -8,6 +8,7 @@ import { useIsAuthenticatedQuery, useLoginMutation, useSsoConfigQuery } from "..
 import { useGetSettingsQuery } from "../../api_client/settings";
 import { DemoSignIn } from "../demo/DemoSignIn";
 import { useDemoSite } from "../demo/useDemoSite";
+import { PasswordInput } from "../form/PasswordInput";
 import { AuthCard } from "./AuthCard";
 import { LoginLinks } from "./LoginLinks";
 import { RememberMeRow } from "./RememberMeRow";

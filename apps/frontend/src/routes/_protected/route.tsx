@@ -2,8 +2,10 @@ import { AppShell } from "@mantine/core";
 import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
 import React from "react";
 import { useIsAuthenticatedQuery } from "../../api_client/auth";
+import { PhoneNotices } from "../../components/common/PhoneNotices";
 import { ErrorReportingPrompt } from "../../components/errorReports/ErrorReportingPrompt";
 import { LoggedOutHome } from "../../components/gallery/LoggedOutHome";
+import { LibraryOfflineBanner } from "../../components/libraryfolders/LibraryOfflineBanner";
 import shellClasses from "../../components/menubars/AppShellChrome.module.css";
 import { FooterMenu } from "../../components/menubars/FooterMenu";
 import { SideMenuNarrow } from "../../components/menubars/SideMenuNarrow";
@@ -64,12 +66,16 @@ function AppShellProtected() {
                     <SideMenuNarrow />
                   </AppShell.Navbar>
                   <AppShell.Main>
+                    <PhoneNotices />
+                    {/* A disk that is unplugged, over every page: the scan skips that folder and
+                        keeps its photos, and this says so instead of leaving a silent gap. */}
+                    <LibraryOfflineBanner />
                     <div className={shellClasses.content}>
                       <Outlet />
                     </div>
                   </AppShell.Main>
                   {/* The footer is the phone navigation. A 0px footer on desktop still
-              drew a 1px border and left its links in the tab order. */}
+                      drew a 1px border and left its links in the tab order. */}
                   <AppShell.Footer hiddenFrom="sm">
                     <FooterMenu />
                   </AppShell.Footer>

@@ -26,6 +26,7 @@ from api.geocode.map_points import (
 from api.models import AlbumPlace, Photo
 from api.serializers.photo_locations import (
     MapBoundsQuery,
+    MapYearQuery,
     PhotoMapPointsSerializer,
     PlaceAlbumsInBoundsSerializer,
 )
@@ -33,8 +34,15 @@ from api.serializers.photos import PhotoSummarySerializer, with_photo_summary_re
 from api.views.custom_api_view import ListViewSet
 
 
-def _bounds(request: Request) -> MapBounds:
-    return MapBounds(**parse_query(request, MapBoundsQuery))
+def _bounds_and_year(request: Request) -> tuple[MapBounds, int | None]:
+    """The view, and the year to narrow it to (1.6.0.57)."""
+    query = parse_query(request, MapBoundsQuery)
+    year = query.pop("year", None)
+    return MapBounds(**query), year
+
+
+def _year_only(request: Request) -> int | None:
+    return parse_query(request, MapYearQuery).get("year")
 
 
 class PhotoMapPointsView(APIView):
@@ -43,9 +51,13 @@ class PhotoMapPointsView(APIView):
 
     permission_classes = (IsAuthenticated,)
 
-    @extend_schema(responses=PhotoMapPointsSerializer)
+    @extend_schema(parameters=[MapYearQuery], responses=PhotoMapPointsSerializer)
     def get(self, request: Request, format: str | None = None) -> Response:
-        return Response(map_points(Photo.visible.owned_by(request_user(request))))
+        year = _year_only(request)
+        photos = Photo.visible.owned_by(request_user(request))
+        if year is not None:
+            photos = photos.filter(exif_timestamp__year=year)
+        return Response(map_points(photos))
 
 
 class PhotosInBoundsViewSet(ListViewSet):
@@ -60,8 +72,11 @@ class PhotosInBoundsViewSet(ListViewSet):
         if getattr(self, "swagger_fake_view", False):
             return Photo.objects.none()
         photos = Photo.visible.owned_by(scope_user(self.request))
+        bounds, year = _bounds_and_year(self.request)
+        if year is not None:
+            photos = photos.filter(exif_timestamp__year=year)
         return with_photo_summary_relations(
-            photos.filter(in_bounds_q(_bounds(self.request)))
+            photos.filter(in_bounds_q(bounds))
         ).order_by(F("exif_timestamp").desc(nulls_last=True), "-added_on", "pk")
 
     @extend_schema(parameters=[MapBoundsQuery])
@@ -78,9 +93,13 @@ class PlaceAlbumsInBoundsView(APIView):
     @extend_schema(parameters=[MapBoundsQuery], responses=PlaceAlbumsInBoundsSerializer)
     def get(self, request: Request, format: str | None = None) -> Response:
         user = request_user(request)
+        bounds, year = _bounds_and_year(request)
+        photos = Photo.visible.owned_by(user)
+        if year is not None:
+            photos = photos.filter(exif_timestamp__year=year)
         ids = place_albums_in_bounds(
             AlbumPlace.objects.owned_by(user),
-            Photo.visible.owned_by(user),
-            _bounds(request),
+            photos,
+            bounds,
         )
         return Response({"ids": ids})

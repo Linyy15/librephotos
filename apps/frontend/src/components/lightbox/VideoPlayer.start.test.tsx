@@ -18,6 +18,11 @@ vi.mock("../../api_client/auth/hooks", () => ({
   useAccessToken: () => ({ data: { access: { user_id: "1", name: "dotan", is_admin: false } } }),
 }));
 
+vi.mock("../../api_client/playback/hooks", () => ({
+  usePhotoPlaybackQuery: () => ({ data: undefined }),
+  useSavePhotoPlayback: () => ({ mutate: () => {} }),
+}));
+
 vi.mock("../../util/util", () => ({ copyText: async () => true }));
 
 vi.mock("../../api_client/media", () => ({

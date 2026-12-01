@@ -1,0 +1,521 @@
+# LibrePhotos Windows 本地更新
+
+起点：官方 `1.6.0`（`db70302`）。先在源码分支实现并用独立测试图库验收，最后再构建 Windows 安装成品。`1.6.0.1` 仍是当前安装版本，预览版不替换现有程序和数据目录。
+
+节奏：每版只做一个小主题；任何一版出现问题，下一版即为修复版，后续主题顺延。第一轮（1.6.0.9 ~ 1.6.0.21）已全部交付；第二轮 2026-11-26 定稿到 1.6.0.30，装机检查点在 1.6.0.30。
+
+## 计划中的版本（2026-11-26 晚按用户拍板重排：先修日常痛点，私密空间放最后认真做）
+
+用户 2026-11-26 明确回应：新顺序「1 没问题、2 没问题、3 选 A」——即先做下面第 1 项，
+再做 UI/手机走查，**私密空间按 A（认真重做）放在最后**，不再抢在最前面。
+
+| 顺序 | 主题（版本号按需递增，一次一版） | 要解决的问题 | 验收 |
+|---|---|---|---|
+| **1（本轮）** | **筛选关闭修复 + 「大文件」并入主图库筛选**（1.6.0.25） | 用户原话「现在筛选你不再次点击他不会关闭」；「大文件我不觉得应该是一个单独的页面而是筛选中的功能」 | 见「已交付的版本」1.6.0.25 行：桌面 Popover 与手机 BottomSheet 点外/Esc/再点都关闭；筛选里可选 日期/文件大小/时长 + 方向，非日期即整库平铺网格（缩略图、灯箱、多选移入回收站）；独立 `/large-files` 页面、导航入口与词条删除，旧链接重定向；`check` 表名修正 |
+| **2（本轮）** | **UI 质量 + 手机操作逻辑专项**（1.6.0.26） | 用户原话「现在 ui 感觉用起来不怎么样」「通过手机使用但操作逻辑不算好」；手机底部栏 5 个 tab（图库/相册/共享/私密空间/账户）仍偏挤 | 见「已交付的版本」1.6.0.26：底部栏 3 个分区 + 账户；任务页手机改行式；点按目标（标题、查看全部）≥44px；侧边栏不再显示「版本: dev」；逐页明暗两套截图与度量，截图在 `.local-build\ui-audit\` |
+| **3（本轮）** | **私密空间按 A 重做**（1.6.0.27） | 半成品：整文件下载才显示、只能单文件上传、不能删除、无查看器、「全部」视图缺失 | 见「已交付的版本」1.6.0.27：上传时生成缩略图（视频取帧）、网格只请求缩略图、文件用签名地址流式播放（Range 可拖动）、多选批量上传、条目/相册删除（确认后连磁盘文件一起删）、灯箱查看器（上一张/下一张/删除）、「全部」视图、手机可用 |
+| P1 | **大文件清理工作流收尾**（1.6.0.28） | 平铺网格里看不到每个文件多大，清理时要点开灯箱详情 | 排序网格的每个瓦片右下角显示文件大小（读屏有名字），按天视图不变；单位与界面其它地方一致 |
+| P1 | **备份一键化**（1.6.0.29） | 升级前要手工 PowerShell 复制数据库 | 托盘「备份数据库」一键备份到 `备份\librephotos-<版本>-<时间戳>.sqlite3`（SQLite 在线备份 API，含完整性校验与保留策略）；`check` 显示最近备份的时间、大小与文件；没有备份时不打印该行 |
+| P1 | **私密空间分页**（1.6.0.30） | 相册与「全部」一次只读 200 条，相册再大也只看得到前 200 个 | 客户端跟着 `next` 读完全部页（每页都带口令），网格、查看器、删除都按整份列表算；`fetchAllPages` 新增「每页带 header」的选项 |
+| P1 | **备份到另一位置**（1.6.0.31） | 备份与数据库在同一条盘上，盘坏了两份一起没有 | `set_backup_destination` 指定 U 盘/共享/同步目录；托盘备份后自动复制过去（比大小、只留 3 份）；`check` 同时报本地与异地，目标里没有备份时标 MISSING 并返回 1 |
+| P2 | **UI 碎项收尾**（1.6.0.32） | 窄瓦片时长被裁成 `:07:08`；密码框显示/隐藏按钮的读屏名是英文 | 宽度 <64px 的瓦片不画右上角标记；统一 `PasswordInput` 封装，按钮读屏名跟界面语言（6 处表单）；误删的 `numberofphotos_one` 已恢复 |
+| P1 | **跨设备播放进度**（1.6.0.33） | 手机上看到一半的视频，回到电脑上只能从头找位置 | 视频播放每 5 秒/暂停/离开时上报进度到服务端；再打开时提示「上次看到 X:XX」并有「从这里继续」按钮（不自动跳）；公共页/内嵌片段不记录；独立设备各自一份进度 |
+| P1 | **播放记录页**（1.6.0.34） | 想接着看昨天看一半的视频，得自己翻库找 | 「最近观看」页列出全部记录（看完的也保留，不自动删），带进度条与一键继续；桌面入口在侧边栏，手机入口在账户抽屉；私密空间的视频解锁后单独分组、不进公开列表 |
+| P1 | **手机遥控电脑播放**（1.6.0.35，SSE） | 手机上看/遥控，电脑上放；或手机看到一半换电脑接着放 | 同一账号两台设备，一台在播放时另一台打开同一视频即变成遥控面板（双向）：播放/暂停/±15 秒/拖进度/音量/「在这台设备接着看」；被遥控端显示「手机遥控中」；指令走 SSE 推送（用户明确不接受 1 秒轮询） |
+| P2 | **CUDA 变体包** | 兑现 1.6.0.18 基准：装了 onnxruntime-gpu 时快 7–15 倍 | 变体包实测 openclip 走 CUDA；主包行为不变 |
+| P2 | **收尾**（长测修复 + 上游 PR + 全量回归 + 装机检查点） | 收敛质量、贡献上游、留可核对的验收 | 反馈修完或**如实记为未收到**；PR 草稿就绪；后端全量测试本机绿；装机清单核对通过 |
+## 未排入的候选（需要时再插，不占版本号）
+
+- 电视 DLNA/投屏：局域网讨论已排除（只要手机+电脑浏览器）；要电视遥控器翻相册时再单独立项。
+
+原候选「大文件视图二期」「版本治理（含上游 PR 整理）」已排入第二轮（见上表）；「局域网手工试法」已被 1.6.0.20 的内置局域网模式取代。
+
+私密空间不是磁盘加密：拥有 Windows 文件权限或备份的人不受应用口令限制。首版私密空间不接普通照片表、公共媒体路由、共享、AI 或移动离线同步。换内核只在现有方案无法满足需求且迁移/回滚都已验证时考虑。
+
+## 中文术语表（1.6.0.15 定稿）
+
+- 导航「图库」：`sidemenu.photos`（导航、快捷键 g p、分享页照片页签）译「图库」，指整个库；单张照片在正文里仍叫「照片」。`sidemenu.library` 已弃用（在 unusedKeysBaseline），不撞词。
+- 计数「照片和视频」：凡同时计照片与视频的文案用「照片和视频」，单数用「照片或视频」（如 `photosandvideos_one/other`、`librarySummary`、`emptyConfirmMessage`）。
+- 单条按类型：只涉照片说「照片」，只涉视频说「视频」，不混用。
+- 设置里保持「扫描目录」：与「图库」区分——扫描目录是文件夹路径（`scandirectory` 及设置页相关词条），图库是库里已有的照片和视频。
+- 「回收站」与「已移出图库」：`photos.deleted` 在 zh_Hans 为「回收站」、覆盖层为「已移出图库」，按语境沿用，不统一。
+
+## 已交付的版本
+
+| 版本 | 内容 |
+|---|---|
+| 1.6.0.2 | 仅移出相册、照片/视频入口、视频默认暂停、中文词条覆盖层 |
+| 1.6.0.3 | 私密空间（后端与页面） |
+| 1.6.0.4 | 跨盘目录选择、WebGPU 打包与遗留变量清理（GPU 实测） |
+| 1.6.0.5 | 大文件排序视图、文件大小记录与回填命令 |
+| 1.6.0.6 | 托盘菜单与状态中文化 |
+| 1.6.0.7 | 实例锁被拒后短重试与双语文案（报出具体文件路径） |
+| 1.6.0.8 | 实例锁容错（临时锁降级、再失败无锁启动）；`Errno 13` 根因修复：1.6.0.2~1.6.0.7 的安装目录解压在 DSH 工作区内，产物继承 Low 完整性标签，Windows 以低完整性运行程序导致数据目录全部拒写；安装位置改到工作区外，启动器检出标签即报真因 |
+| 1.6.0.9 | 磁盘状态卡原生化：后端 `GET /api/library/disk-usage/` 按扫描根目录报每卷真实容量，侧边栏存储卡直连；删除外挂 `stats_server.js`、启动器不再查找 Node（`LIBREPHOTOS_NODE`/`LIBREPHOTOS_STATS_DRIVES` 作废）；拔盘行标灰「磁盘不可用」 |
+| 1.6.0.10 | 扫描器离线感知：`LibraryOfflineBanner` 在任一库目录不可读时全站顶部提示并说明照片保留、15 秒轮询插回即消失、可一键重扫；`Intl` 语言标签修复原生化（`zh_Hans` 不再直接传给 `Intl`，替换 `fix_ascii` 热补丁），新增架构守卫测试 |
+| 1.6.0.11 | 安全增量补扫：扫描失败按四类计数（读不到/已消失/格式不支持/可重试）记入 `result.error_kinds`，任务页「部分失败」按类别说明；补扫只处理差异（按 `indexed_mtime_ns` 比较，1.6.0.11 前已具备） |
+| 1.6.0.12 | 队列可见性：`/api/rqavailable/` 新增 `queue_waiting` 与 `queue_by_type`（ORM 队列按 job_id 反查类型），设置页忙碌提示显示积压数量；取消后自动刷新（此前已具备） |
+| 1.6.0.13 | 入库即显示：缩略图行创建时写方形占位比例 `Thumbnail.PLACEHOLDER_ASPECT_RATIO`，照片立刻出现在网格；渲染后由真实比例替换，失败则停在占位但**不再隐藏**；`backfill_missing_aspect_ratios` 同时重试占位值。哈希逻辑未改动 |
+| 1.6.0.14 | 深扫入队顺序原生化（`api/jobs/file_order.py`）：≥300MB 任务入队后 lock 推后、20 秒步进、上限 20 分钟（参数同 tune_queue.py），小文件自然在前；`enqueue_task_later` 承载延迟，worker 只取 lock 已过期的任务 |
+| 1.6.0.15 | 中文术语定稿：导航「图库」、计数「照片和视频」、单条按类型、设置保持「扫描目录」；补齐导航「大文件/私密空间」回落英文的键；术语表写入路线图 |
+| 1.6.0.16 | 词条覆盖率 100%（补齐 largefiles/vault/selectionactions 共 46 个缺失键）；报错 toast 汉化：`api_client/translateServerMessage.ts` 按 backend `serverCode`/精确消息映射 71 条，仅 zh_Hans 替换，英文与其它语言保持原文 |
+| 1.6.0.17 | 中文排版观感：主题 fontFamily 前置系统中文字体（微软雅黑/PingFang/Noto CJK），全局 `text-autospace` 让中英数字混排自动留间隙、`text-spacing-trim` 修正行首标点；全 UI 走查 |
+| 1.6.0.18 | GPU 基准：真实图库子集（100 张）实测 CUDA vs WebGPU vs CPU（openclip 视觉编码器）；结论见下，本版不改二进制 |
+| 1.6.0.19 | GPU 落地：默认 provider 改为 `CUDA → CPU`，WebGPU 改为 `ONNX_PROVIDERS` 显式 opt-in（修正了发布包默认走 WebGPU 比 CPU 慢 8–37 倍的性能回归）；`IMAGE_BATCH_SIZE` 16→8 避开 8GB 卡 batch=16 退化区；插件保留随包 |
+| 1.6.0.20 | 局域网共享：`LIBREPHOTOS_LAN=1` 绑 `0.0.0.0`；`librephotos/lan.py` 在 Django 加载前自动把本机局域网 IP 写进 `CSRF_TRUSTED_ORIGINS`（手机 POST 不再 403，是唯一缺口）；托盘显示局域网地址/复制/防火墙帮助/开机自启切换（HKCU Run key）；手机端到端为用户执行项 |
+| 1.6.0.21 | 路线图里程碑 / 装机检查点：新增 `librephotos.exe check` 一键体检命令（不启服务、不加载 Django，只读 DB 文件，打印版本/数据目录/照片·用户·相册·人脸计数/磁盘余量，退出码 0/1/2）；给出装机、连续一周长测、多设备并发的验收清单。长测与多设备稳定性是用户执行项，代码已就位，诚实标记待用户执行 |
+| 1.6.0.22 | 版本治理落地：新增 `local` 更新状态（`librephotos/versioning.py` 判定四段本地版号），管理页/托盘/`check` 明示「本地定制版、官方更新关闭、手动覆盖升级」，不再误显示「开发版」；顺带修 1.6.0.20 的托盘菜单顺序回归，并修复打包缺陷：`start.ps1` 改 UTF-8 带 BOM（此前无 BOM 在中文 Windows PowerShell 5.1 下语法报错、无法双击启动，1.6.0.20/21 同受影响）。本机已装机实测：局域网 IP `192.168.1.22:8000` 页面与健康检查均 200 |
+| 1.6.0.23 | 手机端适配（用户指定优先）：大文件视图手机布局（筛选移标题下方换行、5 列表格改行式列表：缩略图+名称截断+大小·时长·日期元信息行），桌面 ≥768px 表格保留；真实手机视口实测（Edge 390×844、中文界面，独立测试后端 8123 + vite 5173，未碰用户实例）：登录/时间线/大文件/私密空间/设置五页横向溢出全为 0px，筛选控件在标题下方且在视口内；装机后又在真实实例复检（手机视口 0px 溢出）。顺带修 fork 预存前端规约漂移：`servererror_keys.generated.ts` 改名 `serverErrorKeys.ts`（去下划线、类型提为 `Partial<Record<string, ParseKeys>>`、去掉不安全断言）、`routeTree.gen.ts`/`App.tsx`/`api.ts` 格式化，前端 eslint/tsc/prettier/vitest 全绿 |
+| 1.6.0.24 | 每个文件都有时间 + 文件大小补齐（用户反馈）：`Photo.file_modified`（迁移 0227）记录文件修改时间，扫描写入、`manage backfill_file_modified` 回填存量；大文件页按 `Coalesce(拍摄时间, 文件修改时间, 入库时间)` 排序，接口新增 `time`/`time_source`（exif/modified/added），前端注明「文件时间/入库时间」；对真实库执行 `backfill_file_sizes`（3264 条，0 缺失）与 `backfill_file_modified`（3201 条） |
+| 1.6.0.25 | 「大文件」并入主图库筛选 + 筛选关闭修复（用户指定的顺序，私密空间顺延到最后） |
+| 1.6.0.26 | UI 与手机操作逻辑专项（用户拍板顺序的第 2 项）：底部栏 3 个分区 + 账户、任务页手机改行式、点按目标 ≥44px、侧边栏不再显示「版本: dev」 |
+| 1.6.0.27 | 私密空间按 A 重做（用户拍板顺序的第 3 项）：缩略图、签名地址流式播放、批量上传、条目/相册删除、灯箱查看器、「全部」视图 |
+| 1.6.0.28 | 大文件清理工作流收尾：排序网格的瓦片直接显示文件大小（`SizeOverlay`，仅排序视图开） |
+| 1.6.0.29 | 备份一键化：托盘「备份数据库」→ `备份\librephotos-<版本>-<时间戳>.sqlite3`；`check` 显示最近备份 |
+| 1.6.0.30 | 私密空间分页：相册/「全部」/相册列表跟着 `next` 读完全部页，每页都带口令；顺带修好「签名地址在真实浏览器里 401」（1.6.0.27 遗留） |
+| 1.6.0.31 | 备份到另一位置：`set_backup_destination` 指定 U 盘/共享，托盘备份后自动复制，`check` 报两处 |
+| 1.6.0.32 | UI 碎项：窄瓦片不再画被裁的时长；密码框读屏名跟界面语言（6 处表单统一封装） |
+| 1.6.0.33 | 跨设备播放进度：视频每 5 秒/暂停/播完/关灯箱上报位置；再打开时提示「上次看到 X:XX」并给「从这里继续」（**不自动跳**、8 秒后自动消失）；公共页与内嵌片段不记录 |
+| 1.6.0.34 | 界面基准（壳与图库）+ 控件去重：瓦片圆角、日期头降级、侧边栏导航圆角/清理卡中性/底部一行、相册总览空状态压成一行、搜索框降一档；回忆条移出图库、日期布局可切（紧凑/标准，默认紧凑）、排序只在筛选里、媒体类型只在筛选里 |
+| 1.6.0.35 | 点按尺寸收口：胶囊标签 28→34px、人脸面板组头（折叠/添加名字/全选/确认）、任务页链接与 ⋮、图库目录页按钮、复制链接 24px、侧边栏底部 28px；1.6.0.34 记的分享页 587px 溢出复现不出（判为加载瞬时值） |
+| 1.6.0.36 | 重复项审阅：卡片一键「不是重复」+ 多选批量忽略 + 数量徽章说明类型 |
+| 1.6.0.37 | 重复项收尾：检测写入相似度分数、卡片显示百分比、「去重所选」批量保留最清晰一张（带确认）、被弃照片的评分/说明/标签合并到保留项 |
+| 1.6.0.38 | 视频播放测量（只量不改）：4K HEVC 首帧 1.55s、整片 6× 实时；NVENC 比 CPU 慢 8%；转码缓存已存在 → 阶段 B 改为「转码可见性」而非硬件加速 |
+| 1.6.0.39 | 转码可见性：设置页「视频播放」卡片（缓存已用/上限/条数/剩余空间/在转码数）+「清空缓存」（确认、只删副本）+ 后端 GET/DELETE /api/video/transcode-cache/ |
+| 1.6.0.40 | 阶段 B 收口：「始终转码」从实验性选项移到「视频播放」卡片，删除空的实验性卡片 |
+| 1.6.0.41 | 完整性报告：整理页第三个标签页（缺文件/缺缩略图/未读视频/缺详情 + 最新 50 张清单），后端 GET /api/integrity/ |
+| 1.6.0.42 | PWA：可安装（manifest maskable/iOS meta + sw.js 不缓存应用）、系统分享上传（share_target → /share-target 走现有上传队列）；修复 SPA 回退把 sw.js/icons 当 HTML 的 bug |
+| 1.6.0.43 | 搜索「最近的搜索」（本机 8 条、去重、移除/清除）；旋转与人物合并确认上游已有，裁剪不做；已实装 |
+| 实装 | 2026-11-28 22:21 | 运行实例 1.6.0.30 → 1.6.0.42：备份 db+程序、停任务、替换、预建边车链接、启动；照片/视频/人脸数一致，0228+0229 迁移完成，LAN 与 PWA 资源正常 |
+
+### 1.6.0.25 明细（2026-11-26）
+
+**筛选关闭**（用户原话「现在筛选你不再次点击他不会关闭」）——根因不是「点外面没实现」，而是
+**受控 Popover 只传了 `onClose` 没传 `onChange`**：Mantine 9 里 `opened` 一旦传入就是受控，
+点外部/Esc 只走 `onChange`，`onClose` 只在 `opened` 真的变化后才触发，于是永远关不掉，只能再点按钮
+（按钮自己 `toggle` 才改状态）。修的四处：
+
+- `HeaderActionsMenu`（页头 ⋯ 的「视图选项」弹窗，用户最可能点的那个）与 `UserAlbumCard`
+  （相册卡片的「共享给」弹窗）补上 `onChange`。
+- 时间线筛选本身改为受控：媒体类型/排序选中后自动关闭（视图当场变了），开关类保持打开便于连调；
+  同时补了 `TimelineFilterPopover.test.tsx` 的「点面板外关闭」「再点按钮关闭」用例（此前没有任何
+  用例覆盖关闭行为，这也是 bug 能活下来的原因）。
+
+**排序并入筛选**（用户原话「大文件我不觉得应该是一个单独的页面而是筛选中的功能」）：
+
+- 时间线筛选顶部新增「排序」：日期（默认）/ 文件大小 / 时长，非日期时再给方向（最大/最小、最长/最短）。
+  排序**不属于保存的默认筛选**（只进 URL `?sort=&desc=`），所以「保存为默认」不会把库锁在排序视图里。
+- 选大小/时长后，主图库不再按天分组，而是**整库一个平铺网格**：缩略图、灯箱连看、多选→移入回收站，
+  与时间线同一套筛选（媒体类型、隐藏截图/文档、只看收藏）和同一套选择/删除流程。
+- 后端：旧 `/api/large-files/`（1.6.0.5）改名 `/api/library/ordered/` 并重写——照片集合直接取
+  `api.timeline.photos.own_view`（与 `/api/days/` 同一份条件），行里补上瓦片要画的字段（宽高比、
+  type、HDR、动画预览、poster）。不再有 `videos_only`（媒体类型过滤已经覆盖）。
+- 删除独立页面 `LargeFilesPage` 及其测试/样式、导航「大文件」入口、`largefiles.*` 与
+  `sidemenu.largefiles` 词条、前端 `largeFiles` 接口层；`/large-files` 路由保留为**重定向**到
+  `/?sort=size`，旧书签不 404。
+- 顺手修掉一个真 bug：时间线的照片集合没排除 `removed=True`（正在清理/墓碑）的照片，
+  `visible_photo_q` 一直排除；现在 `/api/days/` 与排序视图都不再列出。
+- 顺手去掉重复控件：主图库标题下的「时间线/仅照片/视频」胶囊行删除（标题下拉里本来就有这三个视图），
+  媒体类型只在筛选里出现一次。
+- 「每个文件多大」目前仍要点开灯箱看详情；瓦片上显示大小列为 P1 收尾项（见计划表）。
+
+**check 命令**：`api_photo_metadata`/`auth_user`/`api_album` 三个表名在真实库里不存在，所以 5 行只印出
+2 行。改为真实表名（`api_file`/`api_user`），相册按四张表求和（user/auto/thing/place），
+`test_check.py` 也改成建真实表名——旧测试自建 `auth_user`/`api_album`，属于「测试自证」。
+本机真实库实测：Photos 3207、Files 3267、Users 2、Albums 251、People 20。
+
+**私密空间页**：去掉与页头重复的第二个大标题，锁定按钮移到页头动作区。
+
+**工具链**：`scripts/typecheck.py` 从 8 个错误降到 **0**（`autostart.py` 的 winreg 在
+`platform = "linux"` 下不可见→改用 importlib 运行时取模块；`tray.py` 可空回调类型；`backfill_file_modified`
+的 `main_file` 空值保护），`mypy-baseline.txt` 仍为空；前端 `knip`、`prettier --check`、`eslint
+--max-warnings 0`、`tsc` 全绿（顺带清掉 2 处历史 knip 未用导出、1 个超宽行的格式化欠账）。
+
+**装机后又补的三处**（真实实例验证时发现）：
+
+- 手机筛选按钮补 `aria-expanded`（桌面 Popover 由 Mantine 自己给，手机我手写的 `ActionIcon` 没给；
+  顺手给搜索页的筛选按钮也补上）。
+- 「全选」的照片集合也补 `removed=False`（`api/photos/selection.py`）：与时间线/排序视图一致，
+  不会把正在清理的照片选进去。
+- 计数文案：筛选只留视频时，页头计数说「3,062 个视频」而不是「3,062 张照片」
+  （`PhotoListView` 新增 `countsVideos` 覆盖，时间线传 `filter.media === "videos"`）。
+
+**`check` 的另一个坑（不是代码错）**：`--data-dir` 必须写在子命令**前面**
+（`librephotos.exe --data-dir D:\librephotos\data check`）。写成 `check --data-dir ...` 时 argparse
+直接报 usage 并退出 2，上一轮「未捕获到输出」就是这个原因；本次已用装好的程序实测正确输出。
+`check` 报告里的破折号改成了 ASCII `-`，中文 Windows 控制台不再显示乱码。
+
+**构建环境**：本机用户名含中文，Nuitka 无法在 `C:\Users\<中文>\AppData\Local\Nuitka` 建缓存
+（`FATAL: failed to create cache directory`），链接器也会在中文 `%TEMP%` 下报 `LNK1104`。构建前必须设
+`NUITKA_CACHE_DIR=D:\librephotos\_source\.local-build\nuitka-cache` 和
+`TEMP/TMP=D:\librephotos\_source\.local-build\tmp`，否则两次失败都在这里。
+
+**验证（2026-11-26 装机实测）**：后端相关测试全过（排序接口 20、`check` 7、日期视图/私密空间/跨租户、
+基础设施守卫 109、托盘与迁移 267、全选 124），`typecheck` 0；前端 4683 项与各检查全绿；冒烟通过；
+Edge + Playwright 在真实实例上 18/18 通过（手机 390×844 触摸视口与桌面 1280×800 各一套，见
+发行说明的逐项结果），截图在 `.local-build\mobile-rig\shots\10..22`。装好的 `check` 输出：
+Photos 3207 / Files 3267 / Users 2 / Albums 251 / People 20 / 661 GB 余量。安装包 SHA256
+`44db3e40ebc9eab85ca6147dc13cc7205a929fca2f0c70ebd5e7f86061dd8107`。
+
+### 1.6.0.26 明细（2026-11-26 深夜）
+
+**方法**：Edge + Playwright，390×844 触摸视口与 1280×800 桌面、中文界面、明暗两种配色，逐页截图
+并度量三件事——横向溢出、可点控件里短边 <32px 的、控制台/页面错误。脚本 `.local-build\ui-audit.cjs`，
+截图与 `report.json` 在 `.local-build\ui-audit\`。页面：图库（含筛选抽屉、排序网格、灯箱）、收藏、
+视频、相册总览、事件相册、人物、事物、分享、设置、我的任务、图库目录、回收站、私密空间、个人资料、
+管理面板、搜索、人脸面板。**没有任何弹窗遮挡**（上一轮的截图被「帮助修复错误?」对话框盖住，这次用的是
+已答过的实例）。
+
+**修掉的**：
+
+- **手机底部栏 5 个入口 + 账户按钮**在 390px 下挤：改成 **3 个分区（图库/相册/分享）+ 账户**，
+  私密空间与回收站进账户抽屉（`MenuItem.phone` 标记 + `phoneNavigationItems` 过滤）；桌面侧边栏不变。
+- **我的任务**在手机上仍是 4 列表格，进度列被挤成「219毫 / 秒」两行：手机改为一行一任务
+  （类型 + 时间、进度 + 状态、右侧操作），桌面表格保留。
+- **侧边栏版本行在 `/api/imagetag/` 返回前显示「版本: dev」**——本地版不是 dev：加载中不显示该行，
+  加载完显示真实版本（「dev」只留给真的没有 tag 的开发运行）。
+- **点按目标**：页标题（视图菜单按钮）在手机上只有 28px 高 → ≥44px；回忆条「查看全部」20px → 44px。
+
+**确认没问题的**：所有页面横向溢出全 0px；明暗两套配色在这些页面没有对比度问题；手机灯箱（视频
+控件、返回、分享/详情/删除）布局正常；账户抽屉行高约 48px；滚到页尾时底部栏不遮挡内容。
+
+**仍未做（记入收尾/下一版）**：
+
+- Mantine `PasswordInput` 的显示/隐藏按钮 `aria-label` 仍是英文（"Toggle password visibility"），
+  只影响读屏；11 处调用需要一个统一的本地化封装。
+- 人脸面板的小控件（折叠 22×22、添加名字 18px 高、16×16 全选）与任务页底部的建议链接（19px 高）
+  仍偏小；这些页面用得少，放到收尾。
+- 相册总览的空状态（暂无相册/未找到人物）各占一大块，把「合集」推到首屏之外；属于上游结构，
+  要改需先定设计取舍。
+
+### 1.6.0.27 明细（2026-11-26 深夜，用户选 A 的重做）
+
+用户原话「私密空间你搞了个一坨屎就端上来了」。旧实现的三处根因，这次都动了：
+
+1. **每个瓦片整文件下载**：`useVaultItemUrl` 拿 blob 才能显示，一个视频就是整 GB 进内存。现在上传时
+   就生成一张 still（`api/vault/thumbnails.py`：视频用 `api.video.frames` 取 1 秒的帧，照片用库自己的
+   解码器缩到 512px，HEIC/RAW 都走同一条路），网格取 `/api/vault/items/<id>/thumb/`，每格几 KB。
+   读不出 still 的文件（坏文件、读不了的编码）留空位、网格显示占位图标，不影响上传成功。
+2. **`<img>`/`<video>` 带不了 `X-Vault-Token`**：新增 `api/vault/media.py`，服务端给每个条目签发
+   `file_url` / `thumb_url`（`django.core.signing`，绑定条目 id + 所有者 id + 用途，30 分钟过期）。
+   媒体视图接受「头部 grant」**或**「有效签名」；签名不能挪到别的条目/账号/另一种文件，删除永远需要
+   grant。于是视频用 Range 流式播放、可拖动进度条，不再整文件下载。
+   既有安全语义保留：另一个账号拿着所有者的 grant 请求媒体仍是 403（先判 grant 再查条目）。
+3. **半成品功能**：多选批量上传（逐个请求，完成提示「已上传 N 个文件」）、条目删除、相册删除
+   （确认后连磁盘文件与 still 一起删）、灯箱查看器（上一张/下一张/方向键/视频控件/读不出时的提示/
+   删除当前条目并停在下一条）、「全部」视图（跨相册）。手机：网格 2 列、查看器全屏、工具条换行。
+   界面仍明说「不是加密」（`vault.notEncryption`）。
+
+后端：新增 `/api/vault/items/`（全部）、`DELETE /api/vault/items/<id>/`、
+`DELETE /api/vault/albums/<id>/`、`GET /api/vault/items/<id>/thumb/`；上传改为**逐块写盘**（4 GB 视频
+不再先攒进内存）；`VaultItem` 的行负载加 `has_thumb`/`thumb_url`/`file_url`。私有空间的写路由此前
+没登记进上游的跨租户守卫（预存失败），这次按规矩加进了 `NOT_PHOTO_SCOPED` 并写明理由。
+
+前端：`VaultBrowser` 重写（全部/相册切换、多选上传、删除相册、网格）、新增 `VaultViewer`、
+`VaultItemTile` 改为画 still；删掉旧的 blob 方案（`useVaultItemUrl`、`fetchVaultItemBlob`）与
+`vault.open`/`vault.upload` 两个不再用的词条。
+
+验证：后端 `api.tests.vault` 36 项（新增 18：still 生成、签名取文件/取 still、签名不能跨用途/跨条目/
+跨账号/过期/篡改、Range、条目删除连带文件、相册删除连带文件、删除需要 grant、「全部」视图与分页、
+另一账号 403）；API 约定/URL/跨租户读取与写入 133 项；`typecheck` 0。前端 4693 项（新增 6 个查看器
+用例）、tsc/eslint/prettier/knip 全绿；`openapi.json` 已重生成。
+
+**仍未做（如实记账）**：
+- 相册与「全部」一次只取 200 条（`?page_size=200`，没有「加载更多」）：几千条的私密库会被截断。
+  需要按 `next` 翻页（`fetchAllPages`）或做无限滚动，下一版处理。
+- 私密空间仍是**访问控制不是加密**：拿到这台电脑或备份的人不受口令限制。
+- still 的生成在**上传请求里同步完成**：一个 4 GB 视频多等几秒；坏文件的提示只在服务端日志里。
+- **浏览器里的完整走一遍没做完**：临时实例上只确认到「设置口令 / 解锁」这一步（截图
+  `.local-build\vault-e2e\`），上传→网格→查看器→删除→删相册由后端 36 项与前端 6 项测试覆盖；
+  一次性实例首启的对话框几次挡住脚本，没再耗时间。真实浏览器验收留给用户或下一轮。
+
+1.6.0.8 的教训：在 DSH 工作区（`D:\librephotos`）根目录内构建或解压的文件会继承 Low 强制完整性标签（移除需管理员），从带标签的可执行文件启动的进程写不了任何中完整性目录（锁、数据库、日志全部 `[Errno 13]`）。**2026-11-26 目录整理后的现状**：D 盘只剩 `D:\librephotos` 一个项目文件夹（`_source` 源码、`app` 程序、`data` 数据、`发布`、`备份`、`_archive`）。其中 `app\`、`data\` 是从工作区外移入的，实测新建文件**不带**标签（`icacls` 无 Mandatory Label 行），因此可以解压新版本到 `app\librephotos`；**唯一禁止的是把程序解压到工作区根目录**（根目录仍带 Low 标签）。
+
+### 1.6.0.39 明细（2026-11-28，转码可见性）
+
+- 后端 `api/video/transcode_cache.py` 加 `stats()` 与 `clear()`：已完成的条目数/字节、上限、空闲保留、
+  卷剩余、并发上限、正在写入的 `.part` 数；清理只删已完成条目（`.part` 留给其 ffmpeg）。
+  `api/views/transcode_cache.py` + `api/serializers/transcode_cache.py`：`GET`/`DELETE
+  /api/video/transcode-cache/`（`path()` 路由）。`DELETE` 用 `responses={200: ...}`，
+  否则 DRF 默认 204 会让 schema 丢掉响应体。
+- 前端 `components/settings/VideoPlaybackCard.tsx`：进度条、已用/上限、条数、卷剩余、在转码数、
+  「清空缓存」（`ConfirmModal` 确认，`DisabledReason` 说明空缓存时不可点）；`sectionIds` 加
+  `settings-video`，Settings 页加卡片与导航项；`api_client/video/hooks.ts` + 包内
+  `TranscodeCacheStats`/`TranscodeCacheCleared` schema、endpoint、`transcodeCacheKeys`、契约映射。
+- 顺手修：1.6.0.37 的 `auto-resolve` 路由从 `re_path` 改 `path`（`test_url_patterns` 的规则）。
+- 实机发现并修：缓存目录尚未创建时 `free_bytes` 是 0，卡片会显示「该磁盘剩余 0」；改成取最近的已存在
+  父目录的卷空间，并加 1 项测试。
+
+**验证**：后端 7 项（空缓存、禁用、`.part` 保留、匿名 401、目录缺失时的剩余空间）；前端 4721 项
+（+3 卡片用例）；ruff/format/typecheck/tsc/eslint/prettier/knip 全绿；真实浏览器 6/6（卡片读数与 API
+一致、「已用」「清空缓存」「该磁盘剩余」都在、无控制台错误）；构建 + 冒烟通过。
+### 1.6.0.38 明细（2026-11-28，视频播放测量，无代码改动）
+
+按计划只测量、不改代码，产出 `发布\1.6.0.38\测量报告.md`。要点：
+
+- 现状比计划假设的完整：`playback.py`（canPlayType 判定）、`media.py`（边转边播）、
+  `transcode_cache.py`（10 GB / 2 GB 空闲 / LRU、nice 10、半核、1 并发）、`ffmpeg_budget.py`
+  （readrate 2 + 30 s burst）都已存在。
+- 首帧：4K HEVC 10-bit **1.55 s**（整片 2.00 s，6× 实时）、1080p HEVC 0.41 s、1080p H.264 0.33 s；
+  节流不影响首帧。
+- NVENC（RTX 3070，全显存管线）60 s 4K→720p **10.21 s**，CPU **9.41 s**：硬件加速**更慢且文件大 2.8 倍**，
+  原计划 1.6.0.40「硬件加速」取消。
+- 库构成：3207 张里 3200 个视频，绝大多数 `hevc/yuv420p10le`，「首播等 1.5 s、不可拖动」是常态。
+- 阶段 B 修正：1.6.0.39 转码可见性（播放器提示 + 设置页缓存状态）、1.6.0.40 缓存与转码管理
+  （清理、上限、把「始终转码」从实验性选项移出）。
+### 1.6.0.37 明细（2026-11-28，重复项收尾）
+
+- **相似度入库**：`detect_visual_duplicates` 把组内两两的平均汉明距离折算成 0–1 分写入
+  `Duplicate.similarity_score`（按 hash 实际位长做分母）；`create_or_merge` 合并时保留较高分。
+  实测：3065 张照片 / 367,676 对 → 46 组，全部带分数（96–100% 居多）。
+- **卡片百分比**：`DuplicateCard` 在分数非空时显示 `97%` 徽章（Tooltip 复用 `duplicates.similarpercent`）。
+- **批量「去重所选」**：新端点 `POST /api/duplicates/auto-resolve`（`AutoResolveRequest` /
+  `AutoResolveResponseSerializer`），每组用自己的 `auto_select_best_photo()` 保留、其余进回收站；
+  已处理/别人的组跳过并计入 `skipped`。前端选择栏加按钮 + `ConfirmModal` 确认，成功后提示
+  「已处理 N 组，M 张照片移入回收站」并清空选择。api-client 加 schema、endpoint、契约映射，
+  `openapi.json` 重生成。
+- **元数据合并**：`Duplicate.resolve` 在移入回收站前调用 `merge_metadata_into`：评分取较高值、
+  `user_caption` 仅在保留项没有时迁移、标签取并集并刷新标签计数；**只补空缺，不覆盖保留项**。
+- **两个 i18n 坑**：复数键（`_one/_other`）必须传 `count`，否则 i18next 只找裸键、页面显示原始 key
+  （1.6.0.37 实机验证时抓到的，已修）；`hooks.ts` 里 15 处 `invalidateQueries` 补了 `void`，
+  并 prune 掉失效的 eslint suppressions。
+
+**验证**：后端重复项 306 项（+4 相似度/合并）与批量端点 6 项通过，ruff/format/typecheck 全绿；
+前端 4718 项（+1 确认框用例），tsc/eslint/prettier/knip 全绿；真实库副本浏览器 8/8
+（相似度徽章 96/100/97%、选择 2 组、确认后才处理、待审核 44→42、toast 正确、无控制台错误）；
+构建 + 冒烟通过（SHA256 `0b0db4a3…`）。
+### 1.6.0.36 明细（2026-11-28，重复项审阅）
+
+起因：用户原话「重复项那我看着不重复你就没处理方式了吗」。用真实库副本查了数据：**51 组全是
+`visual_duplicate`，`similarity_score` 全 null**（检测没写分数），而「不是重复」只在弹窗里，一次一组。
+
+- **卡片一键**：`DuplicateCard` 的 ⋮ 菜单加「不是重复项」项（仅 pending，走 `onDismiss`），
+  不用打开 `DuplicateModal`。
+- **批量**：`DuplicatesPageContent` 的选择栏加「不是重复项」按钮，逐个 `dismissDuplicate`，
+  完成后 `notification.success("已把 N 组标记为不是重复")` 并清空选择；新增词条
+  `duplicates.dismissedMany_one/_other`（en + 中文覆盖层）。
+- **类型可见**：数量徽章加 Tooltip，悬停/读屏说明「完全副本 / 视觉重复项」。
+- 测试：`DuplicatesPageContent.test.tsx` 加 2 项（卡片菜单忽略、批量忽略并清空选择），
+  mock 里 `useDismissDuplicateMutation` 改为可断言。
+
+**验证**：真实库副本端到端 8/8（待审核 30→29 单组、8→1 批量；选择栏「已选择 8 项」；无控制台错误），
+截图 `ui-shots/d36-phone-*.png`；前端 4717 项 / 538 文件通过，tsc/eslint/prettier/knip 全绿；
+`vite build` + Nuitka + 冒烟通过（前台、边车链接预建）。纯前端，无迁移。
+### 1.6.0.35 明细（2026-11-28，点按尺寸）
+
+用户 1.6.0.26 之后一直没解决的账：人脸面板与任务页的小控件。这版按审计数据修到手能点准。
+
+- **胶囊标签页**（`common/Segmented.module.css` `.tabsTab`）28px → 34px：人脸面板的四个人脸状态标签
+  原来 28px 高；这是全站共用样式，其它用胶囊 tab 的页面一起变高。
+- **人脸面板组头**（`facedashboard/HeaderComponent.tsx` + `.module.css` + `faceGridRows.ts`）：
+  折叠/展开 22→34px；「添加名字」18→32px 高；全选复选框 16→24px；确认/恢复/⋮ 22→34px；
+  组头行高 24/32 → 36px，`TILE_CAPTION` 与 `SECTION_HEADER` 两个虚拟滚动常量同步改。
+  **Mantine 9 的 `md` 只有 28px**（`lg`=34px），第一轮改成 `md` 实测仍是 28px，所以统一用 `lg`。
+- **任务页**：行内任务名链接 19→33px（`py={7}`）；「操作」⋮ 22→34px；「移除已完成的任务」30→34px。
+- **图库目录页**：添加文件夹 26→34px；每行文件夹操作 22→34px；「查看统计」20→32px 可点区；
+  「立即运行」30→34px；「上次运行中 N 个失败」17→25px。
+- **设置页**：小节标题旁的复制链接 16→24px 点击区（`SectionNav.module.css`）。
+- **侧边栏底部**（桌面）：说明文档/支持 22→28px；版本按钮最小高度 24px。瓦片勾选框 22→24px。
+- **有意不改并说明**：设置页 20px 原生复选框/开关、个人资料 26px 密码显示按钮——Mantine 表单控件默认尺
+  寸，放大到 32px 会破坏同一表单里 30px 输入框的视觉对齐，且旁边文字标签本身可点，热区大于控件。
+- **1.6.0.34 记的 587px 溢出**：四个分享子页 × 明暗两套、多次复现均 `scrollWidth == 视口宽`，判为截图时
+  页面仍在加载的瞬时值；审计脚本保留这项测量。
+
+**验证**：前端 4715 项 / 538 文件通过，`tsc`/`eslint --max-warnings 0`/`prettier`/`knip` 全绿；手机 390×844
+触摸视口 + 桌面 1440×900、明暗两套实拍：人脸面板小控件 7→1（剩 24px 原生复选框）、任务页 15→0、
+图库目录页 5→0，0 横向溢出、无控制台错误；`vite build` + Nuitka + **冒烟通过**（前台跑，边车链接预建）。
+
+**新踩的环境地雷（已入交接 §4）**：`_source` 的 venv python 启动冒烟时，被启动的 exe 继承受限 ACE，
+在 `app\` 下 `os.link` 建边车硬链接报 `PermissionError(13, WinError 5)`，于是所有边车以 `librephotos.exe`
+名字运行、「进程名」检查失败。解法：先用 PowerShell（干净令牌）预建 8–9 个硬链接，或用 `app\` 外的干净
+python 跑冒烟。
+### 1.6.0.34 明细（2026-11-28，界面基准 + 控件去重）
+
+用户这一轮的原话是「UI 感觉用起来不怎么样」「按你自己的审美改」，改到一半又给了四条具体意见
+（回忆条、布局可切换、筛选与排序重复、媒体类型重复）。所以这一版 = 我自己的界面基准 + 用户那四条。
+**方法**：先用真实库的副本（3207 个照片和视频、143 天、中文界面）起临时实例，Edge + Playwright 在
+手机 390×844 与桌面 1440×900、明暗两套下逐页截图（52 页/状态），找出真正不协调的地方再改；改完用
+同一实例重拍对比。**没有碰 `D:\librephotos\data`，也没动用户的运行实例。**
+
+**观感（我自己的判断）**
+
+1. **瓦片圆角**：回忆卡片、相册封面都是圆角，只有图库瓦片是直角。瓦片 6px（手机）/ 8px（桌面），
+   并且单元格 `.pigTile` 也带同样的圆角 + `overflow: clip`——否则视频加载前那块
+   `--mantine-color-default-hover` 灰底的直角会从圆角外漏出来。
+2. **日期头降级**：三档字号的旧值是 14/15/18（手机）、15/16/22（桌面），最大档比页面 h1 还显眼；
+   现在 13/14/15 与 14/15/17，颜色降到 `gray-8`/`dark-1`，加 `font-variant-numeric: tabular-nums`。
+3. **侧边栏**：导航行 999px 胶囊 → `--mantine-radius-md`；清理卡从 `yellow-light` 底（读起来像告警）
+   改中性白/dark-6 卡、图标用主色；底部三行小字（版本/说明文档/支持我们）→ 一行 + 两个 `ActionIcon`
+   （中文 `aria-label` 与 tooltip）。
+4. **相册总览空状态**：`.emptyState` 是 `height: 100px` + 居中，两个空段就把「集合」推出手机首屏。
+   新增 `SectionEmpty`（一行 56px、左对齐、图标+标题+一行说明），`AlbumSection` 的滚动版空态、
+   `HubPeopleRow`、`albums/index.tsx` 三处都改用它。
+5. **搜索框底色**：`gray-2` 压在 `gray-0` 的壳上，像已经填了内容；改白（暗色不变 `dark-6`）。
+
+**用户那四条**
+
+6. **回忆条移出图库**：删 `MemoriesStrip`（组件、测试、CSS）与 `index.tsx` 的 `banner` 接线；回忆本身
+   保留——标题下拉里的「回忆」入口与 `/memories` 页面不动。顺带删掉只有它用的三个词条
+   （`memories.seeall/scrollback/scrollon`）。
+7. **日期布局可切**：`User.grid_layout`（`compact`/`standard`，迁移 `0229_user_grid_layout`，默认
+   `compact`）+ openapi + api-client 枚举 + 序列化字段 + 2 项后端测试；`computeLayoutGroups` 拆成
+   `layOutCompact`（旧行为，短日期并排）与 `layOutStandard`（一天一行），由 `Pig` 的 `gridLayout`
+   prop 选择；视图选项里新增「日期布局」。**默认紧凑**：先试过默认标准，宽屏上一天一两个竖屏视频
+   会空掉三分之二，截图留档 `ui-shots/std-desktop-light-timeline.png`，所以没改默认。
+8. **排序只有一个家**：删 `PhotoOrderSection`（视图选项里的「顺序」）；`TimelineFilterPopover` 的方向行
+   现在按日期时就是「最新在前/最早在前」，读写用户的 `photo_order`（`useSetPhotoOrderMutation` 改为自己
+   从 token 取用户 id，调用方只传 `order`）。按大小/时长时仍是它们自己的方向。
+9. **媒体类型只有一个家**：标题下拉里的「仅照片」「视频」两项删除（与筛选的媒体类型重复）；
+   `/photos`、`/videos` 路由保留（旧链接、可固定页面仍可用）。
+
+**验证**：前端 4715 项 / 538 文件通过，`tsc` 0、`eslint --max-warnings 0` 0、`prettier` 干净、`knip`
+干净；后端目标套件 47 项通过、`ruff check` 与 `ruff format --check` 干净（顺带修掉 3 个历史文件的空白
+漂移）、`typecheck` 0、死代码干净、`openapi.json` 已重生成；`vite build` + Nuitka 打包 + 冒烟通过；
+同一临时实例改前/改后截图两套（手机+桌面×明暗），0 横向溢出、无控制台错误。
+### 1.6.0.33 明细（2026-11-28）
+
+「手机看到一半的视频，回电脑上接着看」。用户定的两条边界决定了做法：**不自动跳**（只给提示，点了才
+跳过去）、**看完不自动删**（记录留着）。
+
+- 后端：`api/models/playback.py` 的 `PhotoPlayback`（owner+photo 唯一，position/duration/updated_at，
+  `finished`/`fraction` 属性）+ 迁移 `0228_photoplayback` + `api/serializers/playback.py` +
+  `PhotoPlaybackView`（GET 无记录回 0/null，PUT `update_or_create`）+ 路由
+  `api/photos/<uuid>/playback/`。`test_playback_api` 7 项（另一用户 404、负值 400、匿名 401）；
+  写路由登记进 `test_cross_tenant_writes.py` 的 `NOT_PHOTO_SCOPED`。
+- api-client：`schemas/playback.ts` + `fetchPhotoPlayback`/`savePhotoPlayback` + `photoKeys.playback`；
+  3 项 fixture 测试与 `contract-map.ts` 条目（PUT 走 `client.request(url, {method:"PUT"})`，ApiClient 没有 `put`）。
+- 前端：`api_client/playback/hooks.ts`（读一次、`staleTime: Infinity`、保存静默）、
+  `useVideoPlayback.ts`（5 秒节流上报；暂停/播完/卸载强制上报；**提示挂出期间不上报**，否则自动播放的
+  头几秒就会把要提示的位置覆盖掉；提示 8 秒后自动隐藏）、`PlaybackResumeNote.tsx`（复用
+  `VideoStartNote.module.css`，`role="status"`）、`VideoPlayer` 接 `photoId`，只有
+  `!embedded && !isPublic && isMainContent` 才接。词条 en + 中文覆盖层。
+- 验证：后端目标套件 111 项 OK；前端 4715 项 / 538 文件、tsc/eslint/prettier/knip 全绿；构建与冒烟通过；
+  浏览器端到端 **10/10**（一次性实例、预置 0:12/0:40，逐项：提示文字、提示未被遮挡、不自动跳、
+  GET 读回 12.0/40.0、点「从这里继续」到 12 秒、播放中 PUT 16.25、暂停 PUT 19.03、重开提示 0:19）。
+- **上一轮记的 2/5 是脚本的错**：首启对话框的 Modal 遮罩盖住视频，旧脚本用 Esc 关对话框，连带把灯箱
+  关了，提示随之消失。改法：点对话框自己的按钮/遮罩外，绝不按 Esc，并在提示存在的 8 秒窗口内断言。
+  产品代码没为它改一行。这条教训写进下文「验证方法」。
+- 未做：进度按「账号+视频」一份（同片双设备互相覆盖）；没有「最近观看」页；没有 SSE 遥控。
+- 遗留（下一版清理）：`ruff format --check` 报 3 个文件是纯空白漂移（`api/accounts/throttling.py`、
+  `api/tests/infra/test_api_naming.py`、`api/tests/infra/test_lan.py`），本版没动以免与已构建的 zip 不一致。
+
+### 1.6.0.32 明细（2026-11-27 凌晨，纯前端）
+
+两处 UI 碎项（1.6.0.26 记下的账）：
+
+- **窄瓦片不画被裁的标记**：手机上一行 justify 行会把瓦片挤到 36–48px，时长 `1:07:08` 比瓦片还宽，
+  被裁成 `:07:08`。`Tile.tsx` 给按钮加 `data-narrow`（`calcWidth < 64`），
+  `styles.module.css` 在窄瓦片上藏掉右上角；画面与播放图标保留。1.6.0.28 的大小徽标同理（紧凑写法）。
+- **密码框读屏名跟语言**：新增 `components/form/PasswordInput.tsx` 封装 Mantine 的 PasswordInput，
+  把 `visibilityToggleButtonProps` 的 `aria-label` 设成界面语言的「显示或隐藏密码」；登录、注册、
+  改密码、邮件设置、重置密码、私密空间解锁 6 处表单改用它（JSX 不变，只换 import）。
+- **自己踩的坑**：改英文词条时把 `numberofphotos_one` 那行替换掉了，导致「1 photo」变成「1 photos」；
+  被现有的 Folders 页测试当场抓住，已恢复。教训：改 `translation.json` 用插入而不是替换整行。
+- 验证：前端 4702 项（新增 2 项密码按钮读屏名，含运行中切语言）、tsc/eslint/prettier/knip 全绿；
+  窄瓦片规则装批次后用手机截图量一次（CSS 属性规则，单测不覆盖）。
+### 1.6.0.31 明细（2026-11-27 凌晨）
+
+「备份到另一位置」：1.6.0.29 的备份和数据库在同一块 D 盘，盘坏了等于没备份。这版：
+
+- `db_backup` 新增目标文件夹的读写（`data\backup_destination.txt`，一行路径）、`copy_to_destination`
+  （复制后比大小，再在目标里只留最近 `DB_BACKUP_KEEP` 份）；目标不存在时是 `BackupError` 的现成句子
+  （「那个文件夹不在，盘插上了吗？」）。
+- 新命令 `manage set_backup_destination <文件夹>` / `--clear`：文件夹必须已存在，避免打错字变成新目录。
+- 托盘「备份数据库」：本地成功后再复制；复制失败单独提示「已备份，但没能复制到另一位置」+ 原因，
+  本地备份仍然算成功（不会因为 U 盘没插就把整次备份报成失败）。
+- `check`：`Off-disk` 两行；设了目标却没有备份 → `MISSING` 且退出码 1。`run()` 的分支数超了 ruff 上限，
+  把备份报告抽成 `_report_backups()`（不为它加 noqa 或基线）。
+- 测试：后端 +7（记住/忘记目标、逐份复制并留 3 份、目标缺失报错、`check` 两行、MISSING 状态）；
+  infra 49 项、typecheck 0、ruff、dead-code 全绿。
+- 未做：没有定时自动备份；托盘那一下仍需人点；备份不含原图（原图在库盘上，另需方案）。
+
+### 1.6.0.30 明细（2026-11-27 凌晨）
+
+1.6.0.27 留了一个上限：相册与「全部」一次只读 200 条。这版：
+
+- api-client 的 `fetchAllPages` 增加 `headers` 选项（每一页都带上，不只是第一页）；私密空间的
+  三个列表（相册、一个相册的内容、「全部」）改用它，跟着服务端的 `next` 读全。
+- 前端不用改：hook 拿到的仍是一份完整数组，网格、查看器、删除都按整份列表算。
+- **顺手抓到一个真 bug**：临时实例里塞 205 条后，真实浏览器里缩略图与视频**全部加载失败**、
+  查看器显示「无法读取这个文件」。根因是 `VaultItemFileView`/`VaultItemThumbView` 写着
+  `IsAuthenticated`，而 `<img>`/`<video>` 带不了 `Authorization` 头——签名地址有效也会在鉴权层被 401。
+  1.6.0.27 的测试没抓到，是因为 APITestCase 的 `force_authenticate` 让测试请求始终「已登录」。
+  修法：两个媒体视图 `permission_classes = (AllowAny,)`，签名即授权；无签名仍要求登录+解锁
+  （未登录 401、没解锁 403），签名被篡改 403，**另一账号持地址也 403**；补 4 项「完全无凭证」测试。
+- 验证：api-client 3 项翻页测试（含每页带口令）、后端 vault + 约定 + 跨租户 114 项、前端 4700 项；
+  临时实例 205 条、用修正后构建的副本跑真实浏览器端到端 **10/10**：205 个瓦片、首屏 16 张缩略图解码、
+  第 205 个的缩略图真实、滚到底 181/205、查看器 1/205、下一张 2/205、删除后 204、无横向溢出。
+- 教训记下：**「测试全绿」不等于「浏览器能用」**——凡是靠 URL 而非请求头的鉴权，必须用不带凭证的
+  客户端或真实浏览器验证。
+- 另一个构建坑：**在 `_source` 里复制/解压出来的 `librephotos.exe` 带受限 ACE**
+  （`S-1-4-...:(W,D,DC)`），直接拿它跑真实数据目录会 `unable to open database file`，迁移到
+  `api.0001_squashed_0100` 就失败。验证必须用**装到 `app\` 下的副本**（或 `app\_verify-*`），
+  用完删掉；zip 本身没问题（解压到 `app\` 时继承干净 ACL）。
+
+### 1.6.0.29 明细（2026-11-27 凌晨）
+
+「备份一键化」：以前升级前要手工 PowerShell 复制数据库；现在托盘右键就有一项。没另写一套备份逻辑——
+`api/runtime/db_backup.py` 里本来就有 1.6.0.x 之前就有的「迁移前自动备份」（SQLite 在线备份 API、
+写完做 `PRAGMA integrity_check`、带一个 JSON 说明从哪来、只保留最近 N 份）。这一版把它接到菜单上：
+
+- `db_backup.local_backup_dir()`：一键备份写进**数据目录旁边的 `备份\`**（这台机器上的
+  `D:\librephotos\备份`，名字沿用用户已有的约定）；没有这个目录的安装退回数据库自己的
+  `db/backups`。`backup_database(..., directory=...)` 新增目标参数，迁移前的自动备份行为不变。
+- 托盘新增「备份数据库」（`tray.enable_backup`）：在独立线程里跑，读完整个库再发通知，
+  通知里是**备份文件的完整路径**；失败则是「备份失败」+ 原因（端口、权限、磁盘空间都是
+  `BackupError` 的现成句子）。中文文案进 `tray_text.MENU`。
+- `check` 新增两行：最近一次备份的时间与大小、备份文件路径；扫描 `备份\`（含旧的手工版本子目录）
+  与 `db\backups`，取最新的一份；一份都没有时不打印（首次安装不该被当成失败）。
+- `db_backup.newest_backup()` 供 `check` 与托盘共用（托盘据此在通知里给出刚写的那一份）。
+- 顺手修：`api/vault/storage.py` 里写死的 `".jpg"` 改用 `api.mime.JPEG_EXTENSION`
+  （`test_single_definitions` 的守卫，1.6.0.27 引入时漏了）。
+- 验证：`test_db_backup` 新增「目标目录优先」「数据目录旁优先」「两处找最新」「一份都没有」；
+  `test_check` 新增有/无备份两种；`test_tray_language` 补三条中文；infra + vault 98 项通过，
+  `typecheck` 0。装机后对真实库调用同一函数生成备份，并用 `check` 读到它（见发行说明）。
+
+### 1.6.0.28 明细（2026-11-27 凌晨，纯前端）
+
+清理大视频时，瓦片上只有时长没有大小，想看「这个是不是 16 GB」还得点开灯箱——1.6.0.25 的明细里
+把这条记成了 P1 收尾，这版补上：
+
+- 新增 `SizeOverlay`（`components/photolist/SizeOverlay.tsx`），画在瓦片**右下角**；排序视图里只有
+  自己的照片，右下角原本的「这是谁的」不会出现，所以不冲突。按天视图仍用 `BottomRightOverlay`，
+  行为不变。
+- `PhotoListView` 新增 `sizeBadge` 开关，主图库在排序时打开；`useLibraryOrderQuery` 的瓦片对象
+  多带一个 `size`（服务端本来就返回，只是以前没传进网格）。
+- **徽标用紧凑写法**（`compactFileSize`：`17G`、`2.8G`、`512k`，最多 4 个字符）：
+  reflow 后手机上有的瓦片只有 36px 宽，第一版写的「17.2 GB」被裁成「7 GB」——**一个错的数字比一个粗的
+  数字更糟**。读屏与悬停提示仍给完整本地化大小（「文件大小 17.2 GB」）；没测到大小的文件不画徽标。
+- 验证：前端 4696 项（新增 5：紧凑写法 3 项 + 路由只在排序视图开徽标 + 按天视图关闭）、
+  tsc/eslint/prettier/knip 全绿；装机后手机与桌面各截图，并用脚本量「徽标是否越出瓦片」
+  （修正前 40 个里 14 个越界，修正后见下）。无后端改动、无迁移。
+
+## GPU 基准（1.6.0.18 实测）
+
+机型：RTX 3070 8GB，驱动 610.60，Windows，ONNX Runtime 1.31.1。模型：`openclip_vitb32/visual.onnx`（扫描主负载，335 MB）。输入：真实图库的 100 张照片，224×224，ImageNet 归一化；每个 provider 独立进程、先暖机再计时。脚本与原始日志在 `.local-build\gpu_benchmark*.py`、`bench-results*.log`（未入库）。
+
+**单图（batch=1）每图耗时，越小越好：**
+
+| Provider | 耗时 | 相对 CPU |
+|---|---|---|
+| **CPU** | **27 ms** | 基准 |
+| CUDA（暖机后） | 3.9 ms | 快 7× |
+| CUDA（冷启动首次） | 708 ms | 慢 26×（模型编译一次性成本） |
+| WebGPU | 731 ms | 慢 27× |
+
+**批处理每图耗时（生产侧车 `IMAGE_BATCH_SIZE = 16`，最右列是真实负载）：**
+
+| batch | 1 | 4 | 8 | 16 | 32 |
+|---|---|---|---|---|---|
+| CPU | 30 ms | 25 ms | 21 ms | 20 ms | 20 ms |
+| CUDA | 3.9 ms | 2.6 ms | 2.1 ms | **101 ms** ⚠ | 94 ms ⚠ |
+| WebGPU | 737 ms | 258 ms | 251 ms | 249 ms | 199 ms |
+
+### 结论
+
+1. **WebGPU 在这台机器上全程比 CPU 慢 8–37 倍**（200–740 ms vs 20–30 ms）。当前发布包只带普通 `onnxruntime` + WebGPU 插件、不带 `onnxruntime-gpu`，所以 `DEFAULT_PROVIDERS = (CUDA, WebGPU, CPU)` 实际命中 WebGPU——**发布包的 ML 推理比纯 CPU 还慢一个数量级**，这是真实的性能回归。
+2. **CUDA 在 batch ≤ 8 时比 CPU 快 7–15 倍**（2–4 ms），但 8GB 卡在 batch = 16/32 出现退化（94–101 ms，比 batch=8 慢 50 倍、比 CPU 慢 5 倍；显存 6.5/8 GB，疑似回退/抖动）。生产侧车 `IMAGE_BATCH_SIZE = 16` 正好落在不稳定区，即使装了 onnxruntime-gpu 也不能无脑开。
+3. **1.6.0.19 落地决策**：默认 provider 改为 `CUDA → CPU`，WebGPU 退为通过 `ONNX_PROVIDERS` 显式 opt-in。这样装了 onnxruntime-gpu 的 NVIDIA 机器走 CUDA（快），其余机器走 CPU（27 ms，比当前 WebGPU 快一个数量级）；想试 WebGPU 的用户可自行设置环境变量。同时评估把 `IMAGE_BATCH_SIZE` 降到 8 以避开 8GB 卡的退化区（需验证质量与吞吐）。
+4. 本结论基于一台 8GB 卡；WebGPU 的 D3D12 后端在更高版本 ort 或 AMD/Intel 核显上表现可能不同。opt-in 默认是保守且可验证的选择，不锁死未来。
+
+每个版本都在 `D:\librephotos\发布\` 下带着 zip、SHA256 和发行说明；冒烟测试与针对功能的端到端脚本见 `.local-build\`（未入库）。构建中间文件的清理时机与保留清单见 `D:\librephotos\本地版本说明.md`。

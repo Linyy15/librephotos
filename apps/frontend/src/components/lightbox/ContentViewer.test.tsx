@@ -208,6 +208,36 @@ describe("escapeTargetsDialog", () => {
   });
 });
 
+describe("ContentViewer playback", () => {
+  it("opens videos paused, including after navigating to another video", async () => {
+    const { rerender } = await renderViewer({ type: "video" });
+    expect(stubs.media.at(-1)?.playing).toBe(false);
+    await rerender(NEXT_ITEM);
+    expect(stubs.media.at(-1)?.playing).toBe(false);
+  });
+
+  it("still plays videos in an explicitly started slideshow", async () => {
+    await renderViewer({ type: "video", startSlideshow: true });
+    expect(stubs.media.at(-1)?.playing).toBe(true);
+  });
+
+  it("routes Space to the video without interfering with controls or the page underneath", async () => {
+    await renderViewer({ type: "video" });
+    const commands = defined(stubs.commands.at(-1));
+    const toggle = vi.fn<() => void>();
+    const unsubscribe = commands.on("togglePlayback", toggle);
+    const dialog = defined(document.querySelector('[role="dialog"]'));
+    const button = defined(dialog.querySelector("button"));
+    const key = { code: "Space" };
+    expect((await press(" ", button, key)).defaultPrevented).toBe(false);
+    expect((await press(" ", document.body, key)).defaultPrevented).toBe(false);
+    expect((await press(" ", dialog, { ...key, repeat: true })).defaultPrevented).toBe(false);
+    expect((await press(" ", dialog, key)).defaultPrevented).toBe(true);
+    expect(toggle).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+});
+
 describe("ContentViewer backdrop", () => {
   // #2229: the grid used to show through a blurred, 80 % overlay around the photo
   it("hides the page behind an opaque black overlay, without a blur", async () => {

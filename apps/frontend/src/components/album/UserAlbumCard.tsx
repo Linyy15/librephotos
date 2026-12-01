@@ -36,12 +36,14 @@ type UserAlbumCardProps = {
 
 function SharedWith({ album }: Readonly<{ album: UserAlbumInfo }>) {
   const { t } = useTranslation();
-  const [opened, { toggle, close }] = useDisclosure(false);
+  const [opened, { open, toggle, close }] = useDisclosure(false);
 
   if (album.shared_to.length === 0) return null;
 
   return (
-    <Popover opened={opened} position="bottom" width={260} onClose={close}>
+    // onChange too: with `opened` the popover is controlled, so a click outside or Escape
+    // closes it through onChange, which onClose alone never delivers.
+    <Popover opened={opened} position="bottom" width={260} onChange={next => (next ? open() : close())}>
       <Popover.Target>
         <span
           className={classes.sharedIcon}

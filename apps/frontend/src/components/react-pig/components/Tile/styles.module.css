@@ -10,10 +10,24 @@
   /* Its own stacking level under the date headers, as motion's inline z-index gave it. */
   z-index: 0;
   will-change: transform, width, height, outline-color;
+  /* The cell carries the tile's fill (a video's neutral grey, a photo's dominant colour) while it
+     loads, so it needs the same corner as the photo inside it (1.6.0.34); the outline of an
+     expanded tile is painted by this element and is not clipped by its own overflow. */
+  overflow: clip;
+  border-radius: 6px;
+}
+
+@media (min-width: 36em) {
+  .pigTile {
+    border-radius: 8px;
+  }
 }
 
 .pigBtn {
-  /* overflow: hidden; */
+  /* The photo paints the whole cell: no square corners around a rounded photo, and no corner of the
+     cell's own colour showing through where a photo is rounded (1.6.0.34). */
+  overflow: hidden;
+  border-radius: 6px;
   position: absolute;
   left: 0;
   top: 0;
@@ -33,6 +47,14 @@
   -webkit-font-smoothing: inherit;
   -moz-osx-font-smoothing: inherit;
   -webkit-appearance: none;
+}
+
+/* A desktop tile is large enough for the larger step (Google Photos' 4px at its 2px gap, Immich's
+   8px); a phone's justified row can squeeze one to 36px, where 6px still reads as a rounded tile. */
+@media (min-width: 36em) {
+  .pigBtn {
+    border-radius: 8px;
+  }
 }
 
 /* Keyboard focus ring. The tile's images are positioned layers that paint over
@@ -120,8 +142,8 @@
   appearance: none;
   display: grid;
   place-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   margin: 8px;
   border: 2px solid var(--app-scrim-white-95);
   border-radius: 50%;
@@ -244,6 +266,12 @@
   top: 5px;
   right: 5px;
   display: flex;
+}
+
+/* A tile too narrow for its marks (1.6.0.32): a duration cut to ":07:08" is
+   worse than no duration at all, so the corner steps aside. */
+.pigBtn[data-narrow] .overlaysTopRight {
+  display: none;
 }
 
 .overlaysBottomLeft {

@@ -345,16 +345,16 @@ A tag you add in LibrePhotos is not written back into the image file yet. A tag 
 
 ## Removing Photos from Albums
 
-To remove photos from a User Album:
+<Since version="1.7.0" />
 
-1. Navigate to the User Album
-2. Select the photos you want to remove
-3. Click the **three-dot menu** (⋮)
-4. Under **Album actions**, click **"Remove photos"**
+1. Open the album and click **Select**, then click the photos or videos you want to remove. You can also tick the checkbox on a tile to start selecting.
+2. Click **Remove from album…** in the selection bar, then confirm **Remove from album**. The dialog names the album and tells you how many items will be removed.
 
-:::caution
-This only removes the photos from the album. The original photos remain in your library.
-:::
+The items leave this album only, along with any comments and likes on them in this album. The original files, your library, other albums, and the trash are unchanged. **Move to trash** is a separate action and is not needed here.
+
+The album owner can remove any item. Contributors can remove only items they added; viewers cannot remove items. Unlock a locked album before removing items.
+
+Up to 1.6.0, the owner used **Remove photos** under **Album actions** in the selection bar’s **⋮** menu.
 
 ## Locking user albums {#locking-user-albums-since-130}
 
@@ -362,6 +362,6 @@ This only removes the photos from the album. The original photos remain in your 
 
 In the user album list, open an album’s three-dot menu and choose **Lock album**; on the album's own page, the same item is in the **⋮** at the right of its header. A lock icon marks locked albums in the list, and a grey **Locked** badge follows the title on the album's page. Choose **Unlock album** from the same menus to allow changes again.
 
-Locking prevents adding photos to the album or removing photos from it. Locked albums are disabled in the add-to-album picker, and **Remove photos** is disabled in a locked album’s selection menu, saying that the album is locked and has to be unlocked first. The lock protects which photos are in the album, not the photos themselves: you can still favorite, hide, share, tag or delete them, rename the album, change its cover, and manage album sharing.
+Locking prevents adding photos to the album or removing photos from it. Locked albums are disabled in the add-to-album picker, and **Remove from album…** is disabled in a locked album’s selection bar, saying that the album is locked and has to be unlocked first. The lock protects which photos are in the album, not the photos themselves: you can still favorite, hide, share, tag or delete them, rename the album, change its cover, and manage album sharing.
 
 The API enforces the album membership lock. This does not protect the underlying photos from changes made elsewhere in your library or prevent deleting the album itself.

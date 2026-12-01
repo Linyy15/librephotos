@@ -4,6 +4,7 @@
   "demo_site": false,
   "demo_username": "",
   "demo_password": "",
+  "access_local_only": false,
   "skip_patterns": "",
   "heavyweight_process": 0,
   "map_api_provider": "nominatim",

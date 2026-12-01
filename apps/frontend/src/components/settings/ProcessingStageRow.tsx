@@ -20,7 +20,7 @@ function stageTitle(stage: KnownStage, t: TFunction): string {
 
 function JobListLink({ children, color }: Readonly<{ children: React.ReactNode; color?: string }>) {
   return (
-    <Anchor size="xs" c={color} renderRoot={props => <Link to="/jobs" {...props} />}>
+    <Anchor size="xs" c={color} py={4} renderRoot={props => <Link to="/jobs" {...props} />}>
       {children}
     </Anchor>
   );
@@ -158,7 +158,7 @@ function RowAction({ stage, busyReason, starting, onRun }: RowActionProps) {
   return (
     <DisabledReason reason={busyReason}>
       <Button
-        size="xs"
+        size="sm"
         variant="default"
         loading={starting}
         onClick={() => onRun(stage)}

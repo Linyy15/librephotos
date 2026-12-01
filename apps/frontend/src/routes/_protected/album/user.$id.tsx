@@ -76,6 +76,7 @@ function AlbumUserGallery() {
     <>
       {upload && <input {...upload.inputProps} data-testid="album-upload-input" />}
       <PhotoListView
+        key={albumID}
         title={album ? album.title : notFound ? t("myalbums") : t("loading")}
         additionalSubHeader={subHeader}
         collection={collection}
@@ -88,6 +89,7 @@ function AlbumUserGallery() {
         idx2hash={flatPhotos}
         isPublic={isPublic}
         albumID={albumID}
+        ownUserAlbum={ownAlbum === true}
         albumLocked={album?.locked ?? false}
         // A contributor selects to take out the photos they added (#464)
         contributor={album?.my_role === "contributor"}

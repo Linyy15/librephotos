@@ -116,11 +116,14 @@ describe("usePhotoOrder", () => {
 });
 
 describe("useSetPhotoOrderMutation", () => {
+  // The signed-in user is the one whose order is saved (1.6.0.34): the mutation
+  // reads the id from the token, so its caller passes only the order.
   async function setOrder(order: PhotoOrder) {
+    stubs.auth = { data: { access: { user_id: 7 } }, isPending: false };
     const queryClient = new QueryClient();
     queryClient.setQueryData(userKeys.selfDetail("7"), user("newest"));
     const { result } = await render(useSetPhotoOrderMutation, queryClient);
-    const pending = defined(result.current).mutateAsync({ userId: 7, order });
+    const pending = defined(result.current).mutateAsync({ order });
     return { queryClient, pending };
   }
 

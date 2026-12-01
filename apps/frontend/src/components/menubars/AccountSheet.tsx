@@ -5,7 +5,9 @@ import type { Icon } from "@tabler/icons-react";
 import {
   IconAdjustments,
   IconBook,
+  IconCloudUpload,
   IconListDetails,
+  IconLock,
   IconLogout,
   IconSettings,
   IconTrash,
@@ -47,9 +49,13 @@ export function AccountSheet({ opened, onClose, user, imports, onLogout }: Props
   };
   const rows: Row[] = [
     { icon: IconBook, label: t("topmenu.library"), onClick: go("/library") },
+    // 增量备份：从相册选照片，只传新的（1.6.0.55）。
+    { icon: IconCloudUpload, label: t("backup.title"), onClick: go("/upload/backup") },
     { icon: IconUser, label: t("topmenu.profile"), onClick: go("/profile") },
     { icon: IconSettings, label: t("topmenu.settings"), onClick: go("/settings") },
     { icon: IconListDetails, label: t("topmenu.jobs"), onClick: go("/jobs") },
+    // Rare destinations the phone's bottom bar leaves out (1.6.0.26).
+    { icon: IconLock, label: t("sidemenu.privatespace"), onClick: go("/vault") },
     { icon: IconTrash, label: t("photos.deleted"), onClick: go(TRASH_LINK) },
     ...(user?.is_superuser ? [{ icon: IconAdjustments, label: t("topmenu.adminarea"), onClick: go("/admin") }] : []),
   ];

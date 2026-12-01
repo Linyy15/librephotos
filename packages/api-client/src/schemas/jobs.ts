@@ -58,6 +58,13 @@ export const WorkerAvailabilityResponse = z.object({
   status: z.boolean(),
   queue_can_accept_job: z.boolean(),
   job_detail: JobDetail.nullish(),
+  /**
+   * Tasks queued and not taken by a worker yet. Optional: a server older than 1.6.0.12
+   * sends no depth, and the page then shows only whether the queue is busy.
+   */
+  queue_waiting: z.number().optional(),
+  /** How many of the tracked waiting tasks are of each job type (`JOB_TYPES`). */
+  queue_by_type: z.record(z.string(), z.number()).optional(),
 });
 export type WorkerAvailabilityResponse = z.infer<typeof WorkerAvailabilityResponse>;
 

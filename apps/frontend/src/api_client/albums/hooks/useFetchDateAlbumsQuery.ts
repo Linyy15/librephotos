@@ -123,6 +123,8 @@ export type AlbumDateListOptions = {
   // The main timeline's filter, already resolved against the user's saved
   // default (see components/photolist/timelineFilter.ts). Only "/" sets it.
   timelineFilter?: TimelineFilter;
+  // The video-length filter of the videos page, in seconds (1.6.0.73).
+  minVideoSeconds?: number;
   // A library shared with me (#2731): that owner's days instead of mine.
   library?: number;
   // My timeline with the libraries I show in it (#2731). Only "/" sets it.
@@ -142,6 +144,7 @@ function libraryKey(options: AlbumDateListOptions): string | undefined {
 export function dateAlbumRequestFilter(options: AlbumDateListOptions): DateAlbumFilter {
   return {
     ...buildDateAlbumFilter(options.photosetType, options.mediaType),
+    min_video_seconds: options.minVideoSeconds,
     ...(options.timelineFilter ? timelineFilterToBulkQuery(options.timelineFilter) : {}),
     person: options.person_id,
     username: options.username,

@@ -2,3 +2,16 @@
 .chevron {
   vertical-align: middle;
 }
+
+/* The title is the view menu's button: on a phone it needs a thumb's height,
+   not only the height of its text (1.6.0.26). */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 48em) {
+  .trigger {
+    min-height: 44px;
+  }
+}

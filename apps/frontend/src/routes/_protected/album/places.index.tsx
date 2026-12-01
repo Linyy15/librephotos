@@ -26,8 +26,11 @@ import { PageHeader } from "../../../components/PageHeader";
 import { AddPlaceButton } from "../../../components/places/AddPlaceButton";
 import { PlaceAlbumGrid } from "../../../components/places/PlaceAlbumGrid";
 import { boxAround } from "../../../components/places/placeGeometry";
+import { PlacesEmptyMapHint } from "../../../components/places/PlacesEmptyMapHint";
 import { PlacesMapSection } from "../../../components/places/PlacesMapSection";
 import { validatePlacesSearch } from "../../../components/places/placesSearch";
+import { PlacesYearProvider } from "../../../components/places/placesYear";
+import { PlacesYearSelect } from "../../../components/places/PlacesYearSelect";
 import { addPlaceBlocked, usePlaceEditor } from "../../../components/places/usePlaceEditor";
 import { YourPlacesRow } from "../../../components/places/YourPlacesRow";
 import { useAlbumListGridConfig } from "../../../hooks/useAlbumListGridConfig";
@@ -46,6 +49,7 @@ type Props = Readonly<{
 
 // One empty list while loading, so the sorted list is not recomputed on every render
 const NO_PLACES: PlaceAlbumList = [];
+const NO_YEARS: readonly number[] = [];
 const NO_USER_PLACES: UserPlace[] = [];
 
 // What the page reserves under the map (or its placeholder): its grip and the padding
@@ -67,14 +71,18 @@ function placesInView(albums: PlaceAlbumList | undefined, ids: readonly number[]
 function AlbumPlace({ height = 0 }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { edit } = Route.useSearch();
+  const { edit, year } = Route.useSearch();
   // The loader waits for the first answer only: on a background refetch the map
   // stays mounted and keeps the user's pan and zoom.
   const albumsQuery = useFetchPlacesAlbumsQuery();
   const { data: albums, isFetching: isFetchingAlbums, isLoading: isLoadingAlbums } = albumsQuery;
   const listFailure = useListFailure(albumsQuery);
   // The map shows photos where they were taken, and the grid the places with a photo in view (#343)
-  const { data: mapPoints, isFetching: isFetchingPoints, isLoading: isLoadingPoints } = useFetchPhotoMapPointsQuery();
+  const {
+    data: mapPoints,
+    isFetching: isFetchingPoints,
+    isLoading: isLoadingPoints,
+  } = useFetchPhotoMapPointsQuery(year);
   const userPlaces = useUserPlacesQuery().data ?? NO_USER_PLACES;
   const { mapStyle, mapsDisabled } = useMapStyle();
   const [storedHeight, setMapHeight] = useStoredState(
@@ -89,7 +97,7 @@ function AlbumPlace({ height = 0 }: Props) {
   const mapHeight = editor ? editorHeight : storedHeight;
   const placesMap = usePlacesMap(mapPoints, height + mapHeight, editor ? placeEditor.pick : undefined, editor?.radiusM);
   const { fitTo } = placesMap;
-  const { data: idsInView } = usePlaceAlbumsInBoundsQuery(mapStyle === null ? null : placesMap.bounds);
+  const { data: idsInView } = usePlaceAlbumsInBoundsQuery(mapStyle === null ? null : placesMap.bounds, year);
   const visibleAlbums = useMemo(() => placesInView(albums, idsInView), [albums, idsInView]);
   // In the order the user picked (#620); by default countries first, then the most photos
   const placeSort = useAlbumSort(PLACE_SORT, visibleAlbums ?? NO_PLACES);
@@ -128,6 +136,13 @@ function AlbumPlace({ height = 0 }: Props) {
         }
         actions={
           <Group gap={4} wrap="nowrap">
+            <PlacesYearSelect
+              years={mapPoints?.years ?? NO_YEARS}
+              year={year}
+              onChange={next =>
+                void navigate({ to: "/album/places", search: next === undefined ? {} : { year: next } })
+              }
+            />
             {hasPlaces && <AlbumSortMenu {...placeSort.menu} />}
             <AddPlaceButton blocked={blocked} onAdd={() => startEditing()} />
           </Group>
@@ -145,17 +160,22 @@ function AlbumPlace({ height = 0 }: Props) {
         />
       ) : (
         <>
+          <Box px={PAGE_GUTTER_PX} pb={4}>
+            <PlacesEmptyMapHint show={!mapsDisabled && (mapPoints?.photo_count ?? 0) === 0} />
+          </Box>
           {/* Inset like the header above it, rather than pulled into the menu's edge */}
           <Box px={PAGE_GUTTER_PX} pb={4}>
-            <PlacesMapSection
-              placesMap={placesMap}
-              mapStyle={mapStyle}
-              height={mapHeight}
-              onHeightChange={next => setMapHeight(() => next)}
-              userPlaces={userPlaces}
-              placeEditor={placeEditor}
-              onOpenPlace={place => void navigate({ to: "/album/places/mine/$id", params: { id: String(place.id) } })}
-            />
+            <PlacesYearProvider year={year}>
+              <PlacesMapSection
+                placesMap={placesMap}
+                mapStyle={mapStyle}
+                height={mapHeight}
+                onHeightChange={next => setMapHeight(() => next)}
+                userPlaces={userPlaces}
+                placeEditor={placeEditor}
+                onOpenPlace={place => void navigate({ to: "/album/places/mine/$id", params: { id: String(place.id) } })}
+              />
+            </PlacesYearProvider>
           </Box>
           {userPlaces.length > 0 && (
             <>

@@ -12,6 +12,7 @@ import { MissingPhotosLimitSetting } from "./ScanSettings";
 const SETTINGS: SiteSettings = {
   allow_registration: false,
   allow_upload: true,
+  access_local_only: false,
   skip_patterns: "",
   map_api_key: "",
   map_api_provider: "nominatim",

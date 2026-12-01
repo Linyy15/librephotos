@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
     data: {
       allow_registration: false,
       allow_upload: true,
+      access_local_only: false,
       skip_patterns: "@eaDir",
       map_api_key: "",
       map_api_provider: "nominatim",
@@ -52,6 +53,7 @@ vi.mock("./ScanSettings", () => ({
   CONTROL_SPAN: { base: 12, sm: 4 },
   SkipPatternsSetting: () => null,
   MissingPhotosLimitSetting: () => null,
+  SettingLabel: () => null,
 }));
 
 beforeAll(() => {

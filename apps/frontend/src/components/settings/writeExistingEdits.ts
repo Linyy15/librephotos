@@ -1,5 +1,6 @@
 import type { WriteTypeCount } from "@librephotos/api-client";
 import type { ParseKeys, TFunction } from "i18next";
+import { intlLocale } from "../../util/formatCount";
 
 // The types of "Write metadata to files" (api/metadata/library_write.py WRITE_TYPES), as a sentence
 // lists them and as the dialog names them. A type this app does not know yet is left out of both.
@@ -43,7 +44,7 @@ export function listWrittenTypes(counts: readonly WriteTypeCount[], t: TFunction
     return key && photos > 0 ? [t(key)] : [];
   });
   try {
-    return new Intl.ListFormat(language, { type: "conjunction" }).format(names);
+    return new Intl.ListFormat(intlLocale(language), { type: "conjunction" }).format(names);
   } catch {
     // An unknown language tag
     return new Intl.ListFormat("en", { type: "conjunction" }).format(names);

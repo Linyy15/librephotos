@@ -11,6 +11,7 @@ export type UpdateCheckStatusLine = { tone: UpdateCheckTone; text: string };
 /** Each state the server reports, with its tone and sentence. */
 const LINES = {
   off: { tone: "idle", key: "sitesettings.updatecheck_off" },
+  local: { tone: "idle", key: "sitesettings.updatecheck_local" },
   development: { tone: "idle", key: "sitesettings.updatecheck_development" },
   not_checked: { tone: "idle", key: "sitesettings.updatecheck_not_checked" },
   failed: { tone: "failed", key: "sitesettings.updatecheck_failed" },

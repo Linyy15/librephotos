@@ -258,3 +258,28 @@ export const debounce = <A extends unknown[]>(fn: (...args: A) => void, wait: nu
  */
 export const throttle = <A extends unknown[]>(fn: (...args: A) => void, wait: number): Cancellable<A> =>
   timed(fn, wait, true, wait);
+
+// ---------------------------------------------------------------------------------------------------
+// Objects
+
+/** A plain object, not an array and not a class instance. */
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * `sources` merged into a new object (lodash's `merge`): plain objects merge key by key, and
+ * anything else - an array, a string, a number - replaces what was there. Later sources win. The
+ * translation overlay needs it: one locale file is merged over another and both are plain objects
+ * of strings all the way down, which is the shape it returns.
+ */
+export function deepMerge(...sources: readonly object[]): Record<string, unknown> {
+  const merged: Record<string, unknown> = {};
+  for (const current of sources) {
+    if (!current) continue;
+    for (const [key, value] of Object.entries(current)) {
+      const existing = merged[key];
+      merged[key] = isPlainObject(existing) && isPlainObject(value) ? deepMerge(existing, value) : value;
+    }
+  }
+  return merged;
+}

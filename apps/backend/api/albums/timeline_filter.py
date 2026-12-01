@@ -42,7 +42,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from django.conf import settings
-from django.db.models import Q
+from django.db.models import FloatField, Q
+from django.db.models.functions import Cast
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import AnonymousUser
@@ -93,6 +94,10 @@ class TimelineFilter:
     #: ``True``: only archived photos (the Archive page); ``False``: none of
     #: them (the timeline); ``None``: archived or not.
     archived: bool | None = None
+    #: Videos at least this long, in seconds (1.6.0.73).
+    min_video_seconds: int | None = None
+    #: Photos and videos at least this tall, in pixels (1.6.0.73).
+    min_height: int | None = None
 
     def q(self, user: User | AnonymousUser, prefix: str = "") -> list[Q]:
         """Positive ``Q`` objects for this filter on ``<prefix>`` photo fields.
@@ -123,6 +128,21 @@ class TimelineFilter:
             filters.append(Q(**{f"{prefix}rating__gte": min_rating}))
         if self.archived is not None:
             filters.append(Q(**{f"{prefix}archived": self.archived}))
+        if self.min_video_seconds is not None:
+            from api.models import Photo  # the models import this module
+
+            # A photo has no duration, so this also narrows to videos.
+            filters.append(Q(**{f"{prefix}video": True}))
+            # video_length is text ("42.042"): annotated to a number first, because a
+            # plain __gte would compare strings and call 9 longer than 10.
+            long_enough = (
+                Photo.objects.annotate(seconds=Cast("video_length", FloatField()))
+                .filter(seconds__gte=self.min_video_seconds)
+                .values("pk")
+            )
+            filters.append(Q(**{f"{prefix}pk__in": long_enough}))
+        if self.min_height is not None:
+            filters.append(Q(**{f"{prefix}metadata__height__gte": self.min_height}))
         return filters
 
 
@@ -174,6 +194,21 @@ def _category_override(
     return None
 
 
+def _positive_int(value: object) -> int | None:
+    """``value`` as a whole number above zero, or None (1.6.0.73).
+
+    A filter out of range is ignored rather than refused: it comes from a URL, and the
+    page keeps working with the rest of the filter.
+    """
+    if isinstance(value, bool):
+        return None
+    try:
+        number = int(str(value).strip())
+    except TypeError, ValueError:
+        return None
+    return number if number > 0 else None
+
+
 def resolve_timeline_filter(
     user: User | AnonymousUser, params: Mapping[str, object]
 ) -> TimelineFilter:
@@ -191,12 +226,16 @@ def resolve_timeline_filter(
     screenshots = _category_override(params, "is_screenshot", "hide_screenshots")
     documents = _category_override(params, "is_document", "hide_documents")
     favorites = parse_tristate(params.get("favorite"))
+    seconds = _positive_int(params.get("min_video_seconds"))
+    height = _positive_int(params.get("min_height"))
     return TimelineFilter(
         media=base.media if media is None else media,
         screenshots=base.screenshots if screenshots is None else screenshots,
         documents=base.documents if documents is None else documents,
         favorites=base.favorites if favorites is None else favorites,
         archived=parse_tristate(params.get("archived")),
+        min_video_seconds=seconds,
+        min_height=height,
     )
 
 

@@ -99,7 +99,11 @@ def build_photo_queryset(
     if params.get("in_trashcan"):
         filters.append(Q(in_trashcan=True) & Q(removed=False))
     else:
-        filters.append(Q(in_trashcan=False))
+        # `removed` as well (1.6.0.25): a photo whose row is being purged is not
+        # in the library any more, so no list shows it and select-all must not
+        # reach it. `visible_photo_q` has always excluded it; this and the
+        # timeline's own conditions missed it.
+        filters.append(Q(in_trashcan=False) & Q(removed=False))
 
     # Camera, exposure, rating, dates, location, file type and people: the
     # structured search filters, read exactly as search reads them so a

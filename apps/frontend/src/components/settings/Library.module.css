@@ -3,4 +3,8 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  /* Tall enough to land a finger on (1.6.0.35): it was a bare 20px line of text. */
+  min-height: 32px;
+  padding-inline: 4px;
+  margin-inline: -4px;
 }

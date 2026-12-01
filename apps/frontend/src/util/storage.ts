@@ -28,6 +28,12 @@ export const STORAGE_KEYS = {
   photoSortSearch: "lp:photoSort.search.v1",
   photoSortVideos: "lp:photoSort.videos.v1",
   recentlyTaggedPeople: "lp:people.recentlyTagged.v1",
+  // The phone install hint was dismissed (1.6.0.53).
+  installHintDismissed: "lp:notices.installHint.v1",
+  // The library-health banner was closed (1.6.0.64).
+  libraryHealthDismissed: "lp:libraryHealth.dismissed.v1",
+  // The words the user searched last (1.6.0.43), newest first, at most 8.
+  recentSearches: "lp:search.recent.v1",
   // The pages the user pinned to the sidebar (components/menubars/pinnedDestinations.ts)
   sidebarPinned: "lp:sidebar.pinned.v1",
   // Whether the sidebar lists the recent albums

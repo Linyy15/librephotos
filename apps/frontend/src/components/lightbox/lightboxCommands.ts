@@ -18,6 +18,7 @@ type LightboxCommandArgs = {
   edit: [];
   /** Seconds to move the playhead; negative goes back. */
   seek: [seconds: number];
+  togglePlayback: [];
   /** Play from the moment a face appears (#2762); `name` is its person's, empty when unnamed. */
   seekTo: [seconds: number, name: string];
 };
@@ -42,6 +43,7 @@ export function createLightboxCommands(): LightboxCommands {
     delete: new Set(),
     edit: new Set(),
     seek: new Set(),
+    togglePlayback: new Set(),
     seekTo: new Set(),
   };
   return {

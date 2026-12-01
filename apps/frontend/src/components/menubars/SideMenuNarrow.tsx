@@ -1,15 +1,9 @@
-import { ActionIcon, Loader, Menu, Progress, Text, useComputedColorScheme, useMantineTheme } from "@mantine/core";
-import {
-  IconChevronRight as ChevronRight,
-  IconCloud as Cloud,
-  IconCopy as Copy,
-  IconHeart as Heart,
-} from "@tabler/icons-react";
+import { ActionIcon, Menu, Text, Tooltip, useComputedColorScheme, useMantineTheme } from "@mantine/core";
+import { IconChevronRight as ChevronRight, IconCopy as Copy, IconHeart as Heart, IconBook } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDuplicateStatsQuery } from "../../api_client/duplicates";
-import { useFetchStorageStatsQuery } from "../../api_client/server";
 import { useAuth } from "../../hooks/useAuth";
 import { useFormatLocale } from "../../hooks/useFormatLocale";
 import { useIsDesktopLayout } from "../../hooks/useIsDesktopLayout";
@@ -19,13 +13,13 @@ import { getNavigationItems, isNavItemActive } from "./navigation";
 import { activePinnedLink, usePinnedDestinations } from "./pinnedDestinations";
 import { SidebarExtras, useRecentAlbums, useShowRecentAlbums } from "./SidebarExtras";
 import classes from "./SideMenuNarrow.module.css";
+import { StorageCard } from "./StorageCard";
 import { VersionItem } from "./VersionItem";
 
 export function SideMenuNarrow(): React.JSX.Element {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [active, setActive] = useState("/");
-  const { data: storageStats, isLoading } = useFetchStorageStatsQuery();
   // The card is a nudge, not a live counter: the duplicate pages and their
   // mutations refresh these stats when it matters.
   const { data: duplicateStats } = useDuplicateStatsQuery({ staleTime: 5 * 60 * 1000 });
@@ -142,10 +136,6 @@ export function SideMenuNarrow(): React.JSX.Element {
   const pendingDuplicates = duplicateStats?.pending_duplicates ?? 0;
   const showCleanupCard = isAuthenticated && pendingDuplicates > 0 && !active.startsWith("/organizing");
 
-  const usedStoragePercent = storageStats?.total_storage
-    ? (storageStats.used_storage / storageStats.total_storage) * 100
-    : 0;
-
   // The icons are spans (as in the links above): the row is the control, so
   // they are neither tab stops nor buttons nested in the anchors. The labels
   // use the same Text as the links above so weight and alignment match.
@@ -191,42 +181,43 @@ export function SideMenuNarrow(): React.JSX.Element {
           </a>
         )}
         {/* Storage as a quiet card, like the storage meter at the bottom of Google Photos' and
-            Immich's navigation: the numbers are on the card, not in a tooltip. */}
-        <div className={classes.storage}>
-          <Text size="sm" fw={500} className={classes.storage_title}>
-            <Cloud size={18} stroke={1.75} aria-hidden />
-            {t("storage")}
-          </Text>
-          {isLoading && <Loader size="xs" />}
-          {!isLoading && storageStats && (
-            <>
-              <Progress
-                size="sm"
-                value={usedStoragePercent}
-                // Warn before the disk fills up and scans or uploads start failing.
-                color={usedStoragePercent >= 90 ? "red" : usedStoragePercent >= 75 ? "orange" : undefined}
-                aria-label={t("storage")}
-              />
-              <Text size="xs" c="dimmed">
-                {t("storagetooltip", {
-                  usedstorage: formatFileSize(storageStats.used_storage, locale),
-                  totalstorage: formatFileSize(storageStats.total_storage, locale),
-                })}
-              </Text>
-            </>
-          )}
-        </div>
-        {/* Version, docs and support as a quiet stack of small links, as Immich ends its sidebar
-            with a status line: secondary to the navigation above. */}
+            Immich's navigation: the numbers are on the card, not in a tooltip. One row per disk
+            the library lives on, the real capacity of the photo disk. */}
+        <StorageCard />
+        {/* Version, then docs and support as two icon buttons: one quiet line, as Immich ends its
+            sidebar with a status line (1.6.0.34). */}
         <div className={classes.footer_line}>
           <VersionItem />
-          <a href={DOCUMENTATION_LINK} target="_blank" rel="noreferrer" className={classes.footer_link}>
-            {t("docs")}
-          </a>
-          <a href={SUPPORT_LINK} target="_blank" rel="noreferrer" className={classes.footer_link}>
-            <Heart size={12} stroke={2} aria-hidden />
-            {t("supportus")}
-          </a>
+          <div className={classes.footer_actions}>
+            <Tooltip label={t("docs")}>
+              <ActionIcon
+                component="a"
+                href={DOCUMENTATION_LINK}
+                target="_blank"
+                rel="noreferrer"
+                variant="subtle"
+                color="gray"
+                size="md"
+                aria-label={t("docs")}
+              >
+                <IconBook size={16} stroke={1.75} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label={t("supportus")}>
+              <ActionIcon
+                component="a"
+                href={SUPPORT_LINK}
+                target="_blank"
+                rel="noreferrer"
+                variant="subtle"
+                color="gray"
+                size="md"
+                aria-label={t("supportus")}
+              >
+                <Heart size={16} stroke={2} />
+              </ActionIcon>
+            </Tooltip>
+          </div>
         </div>
       </div>
     </nav>

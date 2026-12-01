@@ -1,6 +1,7 @@
 import type { ParseKeys } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { intlLocale } from "../../util/formatCount";
 import { ConfirmModal } from "../modals/ConfirmModal";
 import type { DraftField } from "./unsavedDrafts";
 
@@ -15,7 +16,7 @@ const FIELD_NAME_KEYS: Record<DraftField, ParseKeys> = {
 /** The fields as the language lists things: "the date and caption". */
 function listDraftFields(names: string[], language: string): string {
   try {
-    return new Intl.ListFormat(language, { type: "conjunction" }).format(names);
+    return new Intl.ListFormat(intlLocale(language), { type: "conjunction" }).format(names);
   } catch {
     // An unknown language tag
     return new Intl.ListFormat("en", { type: "conjunction" }).format(names);

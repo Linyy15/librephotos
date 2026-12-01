@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
-    replaces = [("api", "0226_file_size")]
 
     dependencies = [
         ("api", "0250_vault"),

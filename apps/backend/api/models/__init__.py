@@ -33,6 +33,7 @@ from api.models.photo_ocr import PhotoOcr
 from api.models.photo_search import PhotoSearch
 from api.models.photo_share import PhotoShare
 from api.models.photo_stack import PhotoStack
+from api.models.playback import PhotoPlayback
 from api.models.sidecar_watch_lease import SidecarWatchLease
 from api.models.tag import Tag
 from api.models.task_queue import (
@@ -81,6 +82,7 @@ __all__ = [
     "PhotoEdit",
     "PhotoMetadata",
     "PhotoOcr",
+    "PhotoPlayback",
     "PhotoSearch",
     "PhotoShare",
     "PhotoStack",

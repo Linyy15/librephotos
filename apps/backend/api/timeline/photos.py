@@ -61,7 +61,11 @@ def _view_filters(user: User | AnonymousUser, params: Mapping[str, Any]) -> Q:
     if params["in_trashcan"]:
         q &= Q(in_trashcan=True, removed=False)
     else:
-        q &= Q(in_trashcan=False)
+        # `removed` (#1.6.0.25): a photo whose row is being purged is not in
+        # the library any more, so no day lists it. `visible_photo_q` has always
+        # said so; the timeline's own conditions missed it, and a removed photo
+        # whose trash flag had already cleared came back on the days.
+        q &= Q(in_trashcan=False, removed=False)
     if not params["show_all_stack_photos"]:
         q &= shown_in_stack_q()
     if params["folder"]:

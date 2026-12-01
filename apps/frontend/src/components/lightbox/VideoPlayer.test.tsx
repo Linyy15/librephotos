@@ -53,6 +53,13 @@ vi.mock("../../util/util", () => ({
   },
 }));
 
+// The player reports and offers a stored position (1.6.0.33); these tests are
+// about the element itself, so the endpoint layer is stubbed out.
+vi.mock("../../api_client/playback/hooks", () => ({
+  usePhotoPlaybackQuery: () => ({ data: undefined }),
+  useSavePhotoPlayback: () => ({ mutate: () => {} }),
+}));
+
 vi.mock("../../api_client/media", () => ({
   useMediaDiagnosticsQuery: (mediaHash: string | undefined, enabled: boolean) => {
     diagnosticsEnabled(mediaHash, enabled);

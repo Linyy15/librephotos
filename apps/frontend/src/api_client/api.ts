@@ -13,6 +13,7 @@ import { reportMutationError, reportWriteError } from "./mutationErrors";
 import { notifyParseError } from "./parseErrors";
 import { reportRequestFailure } from "./server/backendTrouble";
 import { dropStaleSession, expireSession } from "./session";
+import { translateServerMessage } from "./translateServerMessage";
 
 const PUBLIC_URL = import.meta.env.VITE_PUBLIC_URL || import.meta.env.PUBLIC_URL || "";
 
@@ -150,7 +151,11 @@ function toWebError(error: unknown, endpoint: string): unknown {
       const message = isPublicPage() ? "Not authenticated (public page)" : "Authentication failed";
       return new ApiError(message, 401, null, endpoint, body);
     }
-    return new ApiError(error.serverMessage ?? error.message, status, error.serverMessage, endpoint, body);
+    // Localize the server's English message for the Chinese build before it is
+    // shown in a toast or form error (translateServerMessage is a no-op elsewhere).
+    const message =
+      translateServerMessage(error.serverCode, error.serverMessage) ?? error.serverMessage ?? error.message;
+    return new ApiError(message, status, translateServerMessage(error.serverCode, error.serverMessage), endpoint, body);
   }
   // HTTP errors reach the caller as ApiError; only log what the server never
   // answered, like network failures.

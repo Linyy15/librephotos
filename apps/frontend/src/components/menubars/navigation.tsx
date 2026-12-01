@@ -1,6 +1,13 @@
 import type { MantineColor } from "@mantine/core";
 import type { Icon } from "@tabler/icons-react";
-import { IconAlbum as Album, IconPhoto as Photo, IconTrash as Trash, IconUsers as Users } from "@tabler/icons-react";
+import {
+  IconAlbum as Album,
+  IconArrowsShuffle as ArrowsShuffle,
+  IconLock as Lock,
+  IconPhoto as Photo,
+  IconTrash as Trash,
+  IconUsers as Users,
+} from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 
 type SubmenuItem = {
@@ -19,6 +26,13 @@ type MenuItem = {
   icon: Icon;
   color?: MantineColor;
   display?: boolean;
+  /**
+   * A tab of the phone's bottom bar (default true). Trash and the private
+   * space are rare destinations a phone reaches from the account sheet: the
+   * bar keeps the three sections people switch between, and what is left of
+   * its width is the account button (1.6.0.26).
+   */
+  phone?: boolean;
   submenu?: Array<Partial<SubmenuItem>>;
   /** Paths whose sub-pages also highlight this entry; defaults to [link]. */
   activePrefixes?: string[];
@@ -62,12 +76,33 @@ export function getNavigationItems(t: TFunction<"translation", undefined>, isAut
     // The face dashboard belongs to People, which is under Albums
     { label: t("sidemenu.albums"), link: "/album", icon: Album, activePrefixes: ["/album", "/faces"] },
     {
+      label: t("sidemenu.roam"),
+      link: "/roam",
+      icon: ArrowsShuffle,
+      color: "brand",
+      activePrefixes: ["/roam"],
+      phone: false,
+    },
+    {
       label: t("sidemenu.sharing"),
       link: "/sharing",
       display: isAuthenticated,
       icon: Users,
       color: "red",
     },
-    { label: t("photos.deleted"), link: TRASH_LINK, icon: Trash, color: "gray" },
+    { label: t("photos.deleted"), link: TRASH_LINK, icon: Trash, color: "gray", phone: false },
+    {
+      label: t("sidemenu.privatespace"),
+      link: "/vault",
+      display: isAuthenticated,
+      icon: Lock,
+      color: "brand",
+      phone: false,
+    },
   ];
+}
+
+/** The tabs of the phone's bottom bar: the sections, not the rare destinations. */
+export function phoneNavigationItems(items: Array<MenuItem>): Array<MenuItem> {
+  return items.filter(item => item.phone !== false);
 }

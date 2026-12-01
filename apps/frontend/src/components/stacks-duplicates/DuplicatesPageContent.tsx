@@ -5,28 +5,32 @@
  * Supports both exact copies (identical files) and visual duplicates (similar images).
  */
 import { DuplicateType, ReviewStatus, type User } from "@librephotos/api-client";
-import { Button, Group, Pagination, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Group, Pagination, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { IconCopy } from "@tabler/icons-react";
 import React, { useEffect, useState, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccessToken } from "../../api_client/auth";
 import {
+  useAutoResolveDuplicatesMutation,
   useDeleteDuplicateMutation,
   useDetectDuplicatesMutation,
+  useDismissDuplicateMutation,
   useDuplicatesQuery,
   useDuplicateStatsQuery,
 } from "../../api_client/duplicates";
 import { useFetchUserSelfDetailsQuery } from "../../api_client/user/hooks";
+import { notification } from "../../service/notifications";
 import { ListEmptyState } from "../common/ListEmptyState";
 import { PageLoader } from "../common/PageLoader";
-import { Panel } from "../common/surfaces/Panel";
 import { useListFailure } from "../common/useListFailure";
+import { ConfirmModal } from "../modals/ConfirmModal";
 import { DeleteDuplicatesModal } from "./DeleteDuplicatesModal";
 import { DetectDuplicatesMenu } from "./DetectDuplicatesMenu";
 import { DuplicateCard } from "./DuplicateCard";
 import { DuplicateModal } from "./DuplicateModal";
 import { ALL_STATUSES, DuplicatesFilters, type StatusOption } from "./DuplicatesFilters";
+import { DuplicatesSelectionBar } from "./DuplicatesSelectionBar";
 import { useStepBackFromMissingPage } from "./useStepBackFromMissingPage";
 
 type DetectOptions = React.ComponentProps<typeof DetectDuplicatesMenu>["detectOptions"];
@@ -114,6 +118,7 @@ export function DuplicatesPageContent() {
   useStepBackFromMissingPage(page, setPage, duplicatesError);
   const { mutate: detectDuplicates, isPending: isDetecting } = useDetectDuplicatesMutation();
   const { mutateAsync: deleteDuplicate } = useDeleteDuplicateMutation();
+  const { mutate: dismissDuplicate } = useDismissDuplicateMutation();
 
   const duplicates = duplicatesResponse?.results ?? [];
   const totalPages = duplicatesResponse?.num_pages ?? 1;
@@ -143,6 +148,44 @@ export function DuplicatesPageContent() {
     setSelectedDuplicateIds(prev => new Set([...prev].filter(id => !deleted.includes(id))));
     setDeleting(false);
     closeDeleteConfirm();
+  };
+
+  // "Not duplicates" on every selected group at once (1.6.0.36): 51 groups of
+  // visually-similar videos that are not duplicates at all were 51 dialogs before.
+  const dismissSelected = () => {
+    const ids = [...selectedDuplicateIds];
+    ids.forEach(id => dismissDuplicate(id));
+    notification.success(t("duplicates.dismissedMany", { count: ids.length }));
+    setSelectedDuplicateIds(new Set());
+  };
+
+  // "Resolve the selection": each group keeps the server's suggested photo and
+  // the rest go to the trash, which Revert can undo (1.6.0.37). It asks first:
+  // one click can trash hundreds of photos across a page of groups.
+  const { mutate: autoResolve, isPending: isAutoResolving } = useAutoResolveDuplicatesMutation();
+  const [autoResolveOpen, { open: openAutoResolve, close: closeAutoResolve }] = useDisclosure(false);
+  const [autoResolveIds, setAutoResolveIds] = useState<string[]>([]);
+
+  const askToAutoResolve = () => {
+    setAutoResolveIds([...selectedDuplicateIds]);
+    openAutoResolve();
+  };
+
+  const confirmAutoResolve = () => {
+    autoResolve(
+      { ids: autoResolveIds },
+      {
+        onSuccess: result => {
+          // count drives the plural form: without it i18next looks for the bare
+          // key and finds none of the _one/_other entries.
+          notification.success(
+            t("duplicates.autoResolved", { count: result.resolved, resolved: result.resolved, trashed: result.trashed })
+          );
+          setSelectedDuplicateIds(new Set());
+          closeAutoResolve();
+        },
+      }
+    );
   };
 
   // Reset page and selection when a filter changes: Select All and Delete
@@ -183,21 +226,13 @@ export function DuplicatesPageContent() {
     <Stack gap="lg">
       {/* Bulk Actions Toolbar */}
       {selectedDuplicateIds.size > 0 && (
-        <Panel p="md" bg="var(--mantine-primary-color-light)">
-          <Group justify="space-between">
-            <Text size="sm" fw={500}>
-              {t("duplicates.selectedCount", { count: selectedDuplicateIds.size })}
-            </Text>
-            <Group>
-              <Button variant="light" color="red" size="sm" onClick={() => askToDelete([...selectedDuplicateIds])}>
-                {t("duplicates.deleteSelected")}
-              </Button>
-              <Button variant="light" size="sm" onClick={() => setSelectedDuplicateIds(new Set())}>
-                {t("duplicates.clearSelection")}
-              </Button>
-            </Group>
-          </Group>
-        </Panel>
+        <DuplicatesSelectionBar
+          count={selectedDuplicateIds.size}
+          onAutoResolve={askToAutoResolve}
+          onDismiss={dismissSelected}
+          onDelete={() => askToDelete([...selectedDuplicateIds])}
+          onClear={() => setSelectedDuplicateIds(new Set())}
+        />
       )}
 
       {/* Filters and Action Buttons */}
@@ -234,6 +269,7 @@ export function DuplicatesPageContent() {
                 duplicate={duplicate}
                 onClick={() => setSelectedDuplicateId(duplicate.id)}
                 onDelete={() => askToDelete([duplicate.id])}
+                onDismiss={() => dismissDuplicate(duplicate.id)}
                 isSelected={selectedDuplicateIds.has(duplicate.id)}
                 onToggleSelect={() => {
                   const newSet = new Set(selectedDuplicateIds);
@@ -282,6 +318,16 @@ export function DuplicatesPageContent() {
         onClose={closeDeleteConfirm}
         onConfirm={() => void confirmDelete()}
         loading={deleting}
+      />
+
+      <ConfirmModal
+        opened={autoResolveOpen}
+        onClose={closeAutoResolve}
+        onConfirm={confirmAutoResolve}
+        title={t("duplicates.autoResolveTitle", { count: autoResolveIds.length })}
+        message={t("duplicates.autoResolveMessage")}
+        confirmLabel={t("duplicates.autoResolve")}
+        loading={isAutoResolving}
       />
     </Stack>
   );

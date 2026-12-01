@@ -15,6 +15,10 @@ const diagnosticsEnabled = vi.fn<(mediaHash: string | undefined, enabled: boolea
 vi.mock("../../api_client/auth/hooks", () => ({
   useAccessToken: () => ({ data: { access: { user_id: "1", name: "admin", is_admin: true } } }),
 }));
+vi.mock("../../api_client/playback/hooks", () => ({
+  usePhotoPlaybackQuery: () => ({ data: undefined }),
+  useSavePhotoPlayback: () => ({ mutate: () => {} }),
+}));
 vi.mock("../../util/util", () => ({
   copyToClipboard: () => {},
   copyText: () => Promise.resolve(true),

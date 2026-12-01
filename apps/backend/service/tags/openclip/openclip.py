@@ -103,7 +103,12 @@ QUERY_PROMPT = "a photo of {query}."
 TEXT_BATCH_SIZE = 64
 CHECKPOINT_PROMPTS = 256
 # Images per image-tower run when a request brings several (re-embedding).
-IMAGE_BATCH_SIZE = 16
+# 1.6.0.19: lowered 16 -> 8. The local GPU benchmark (LOCAL-WINDOWS-ROADMAP.md,
+# "GPU 基准") found an 8GB RTX 3070 degrades badly past batch 8 with the CUDA
+# EP (2 ms at batch 8 -> 101 ms at batch 16, a 50x regression); at batch 8 the
+# CPU cost is unchanged (21 vs 20 ms/image), so this keeps the CUDA path fast
+# without costing the default CPU path anything measurable.
+IMAGE_BATCH_SIZE = 8
 EMBEDDING_DIM = 512
 
 START_TOKEN = "<|startoftext|>"

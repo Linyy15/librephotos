@@ -17,6 +17,7 @@ librephotos/converters.py. The legacy re_path() routes accept both slash forms
 through /?$; api/tests/infra/test_url_patterns.py enforces the rule.
 """
 
+import mimetypes
 import os
 from typing import Any
 
@@ -53,6 +54,7 @@ from api.accounts.tokens import (
 from api.models import User
 from api.sharing.gallery import gallery_indexable
 from api.views import (
+    access,
     album_auto,
     album_collections,
     album_comments,
@@ -62,6 +64,8 @@ from api.views import (
     dataviz,
     date_rules,
     days,
+    db_backup,
+    disk_usage,
     duplicates,
     email_config,
     error_reports,
@@ -69,9 +73,12 @@ from api.views import (
     gallery,
     geocode,
     health,
+    integrity,
     jobs,
     legacy_date_albums,
     library_folders,
+    library_health,
+    library_order,
     library_shares,
     media,
     memories,
@@ -81,6 +88,7 @@ from api.views import (
     person_sharing,
     photo_dates,
     photo_edits,
+    photo_files,
     photo_locations,
     photo_metadata,
     photo_moves,
@@ -88,10 +96,12 @@ from api.views import (
     photo_rights,
     photos,
     places_map,
+    playback,
     processing_status,
     public_albums,
     public_photos,
     rewind,
+    roam,
     scan_triggers,
     search,
     server_info,
@@ -104,11 +114,13 @@ from api.views import (
     sync,
     tags,
     timezone,
+    transcode_cache,
     updates,
     upgrade_tasks,
     upload,
     user,
     user_places,
+    vault,
     zip_downloads,
 )
 from librephotos.converters import (
@@ -235,12 +247,20 @@ class FrontendView(TemplateView):
     """
 
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        # The frontend_build is at /code/frontend_build, but BASE_DIR is /code/librephotos
+        # So we need to go up one level from BASE_DIR
+        build_dir = os.path.normpath(
+            os.path.join(os.path.dirname(settings.BASE_DIR), "frontend_build")
+        )
+        # A real file in the build is served as itself (1.6.0.42): this route
+        # used to answer /sw.js and /icons/... with index.html, so the service
+        # worker arrived as text/html and could not register, and the home
+        # screen icon was the page's HTML instead of a picture.
+        served = _built_file(build_dir, request.path)
+        if served is not None:
+            return _served_file(served)
         try:
-            # The frontend_build is at /code/frontend_build, but BASE_DIR is /code/librephotos
-            # So we need to go up one level from BASE_DIR
-            frontend_path = os.path.join(
-                os.path.dirname(settings.BASE_DIR), "frontend_build", "index.html"
-            )
+            frontend_path = os.path.join(build_dir, "index.html")
             with open(frontend_path) as f:
                 response = HttpResponse(f.read(), content_type="text/html")
         except FileNotFoundError:
@@ -252,6 +272,35 @@ class FrontendView(TemplateView):
         if request.path in GALLERY_PAGES and not gallery_indexable():
             response["X-Robots-Tag"] = "noindex, nofollow"
         return response
+
+
+def _built_file(build_dir: str, path: str) -> str | None:
+    """The file in the frontend build that ``path`` names, or None.
+
+    A path that climbs out of the build dir, or names a directory rather than a
+    file, is not one: those fall through to index.html like any app route.
+    """
+    relative = path.lstrip("/")
+    if not relative:
+        return None
+    candidate = os.path.normpath(os.path.join(build_dir, relative))
+    if not candidate.startswith(build_dir + os.sep) or not os.path.isfile(candidate):
+        return None
+    return candidate
+
+
+def _served_file(path: str) -> HttpResponse:
+    """An asset from the build, with the type its extension says.
+
+    Streams nothing and caches nothing special: the hashed assets are handled by
+    staticfiles, and these few are small. The type matters: a JavaScript file
+    served as text/html is refused by the service worker registration.
+    """
+    content_type, _ = mimetypes.guess_type(path)
+    with open(path, "rb") as handle:
+        return HttpResponse(
+            handle.read(), content_type=content_type or "application/octet-stream"
+        )
 
 
 router = routers.DefaultRouter()
@@ -526,6 +575,24 @@ urlpatterns = [
         name="photos_reapply_date_rules",
     ),
     path(
+        "api/library-health/",
+        library_health.LibraryHealthView.as_view(),
+        name="library_health",
+    ),
+    path("api/photos/roam/", roam.PhotoRoamView.as_view(), name="photo_roam"),
+    path("api/access/", access.AccessView.as_view(), name="access"),
+    path("api/db-backup/", db_backup.DatabaseBackupView.as_view(), name="db_backup"),
+    path(
+        "api/db-backup/export/",
+        db_backup.DatabaseBackupExportView.as_view(),
+        name="db_backup_export",
+    ),
+    path(
+        "api/photos/rescan-metadata/",
+        scan_triggers.RescanLibraryMetadataView.as_view(),
+        name="photos_rescan_metadata",
+    ),
+    path(
         "api/photos/rescan/",
         scan_triggers.RescanPhotosView.as_view(),
         name="photos_rescan",
@@ -712,7 +779,41 @@ urlpatterns = [
         "api/library/processing-status/retry-unmatched-faces/",
         processing_status.RetryUnmatchedFacesView.as_view(),
     ),
+    path("api/library/disk-usage/", disk_usage.LibraryDiskUsageView.as_view()),
     path("api/deduplicate-faces/", scan_triggers.DeduplicateFacesView.as_view()),
+    # The library in one flat order (1.6.0.25): the timeline's photos by size,
+    # length or time, which the date-grouped lists cannot give.
+    path("api/library/ordered/", library_order.LibraryOrderView.as_view()),
+    # Your place in a video, shared by every device (1.6.0.33).
+    path(
+        "api/photos/<uuid:photo_id>/playback/",
+        playback.PhotoPlaybackView.as_view(),
+    ),
+    # The disk copy of converted videos (1.6.0.39): what it holds, and emptying it.
+    # What is missing from a library, for the Organizing page (1.6.0.41).
+    # The photo file, in the desktop file manager or player (1.6.0.51).
+    path("api/photos/<uuid:photo_id>/reveal/", photo_files.PhotoRevealView.as_view()),
+    path(
+        "api/photos/<uuid:photo_id>/open/",
+        photo_files.PhotoOpenExternallyView.as_view(),
+    ),
+    path("api/integrity/", integrity.IntegrityReportView.as_view()),
+    path(
+        "api/video/transcode-cache/",
+        transcode_cache.TranscodeCacheView.as_view(),
+    ),
+    # The private space: outside the library, gated by its own passphrase.
+    path("api/vault/status/", vault.VaultStatusView.as_view()),
+    path("api/vault/passphrase/", vault.VaultPassphraseView.as_view()),
+    path("api/vault/unlock/", vault.VaultUnlockView.as_view()),
+    path("api/vault/lock/", vault.VaultLockView.as_view()),
+    path("api/vault/albums/", vault.VaultAlbumView.as_view()),
+    path("api/vault/albums/<int:album_id>/", vault.VaultAlbumDeleteView.as_view()),
+    path("api/vault/albums/<int:album_id>/items/", vault.VaultAlbumItemsView.as_view()),
+    path("api/vault/items/", vault.VaultItemsView.as_view()),
+    path("api/vault/items/<int:item_id>/", vault.VaultItemDeleteView.as_view()),
+    path("api/vault/items/<int:item_id>/file/", vault.VaultItemFileView.as_view()),
+    path("api/vault/items/<int:item_id>/thumb/", vault.VaultItemThumbView.as_view()),
     path("api/check-file-contents/", scan_triggers.CheckFileContentsView.as_view()),
     path("api/parallel-workers/", parallel_workers.ParallelWorkersView.as_view()),
     path("api/updates/", updates.UpdateStatusView.as_view()),
@@ -754,6 +855,11 @@ urlpatterns = [
     re_path(r"^api/stacks/?$", stacks.PhotoStackListView.as_view()),
     # Duplicates - Storage cleanup (exact copies, visual duplicates)
     re_path(r"^api/duplicates/detect/?$", duplicates.DetectDuplicatesView.as_view()),
+    path("api/duplicates/preview/", duplicates.DuplicatePreviewView.as_view()),
+    path(
+        "api/duplicates/auto-resolve/",
+        duplicates.DuplicateAutoResolveView.as_view(),
+    ),
     re_path(r"^api/duplicates/stats/?$", duplicates.DuplicateStatsView.as_view()),
     re_path(
         rf"^api/duplicates/(?P<duplicate_id>{UUID_LIKE_REGEX})/resolve/?$",

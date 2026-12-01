@@ -1,4 +1,4 @@
-import { Anchor, Button, PasswordInput, Stack } from "@mantine/core";
+import { Anchor, Button, Stack } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React from "react";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useConfirmPasswordResetMutation } from "../api_client/auth";
 import { passwordResetError } from "../api_client/auth/passwordResetErrors";
 import { AuthCard } from "../components/auth/AuthCard";
+import { PasswordInput } from "../components/form/PasswordInput";
 import { notification } from "../service/notifications";
 import { makeNewPasswordSchema } from "./-passwordReset.schema";
 

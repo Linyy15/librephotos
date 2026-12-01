@@ -20,6 +20,11 @@ type TileProps<T extends ImageItem> = {
   bottomrightoverlay?: PigOverlay<T> | null;
 };
 
+// Below this width a tile cannot hold a duration badge ("1:07:08" needs about
+// 60px with its play glyph): a justified row with many landscape videos can get
+// this narrow, and a clipped time misleads. The image and play glyph say enough.
+const NARROW_TILE_WIDTH = 64;
+
 function TileComponent<T extends ImageItem>({
   item,
   containerWidth,
@@ -72,6 +77,10 @@ function TileComponent<T extends ImageItem>({
         className={`${styles.pigBtn} pig-btn`}
         onClick={event => handleClick(event, item)}
         aria-label={label}
+        // A justified row can leave a tile 36px wide, where a duration like
+        // "1:07:08" is wider than the tile and gets cut to ":07:08": a wrong
+        // time is worse than none, so the corner's marks step aside (1.6.0.32).
+        data-narrow={item.style.width < NARROW_TILE_WIDTH ? "true" : undefined}
       >
         <TileMedia
           item={item}

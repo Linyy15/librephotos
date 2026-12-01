@@ -128,11 +128,22 @@ class CrossTenantReadTest(TestCase):
             job_type=LongRunningJob.JOB_IMPORT_UPLOADS,
             sealed=False,
         )
+        # Each one's own scan directory: forward slashes, so the path is in
+        # the answer exactly as it is stored, backslashes and all escaped in
+        # JSON otherwise. The disk list carries the victim's root as a path.
+        self.v_scan = tempfile.mkdtemp(prefix="lp-xtenant-disk-").replace("\\", "/")
+        self.addCleanup(shutil.rmtree, self.v_scan, ignore_errors=True)
+        self.victim.scan_directory = self.v_scan
+        self.victim.save()
 
         # The attacker's own library, so each list has something to return.
         self.a_photo = create_test_photo(owner=self.attacker)
         create_test_tag(name="attacker-tag", owner=self.attacker)
         create_test_album_user(title="AttackerAlbum", owner=self.attacker)
+        self.a_scan = tempfile.mkdtemp(prefix="lp-xtenant-disk-").replace("\\", "/")
+        self.addCleanup(shutil.rmtree, self.a_scan, ignore_errors=True)
+        self.attacker.scan_directory = self.a_scan
+        self.attacker.save()
 
         self.victim_markers = {
             *(str(p.pk) for p in self.v_photos),
@@ -154,6 +165,7 @@ class CrossTenantReadTest(TestCase):
             str(self.v_dup.pk),
             self.v_job.job_id,
             self.v_import.job_id,
+            self.v_scan,
         }
 
     def client_for(self, user):
@@ -275,6 +287,7 @@ class CrossTenantReadTest(TestCase):
             ("/api/jobs/", v.v_job.job_id),
             ("/api/upload/status/", v.v_import.job_id),
             ("/api/library/processing-status/", v.v_job.job_id),
+            ("/api/library/disk-usage/", v.v_scan),
             (f"/api/jobs/{v.v_job.pk}/", v.v_job.job_id),
             (f"/api/photos/download?job_id={v.v_job.job_id}", None),
             ("/api/memories/?fallback=true&window=30", v.v_photo.image_hash),

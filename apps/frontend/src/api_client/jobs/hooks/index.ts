@@ -13,6 +13,7 @@ export * from "./useJobsQuery";
 export * from "./useDeduplicateFacesMutation";
 export * from "./useLookUpPlacesMutation";
 export * from "./useRegenerateEventTitlesMutation";
+export * from "./useRescanLibraryMetadataMutation";
 export * from "./useRescanPhotosMutation";
 export * from "./useRemoveJobsMutation";
 export * from "./useRescanSelectedPhotosMutation";

@@ -19,13 +19,32 @@ const groups = [
 let container: HTMLDivElement | null = null;
 let root: ReturnType<typeof createRoot> | null = null;
 
-function renderPig(props: { textAlignment: "left" | "right"; headerSize: "large" | "normal" | "small" }) {
+function renderPig(props: {
+  textAlignment?: "left" | "right";
+  headerSize?: "large" | "normal" | "small";
+  gridLayout?: "standard" | "compact";
+}) {
   act(() => {
     defined(root).render(
-      <Pig imageData={groups} groupByDate getUrl={(imageHash: string) => `/media/${imageHash}`} {...props} />
+      <Pig
+        imageData={groups}
+        groupByDate
+        getUrl={(imageHash: string) => `/media/${imageHash}`}
+        textAlignment="left"
+        headerSize="normal"
+        {...props}
+      />
     );
   });
   return defined(defined(container).querySelector(".pig-header"));
+}
+
+/** Where each day's header sits: the positioner's `left` and `top` inline styles. */
+function dayPlaces(): Array<{ left: string; top: string }> {
+  return Array.from(defined(container).querySelectorAll(".pig-header")).map(header => {
+    const positioner = defined(header.parentElement);
+    return { left: positioner.style.left, top: positioner.style.top };
+  });
 }
 
 beforeAll(() => {
@@ -151,6 +170,54 @@ describe("react-pig date headers", () => {
     const before = renderPig({ textAlignment: "left", headerSize: "large" }).className;
     const resized = renderPig({ textAlignment: "left", headerSize: "small" }).className;
     expect(resized).not.toBe(before);
+  });
+});
+
+describe("react-pig day layout (1.6.0.34)", () => {
+  // Two short days, one photo each: both fit one line of the 1000px container in compact.
+  const days = [
+    { date: "2024-04-03", location: null, items: [{ id: "a", image_hash: "hash-a", aspectRatio: 1.5 }] },
+    { date: "2024-04-02", location: null, items: [{ id: "b", image_hash: "hash-b", aspectRatio: 1.5 }] },
+  ];
+
+  function mountDays() {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    return (gridLayout: "standard" | "compact") =>
+      act(() => {
+        defined(root).render(
+          <Pig imageData={days} groupByDate gridLayout={gridLayout} getUrl={(hash: string) => `/media/${hash}`} />
+        );
+      });
+  }
+
+  it("puts every day on its own line in the standard layout", () => {
+    const render = mountDays();
+    render("standard");
+    const places = dayPlaces();
+    expect(places).toHaveLength(2);
+    expect(defined(places[0])).toMatchObject({ left: "0px" });
+    expect(defined(places[1])).toMatchObject({ left: "0px" });
+    expect(defined(places[0]).top).not.toBe(defined(places[1]).top);
+  });
+
+  it("lets short days share one line in the compact layout", () => {
+    const render = mountDays();
+    render("compact");
+    const places = dayPlaces();
+    expect(places).toHaveLength(2);
+    expect(defined(places[0])).toMatchObject({ top: "0px" });
+    expect(defined(places[1])).toMatchObject({ top: "0px" });
+    expect(defined(places[1]).left).not.toBe("0px");
+  });
+
+  it("relays the days out when the layout setting changes on a mounted grid", () => {
+    const render = mountDays();
+    render("standard");
+    expect(defined(dayPlaces()[1])).toMatchObject({ left: "0px" });
+    render("compact");
+    expect(defined(dayPlaces()[1]).left).not.toBe("0px");
   });
 });
 

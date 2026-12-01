@@ -15,6 +15,11 @@ import { DefaultHeader } from "./DefaultHeader";
 const route = vi.hoisted(() => ({ pathname: "/", isAdmin: false, scanDirectory: "/data" }));
 
 vi.mock("@tanstack/react-router", () => ({
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
+    <a href={to} aria-current={route.pathname === to ? "page" : undefined}>
+      {children}
+    </a>
+  ),
   useNavigate: () => () => {},
   useRouter: () => ({ state: { location: { pathname: route.pathname } } }),
 }));
@@ -136,6 +141,24 @@ describe("DefaultHeader counter", () => {
 });
 
 describe("DefaultHeader view switcher", () => {
+  it.each(["/", "/photos", "/videos"])(
+    "keeps the ways back to the timeline in the title's dropdown on %s, not in a second row (1.6.0.25, 1.6.0.34)",
+    async path => {
+      route.pathname = path;
+      const el = await render({ loading: true });
+      // No pills under the title: the Filter's media type is the one media control here.
+      expect(el.querySelector('nav[aria-label="Media type"]')).toBeNull();
+
+      await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
+      const labels = [...document.querySelectorAll('[role="menuitem"]')].map(item => item.textContent);
+      expect(labels).toEqual(expect.arrayContaining(["Timeline"]));
+      // 1.6.0.34: "Photos only" and "Videos" left the dropdown, since the
+      // Filter's media type is the same view reached one other way.
+      expect(labels).not.toContain("Photos only");
+      expect(labels).not.toContain("Videos");
+    }
+  );
+
   it("opens from a button inside the heading, so the keyboard can reach it", async () => {
     const el = await render({});
     const heading = defined(el.querySelector("h1"));
@@ -149,6 +172,7 @@ describe("DefaultHeader view switcher", () => {
   it("lists Not in an album right after Without Location and marks it on /noalbum", async () => {
     route.pathname = "/noalbum";
     const el = await render({ title: "Photos not in an album" });
+    expect(el.querySelector('nav[aria-label="Media type"]')).toBeNull();
     await act(async () => defined(el.querySelector<HTMLButtonElement>("h1 button")).click());
 
     const items = [...document.querySelectorAll('[role="menuitem"]')];

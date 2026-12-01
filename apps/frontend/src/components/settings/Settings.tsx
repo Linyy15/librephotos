@@ -1,8 +1,8 @@
 import { userKeys, type User } from "@librephotos/api-client";
-import { Stack } from "@mantine/core";
+import { Stack, Title } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useAccessToken } from "../../api_client/auth";
 import { useApplyDateRules } from "../../api_client/jobs/hooks";
 import { useFetchUserSelfDetailsQuery } from "../../api_client/user/hooks";
@@ -13,7 +13,6 @@ import { CaptionContextCard } from "./CaptionContextCard";
 import { ConfigBurstDetection } from "./ConfigBurstDetection";
 import { ConfigDateTime } from "./ConfigDateTime";
 import { DuplicateDetectionCard } from "./DuplicateDetectionCard";
-import { ExperimentalOptionsCard } from "./ExperimentalOptionsCard";
 import { FaceOptionsCard } from "./FaceOptionsCard";
 import { InterfaceCard } from "./InterfaceCard";
 import { MetadataOptionsCard } from "./MetadataOptionsCard";
@@ -25,9 +24,10 @@ import { ScanOptionsCard } from "./ScanOptionsCard";
 import { SETTINGS_SECTIONS } from "./sectionIds";
 import { SectionNav } from "./SectionNav";
 import { SettingsCard } from "./SettingsCard";
-import { SettingsSection } from "./SettingsSection";
+import { SectionLink, SettingsSection } from "./SettingsSection";
 import { UserSharingCard } from "./UserSharingCard";
 import { useUserSettingsDraft } from "./useUserSettingsDraft";
+import { VideoPlaybackCard } from "./VideoPlaybackCard";
 
 export function Settings() {
   const { data: auth } = useAccessToken();
@@ -59,11 +59,11 @@ export function Settings() {
     { id: SETTINGS_SECTIONS.faces, label: t("settings.face_options") },
     { id: SETTINGS_SECTIONS.datetime, label: t("settings.configdatetime") },
     { id: SETTINGS_SECTIONS.burst, label: t("settings.burst.title") },
-    { id: SETTINGS_SECTIONS.experimental, label: t("settings.experimentaloptions") },
     { id: SETTINGS_SECTIONS.captions, label: t("settings.captioncontext") },
     { id: SETTINGS_SECTIONS.sharing, label: t("sidemenu.sharing") },
     { id: SETTINGS_SECTIONS.interface, label: t("settings.interface") },
     { id: SETTINGS_SECTIONS.duplicates, label: t("settings.duplicatedetection") },
+    { id: SETTINGS_SECTIONS.video, label: t("settings.videoplayback") },
   ];
 
   return (
@@ -101,9 +101,6 @@ export function Settings() {
               />
             </SettingsCard>
           </SettingsSection>
-          <SettingsSection id={SETTINGS_SECTIONS.experimental}>
-            <ExperimentalOptionsCard {...cardProps} />
-          </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.captions}>
             <CaptionContextCard {...cardProps} />
           </SettingsSection>
@@ -117,6 +114,15 @@ export function Settings() {
           </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.duplicates}>
             <DuplicateDetectionCard {...cardProps} />
+          </SettingsSection>
+          <SettingsSection id={SETTINGS_SECTIONS.video}>
+            <SettingsCard>
+              <Title order={4} mb={16}>
+                <Trans i18nKey="settings.videoplayback" />
+                <SectionLink />
+              </Title>
+              <VideoPlaybackCard {...cardProps} />
+            </SettingsCard>
           </SettingsSection>
         </Stack>
       </SectionNav>

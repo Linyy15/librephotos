@@ -1,5 +1,5 @@
 import { useThrottledCallback } from "@mantine/hooks";
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import calcRenderableItems from "./calcRenderableItems";
 import type { ScrollDirection } from "./calcRenderableItems";
 import GroupHeader from "./components/GroupHeader/GroupHeader";
@@ -9,6 +9,7 @@ import computeLayoutGroups from "./computeLayoutGroups";
 import styles from "./styles.module.css";
 import { isGroupEntry, isTileEntry } from "./types";
 import type {
+  GridLayout,
   GroupedImageItem,
   HeaderSize,
   ImageItem,
@@ -17,12 +18,12 @@ import type {
   PigEntry,
   PigLayout,
   PigOverlay,
-  PigSettings,
   PigTile,
   ScrollSpeed,
   TileUrl,
 } from "./types";
 import { useGridResize } from "./useGridResize";
+import { usePigSettings } from "./usePigSettings";
 import { useScrollAnchoredLayout } from "./useScrollAnchor";
 import getScrollSpeed from "./utils/getScrollSpeed";
 import getUrl from "./utils/getUrl";
@@ -64,6 +65,8 @@ export type PigProps<T extends ImageItem> = {
   className?: string;
   textAlignment?: "left" | "right";
   headerSize?: HeaderSize;
+  /** How the date groups are laid out; "standard" (one day per line) is the default. */
+  gridLayout?: GridLayout;
 };
 
 /** The ref handle: the computed layout (tiles or groups of tiles) and its height. */
@@ -119,6 +122,7 @@ function Pig<T extends ImageItem>(
     className = "",
     textAlignment = "left",
     headerSize = "normal",
+    gridLayout = "compact",
   }: PigProps<T>,
   ref: React.ForwardedRef<PigHandle<T>>
 ) {
@@ -189,30 +193,19 @@ function Pig<T extends ImageItem>(
   }, [sortFunc, propSortByDate, groupByDate]);
 
   // Settings
-  const settings = useMemo<PigSettings>(
-    () => ({
-      gridGap,
-      bgColor,
-      primaryImageBufferHeight,
-      secondaryImageBufferHeight,
-      groupByDate,
-      breakpoint,
-      groupGapSm,
-      groupGapLg,
-      headerSize,
-    }),
-    [
-      gridGap,
-      bgColor,
-      primaryImageBufferHeight,
-      secondaryImageBufferHeight,
-      groupByDate,
-      breakpoint,
-      groupGapSm,
-      groupGapLg,
-      headerSize,
-    ]
-  );
+  const settings = usePigSettings({
+    gridGap,
+    bgColor,
+    primaryImageBufferHeight,
+    secondaryImageBufferHeight,
+    groupByDate,
+    breakpoint,
+    groupGapSm,
+    groupGapLg,
+    headerSize,
+    // The fork's choice of day layout (1.6.0.34): "standard" or "compact".
+    gridLayout,
+  });
 
   // Lays out imageDataRef: date groups with `groupByDate`, tiles without (an
   // entry of the other kind gets no place). Null while there is no container.

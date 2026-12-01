@@ -48,6 +48,18 @@ vi.mock("../../api_client/user/hooks/usePhotoOrder", () => ({
 vi.mock("../../api_client/search/hooks", () => ({
   useSearchPhotosQuery: () => ({ data: undefined, isPending: false, isError: false, isFetching: false }),
 }));
+// The sorted view's own list (1.6.0.25): never asked for here (the URL has no sort),
+// and it needs a query client the empty-state tests do not mount.
+vi.mock("../../api_client/libraryOrder/hooks", () => ({
+  useLibraryOrderQuery: () => ({
+    data: undefined,
+    isPending: true,
+    isPlaceholderData: false,
+    isError: false,
+    isFetching: false,
+    refetch: () => {},
+  }),
+}));
 vi.mock("../../api_client/photos/hooks/useFetchRecentlyAddedPhotosQuery", () => ({
   useFetchRecentlyAddedPhotosQuery: () => stubs.emptyRecent,
 }));
@@ -60,13 +72,18 @@ vi.mock("../../api_client/user/hooks", () => ({
   useCurrentUserSelfDetailsQuery: () => ({ data: stubs.user }),
   useSaveDefaultTimelineFilterMutation: () => ({ mutate: () => {}, isPending: false }),
 }));
+// The day order lives in the timeline's filter (1.6.0.34): the popover reads it
+// and saves it. These tests are about the filter and the empty states.
+vi.mock("../../api_client/user/hooks/usePhotoOrder", () => ({
+  usePhotoOrder: () => ({ order: "newest", ready: true }),
+  useSetPhotoOrderMutation: () => ({ mutate: () => {} }),
+}));
 vi.mock("../../components/upload/UploadContext", async importOriginal => ({
   ...(await importOriginal<typeof import("../../components/upload/UploadContext")>()),
   useOptionalUploadProcessing: () => ({ openImports: stubs.openImports }),
 }));
 vi.mock("../../hooks/useWorkerStatus", () => ({ useWorkerStatus: () => ({ workerRunningJob: null }) }));
 // Pulls in the slideshow and its lightbox, which these tests never open.
-vi.mock("../../components/memories/MemoriesStrip", () => ({ MemoriesStrip: () => null }));
 vi.mock("../../components/photolist/PhotoListView", () => ({
   PhotoListView: ({ emptyStateConfig }: { emptyStateConfig?: typeof stubs.emptyStateConfig }) => {
     stubs.emptyStateConfig = emptyStateConfig;

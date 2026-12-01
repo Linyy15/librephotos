@@ -94,6 +94,16 @@ class DayQuery(PublicViewQuery):
         "ignored by views of your own library only (hidden, trash, a person, "
         "a folder, favourites)",
     )
+    min_video_seconds = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Only videos at least this long, in seconds (1.6.0.73)",
+    )
+    min_height = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="Only photos and videos at least this tall, in pixels (1.6.0.73)",
+    )
     order = serializers.ChoiceField(
         choices=User.PhotoOrder.choices,
         default=User.PhotoOrder.NEWEST,

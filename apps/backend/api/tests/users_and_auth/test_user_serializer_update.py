@@ -254,6 +254,38 @@ class UserSerializerUpdateTest(TestCase):
         self.assertEqual(response.json()["errors"][0]["field"], "scrubber_style")
         self.assertEqual(User.objects.get(id=self.user.id).scrubber_style, "thumb")
 
+    def test_grid_layout_defaults_to_compact_and_is_saved_through_the_api(self):
+        # 1.6.0.34: the compact layout is what every list did before the setting,
+        # so a list that never had the field reads as compact; the standard one
+        # (a day per line) is the opt-in.
+        self.assertEqual(self.user.grid_layout, "compact")
+        client = APIClient()
+        client.force_authenticate(user=self.user)
+
+        response = client.patch(
+            f"/api/user/{self.user.id}/",
+            data={"grid_layout": "standard"},
+            format="json",
+        )
+
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(response.json()["grid_layout"], "standard")
+        self.assertEqual(User.objects.get(id=self.user.id).grid_layout, "standard")
+
+    def test_unknown_grid_layout_is_rejected(self):
+        client = APIClient()
+        client.force_authenticate(user=self.user)
+
+        response = client.patch(
+            f"/api/user/{self.user.id}/",
+            data={"grid_layout": "masonry"},
+            format="json",
+        )
+
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(response.json()["errors"][0]["field"], "grid_layout")
+        self.assertEqual(User.objects.get(id=self.user.id).grid_layout, "compact")
+
     def test_burst_detection_rules_are_saved(self):
         rules = [{"id": 3, "enabled": False}, {"id": 1, "enabled": True}]
         self._update(burst_detection_rules=rules)

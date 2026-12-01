@@ -45,6 +45,7 @@ from librephotos import (
     root_watch,
     startup_page,
 )
+from librephotos.tray_text import tr
 
 if TYPE_CHECKING:
     # Only for annotations: the GUI and the server modules are imported lazily
@@ -76,6 +77,7 @@ SUBCOMMANDS = (
     "finish-update",
     "finish-move",
     "start-at-login",
+    "check",
 )
 # Written next to the binary by scripts/build_standalone.py: the release and
 # commit it was built from, which the Docker images get from build arguments.
@@ -673,7 +675,10 @@ class Startup:
     def cancelled(self) -> bool:
         return self._cancelled.is_set()
 
-    def show_tray(self, url: str, status: str = STATUS_STARTING) -> None:
+    def show_tray(
+        self, url: str, status: str = STATUS_STARTING, lan_urls: list[str] | None = None
+    ) -> None:
+        """The notification area icon (Windows only, and the menu bar on macOS)."""
         if self.tray is not None:
             return
         if sys.platform != "win32" and self.main_thread is None:
@@ -689,6 +694,7 @@ class Startup:
                     self.quit,
                     (os.environ["BASE_DATA"], os.environ["BASE_LOGS"]),
                     self._menu_bar(),
+                    lan_urls=tuple(lan_urls or ()),
                 )
             )
         except Exception as error:
@@ -779,6 +785,15 @@ class Startup:
                 NOTICE_MOVED[0],
                 NOTICE_MOVED[1].format(old=record.moved_from),
             )
+
+    def enable_backup(self) -> None:
+        """The tray's Back up database item (1.6.0.29): one click, one copy."""
+        if self.tray is not None:
+            import functools
+
+            from librephotos import tray_backup
+
+            self.tray.enable_backup(functools.partial(tray_backup.run, self.tray))
 
     def restart_to_update(self, staged: Path, url: str) -> None:
         """Restart to update (#2788): start the prepared release's finisher,
@@ -1089,12 +1104,30 @@ def _set_console_title(title: str) -> None:
         ctypes.windll.kernel32.SetConsoleTitleW(title)
 
 
+def _tls_files(cert: str | None, key: str | None) -> tuple[str, str] | None:
+    """The certificate and key to serve HTTPS with, or None for HTTP (1.6.0.62).
+
+    A pair is required: a certificate without its key cannot start, and the
+    error says so before the port is taken.
+    """
+    if cert is None and key is None:
+        return None
+    if cert is None or key is None:
+        raise SystemExit("--tls-cert and --tls-key go together.")
+    for path in (cert, key):
+        if not os.path.exists(path):
+            raise SystemExit(f"{path} does not exist.")
+    return cert, key
+
+
 def run_server(
     host: str,
     port: int,
     open_browser: bool,
     tray: bool = True,
     startup: Startup | None = None,
+    *,
+    tls: tuple[str, str] | None = None,
 ) -> None:
     """migrate, start the sidecars, the job cluster and the API server.
 
@@ -1110,7 +1143,14 @@ def run_server(
 
     startup = startup or Startup()
     shown_host = "localhost" if host in ("0.0.0.0", "::") else host
-    url = f"http://{shown_host}:{port}/"
+    # A certificate makes the same port an HTTPS one (1.6.0.62); the LAN
+    # keeps HTTP unless the user asks for the certificate there too.
+    scheme = "https" if tls is not None else "http"
+    url = f"{scheme}://{shown_host}:{port}/"
+    # 1.6.0.20: the LAN addresses to advertise in the tray when bound to the LAN.
+    from librephotos import lan
+
+    lan_urls = lan.lan_urls(port, scheme) if lan.binds_lan(host) else []
     data_dir = os.environ["BASE_DATA"]
     # Held until this process ends; the OS drops it then, however it ends.
     lock = instance_lock.acquire(data_dir, url)
@@ -1131,7 +1171,7 @@ def run_server(
     # still not ours to take (#2323): say so before doing any work.
     check_port(host, port)
     if tray:
-        startup.show_tray(url)
+        startup.show_tray(url, lan_urls=lan_urls)
     startup.show_page(host, port)
     if open_browser:
         webbrowser.open(url)
@@ -1162,6 +1202,8 @@ def run_server(
             port=port,
             log_level="info",
             workers=1,
+            ssl_certfile=None if tls is None else tls[0],
+            ssl_keyfile=None if tls is None else tls[1],
         )
     )
     cluster = subprocess.Popen(
@@ -1258,6 +1300,16 @@ def prepare_database(startup: Startup | None = None) -> None:
     if total:
         startup.set_phase(startup_page.UPDATING)
         startup.status(STATUS_DATABASE_UPDATE.format(done=0, total=total))
+    # This fork's own migrations were renumbered out of upstream's 0225/0226
+    # range (0250-0254 now). A database migrated by 1.6.0.x still records the
+    # old names, and migrate would either refuse it as newer than this release
+    # or run those operations a second time: the records are renamed first, and
+    # the operations behind them are the same ones, so nothing runs again.
+    run_startup_step(
+        ["rename_local_migrations", "--apply"],
+        "LibrePhotos could not update its database, so it did not start.",
+        startup,
+    )
     run_startup_step(
         ["migrate", "--noinput"],
         "LibrePhotos could not update its database, so it did not start.",
@@ -1343,6 +1395,7 @@ def _say_when_running(
     startup.status(STATUS_RUNNING.format(url=url))
     startup.announce_move()
     startup.watch_updates(stopped)
+    startup.enable_backup()
 
 
 def _server_start_failure(host: str, port: int) -> Exception:
@@ -1449,6 +1502,17 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--port", type=int, default=DEFAULT_PORT)
     run.add_argument("--no-browser", action="store_true")
     run.add_argument(
+        "--tls-cert",
+        metavar="FILE",
+        help="serve HTTPS with this certificate (needs --tls-key)",
+    )
+    run.add_argument(
+        "--tls-key",
+        metavar="FILE",
+        help="the private key of --tls-cert",
+    )
+
+    run.add_argument(
         "--no-tray", action="store_true", help="no icon in the notification area"
     )
 
@@ -1478,6 +1542,11 @@ def build_parser() -> argparse.ArgumentParser:
         "start-at-login", help="macOS: open LibrePhotos when you log in, or stop it"
     )
     login.add_argument("state", choices=("on", "off", "status"))
+
+    sub.add_parser(
+        "check",
+        help="print an install/health report without starting the server",
+    )
     return parser
 
 
@@ -1516,6 +1585,13 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.command == "run" and forward_to_installed(data_dir, launch):
         return
+
+    if args.command == "check":
+        # 1.6.0.21: post-install health report, no server, no Django import.
+        from librephotos import check as check_mod
+
+        raise SystemExit(check_mod.run(os.environ["BASE_DATA"], install_root()))
+
     if args.command == "manage":
         run_manage(args.argv)
     elif args.command == "service":
@@ -1525,12 +1601,44 @@ def main(argv: list[str] | None = None) -> None:
         startup.launch = launch
         if sys.platform == "darwin" and not args.no_tray:
             raise SystemExit(run_with_menu_bar(args, startup))
-        run_app(args, startup)
+        try:
+            # 1.6.0.20: write CSRF_TRUSTED_ORIGINS (loopback + LAN) before any
+            # Django import, so the settings evaluate it and the migrate /
+            # startup child processes inherit it. Phones POST from a LAN origin.
+            from librephotos import lan
+
+            tls = _tls_files(args.tls_cert, args.tls_key)
+            lan.configure(args.host, args.port, "https" if tls else "http")
+            run_app(args, startup, tls=tls)
+        except StartupCancelledError:
+            print("LibrePhotos was quit while it was starting", flush=True)
+        except instance_lock.InstanceLockError as error:
+            # "[Errno 13] Permission denied" names nothing the user can act
+            # on: say which file, and the two causes worth trying.
+            startup.set_phase(startup_page.FAILED)
+            _report_failure(
+                tr(
+                    instance_lock.lock_failure_message(error.path),
+                    instance_lock.lock_failure_message_zh(error.path),
+                )
+            )
+            raise SystemExit(1) from error
 
 
-def run_app(args: argparse.Namespace, startup: Startup) -> None:
+def run_app(
+    args: argparse.Namespace,
+    startup: Startup,
+    tls: tuple[str, str] | None = None,
+) -> None:
     try:
-        run_server(args.host, args.port, not args.no_browser, not args.no_tray, startup)
+        run_server(
+            args.host,
+            args.port,
+            not args.no_browser,
+            not args.no_tray,
+            startup,
+            tls=tls,
+        )
     except StartupCancelledError:
         print("LibrePhotos was quit while it was starting", flush=True)
     except StartupError as error:

@@ -82,3 +82,6 @@ _.are_duplicates  # function in api/duplicates/perceptual_hash.py
 _.find_similar_hashes  # function in api/duplicates/perceptual_hash.py
 _.create_thumbnail  # function in api/thumbnails/render.py
 _.is_safe_server_address  # function in nextcloud/server_address.py
+# A django-q Schedule names it by dotted path (1.6.0.60).
+_.run_daily_backup  # function in api/jobs/db_backup_job.py
+_.LocalOnlyGate  # middleware in librephotos/settings/production.py (1.6.0.83)

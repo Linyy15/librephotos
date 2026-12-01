@@ -9,6 +9,7 @@ import { ErrorState } from "../common/ErrorState";
 import { PageLoader } from "../common/PageLoader";
 import { useListFailure } from "../common/useListFailure";
 import { AutoScanSetting } from "./AutoScanSetting";
+import { DiskSettings } from "./DiskSettings";
 import { NoticeSiteSettings } from "./NoticeSiteSettings";
 import { ParallelWorkersSetting } from "./ParallelWorkersSetting";
 import { PlaceNameLanguageSetting } from "./PlaceNameLanguageSetting";
@@ -16,7 +17,6 @@ import { CONTROL_SPAN, LABEL_SPAN, MissingPhotosLimitSetting, SkipPatternsSettin
 import { SettingsCard } from "./SettingsCard";
 import { SectionLink } from "./SettingsSection";
 import { SsoSettingsGroup } from "./SsoSettings";
-import { TrashRetentionSetting } from "./TrashRetentionSetting";
 import { UpdateCheckSetting } from "./UpdateCheckSetting";
 import { useSiteSettingDraft } from "./useSiteSettingDraft";
 
@@ -233,7 +233,7 @@ function SiteSettingsForm({ settings }: Readonly<{ settings: SiteSettingsValues 
             <SkipPatternsSetting />
             <MissingPhotosLimitSetting />
             <AutoScanSetting />
-            <TrashRetentionSetting />
+            <DiskSettings />
             <Grid.Col span={LABEL_SPAN}>
               <Stack gap={0}>
                 <Text>{t("sitesettings.map_api_provider_header")}</Text>

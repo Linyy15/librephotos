@@ -68,6 +68,8 @@ SETTING_KEYS = (
     "AUTO_CREATE_USER_DIRECTORY",
     "SCAN_MISSING_MAX_FRACTION",
     "TRASH_RETENTION_DAYS",
+    "TRANSCODE_CACHE_MAX_GB",
+    "TRANSCODE_CACHE_MIN_FREE_GB",
     "OIDC_ENABLED",
     "OIDC_BUTTON_LABEL",
     "OIDC_ALLOW_SIGNUP",
@@ -205,6 +207,8 @@ class SiteSettingsView(APIView):
         out["scan_missing_max_fraction"] = config["SCAN_MISSING_MAX_FRACTION"]
         # Not staff-only: every user's trash page says when its photos go.
         out["trash_retention_days"] = config["TRASH_RETENTION_DAYS"]
+        out["transcode_cache_max_gb"] = config["TRANSCODE_CACHE_MAX_GB"]
+        out["transcode_cache_min_free_gb"] = config["TRANSCODE_CACHE_MIN_FREE_GB"]
         out["email_configured"] = email_is_configured()
         out["remember_me_days"] = remember_me_days()
         # Not secret: /api/auth/sso/config/ tells the login page as much.

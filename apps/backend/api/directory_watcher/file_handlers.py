@@ -29,6 +29,8 @@ from api.directory_watcher.file_grouping import (
 )
 from api.directory_watcher.generated_content import discard_generated_content
 from api.directory_watcher.utils import (
+    ErrorKind,
+    classify_scan_error,
     is_job_cancelled,
     item_key,
     update_scan_counter,
@@ -58,6 +60,7 @@ from api.photos.media_files import (
     is_valid_media,
     is_video,
     looks_like_media,
+    modified_at,
 )
 from api.places.membership import refresh_photo_places
 from api.runtime.features import feature_enabled
@@ -312,7 +315,9 @@ def _regenerate_thumbnails(photo: Photo) -> None:
             # the poster frame and the animated thumbnails decide whether to
             # tonemap from them, so the new bytes are asked first.
             color.record(photo)
-        thumbnail, _ = Thumbnail.objects.get_or_create(photo=photo)
+        thumbnail, _ = Thumbnail.objects.get_or_create(
+            photo=photo, defaults={"aspect_ratio": Thumbnail.PLACEHOLDER_ASPECT_RATIO}
+        )
         render.regenerate_thumbnails(thumbnail)
     except Exception:
         logger.warning(
@@ -771,6 +776,9 @@ def create_new_image(user: User, path: str) -> Photo | None:
     photo.added_on = timezone.now()
     photo.geolocation_json = {}
     photo.video = is_video(path)
+    # The file's own time, so a video without an EXIF date still has one to
+    # show and sort by (1.6.0.24).
+    photo.file_modified = modified_at(path)
     photo.save()
     file = get_or_create_file(path, user)
 
@@ -847,6 +855,7 @@ def handle_new_image(
         This function is used when uploading a picture, because rescanning does not perform machine learning tasks.
     """
     error = None
+    error_kind: ErrorKind | None = None
     try:
         if is_job_cancelled(job_id):
             logger.info("job %s was cancelled, skipping %s", job_id, path)
@@ -862,7 +871,7 @@ def handle_new_image(
             _record_read(observed)
 
     except Exception as e:
-        error = _describe_failure(path, e)
+        error, error_kind = _describe_failure(path, e)
         try:
             render.log_media_failure(
                 logger,
@@ -879,6 +888,7 @@ def handle_new_image(
             job_id,
             failed=error is not None,
             error=error,
+            error_kind=error_kind,
             item=item_key("file", path),
         )
 
@@ -914,11 +924,12 @@ def _only_copies(file_paths: list[str], files: list[File]) -> bool:
     return not {file.path for file in files} & set(file_paths)
 
 
-def _describe_failure(path: str, error: Exception) -> str:
+def _describe_failure(path: str, error: Exception) -> tuple[str, ErrorKind]:
     # The path is part of the text because update_scan_counter de-duplicates
     # the errors list by exact string, and one dropped mount reports the same
-    # errno for every file it swallowed.
-    return f"{path}: {error}"
+    # errno for every file it swallowed. The kind lets the job page group
+    # them (#123): missing, unsupported, unreadable or worth a retry.
+    return f"{path}: {error}", classify_scan_error(error)
 
 
 def _log_file_group_failure(
@@ -981,6 +992,7 @@ def _handle_media_group(
 ) -> None:
     """``handle_file_group`` for the group's media files and XMP sidecars."""
     error = None
+    error_kind: ErrorKind | None = None
     try:
         # Cancelling a scan does not take the groups the cluster has already
         # pulled off the queue back, so each one checks the flag itself and
@@ -1036,12 +1048,13 @@ def _handle_media_group(
 
     except Exception as e:
         _log_file_group_failure(job_id, file_paths, e)
-        error = _describe_failure(", ".join(file_paths), e)
+        error, error_kind = _describe_failure(", ".join(file_paths), e)
     finally:
         update_scan_counter(
             job_id,
             failed=error is not None,
             error=error,
+            error_kind=error_kind,
             item=item_key("group", *file_paths),
         )
 
@@ -1151,8 +1164,13 @@ def _process_photo(
     """
     logger.info("job %s: handling image %s", job_id, path)
 
-    # Create or get thumbnail instance
-    thumbnail, created = Thumbnail.objects.get_or_create(photo=photo)
+    # Create or get thumbnail instance. A new row starts with the square
+    # placeholder ratio, so the photo shows in every grid from this moment on
+    # (a NULL ratio filters it out everywhere); rendering replaces it with the
+    # real one (1.6.0.13).
+    thumbnail, created = Thumbnail.objects.get_or_create(
+        photo=photo, defaults={"aspect_ratio": Thumbnail.PLACEHOLDER_ASPECT_RATIO}
+    )
 
     # Before the thumbnails, which read it: the poster frame and both animated
     # thumbnails need to know whether to tonemap. Every time, not only when the

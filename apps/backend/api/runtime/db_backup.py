@@ -38,6 +38,12 @@ BACKUP_DIR_NAME = "backups"
 BACKUP_PREFIX = "librephotos-"
 BACKUP_SUFFIX = ".sqlite3"
 SIDECAR_SUFFIX = ".json"
+# This build's one-click backup folder, next to the data directory
+# (D:\librephotos\备份). Used when it exists; the database's own folder otherwise.
+LOCAL_BACKUP_DIR_NAME = "备份"
+# Where the second, off-disk copy goes (1.6.0.31): a folder the user names, kept
+# in a small file beside the database so the tray and `check` agree on it.
+DESTINATION_FILE = "backup_destination.txt"
 # Room for the copy plus the same again for whatever the migration writes.
 FREE_SPACE_FACTOR = 2
 # SQLite's own companions of a database file.
@@ -62,6 +68,89 @@ class BackupInfo:
 
 def backup_dir(source: Path) -> Path:
     return source.parent / BACKUP_DIR_NAME
+
+
+def local_backup_dir(source: Path) -> Path:
+    """Where the tray's one-click backup goes (1.6.0.29).
+
+    This build keeps its backups in ``备份`` beside the data directory
+    (``D:\\librephotos\\备份``), which the user already knows; an install
+    without that folder falls back to the database's own ``backups`` folder,
+    the location the pre-update backup uses.
+    """
+    beside = source.parent.parent.parent / LOCAL_BACKUP_DIR_NAME
+    return beside if beside.is_dir() else backup_dir(source)
+
+
+def newest_backup(source: Path) -> Path | None:
+    """The most recent backup this install can see, in either folder.
+
+    ``备份`` holds both the tray's copies and older hand-made ones (a folder
+    per version), so it is searched one level down as well; ``db/backups``
+    holds the pre-update copies. ``check`` and the tray report from it.
+    """
+    candidates = list(backup_dir(source).glob(f"{BACKUP_PREFIX}*{BACKUP_SUFFIX}"))
+    beside = source.parent.parent.parent / LOCAL_BACKUP_DIR_NAME
+    if beside.is_dir():
+        candidates += [
+            path
+            for path in beside.rglob(f"*{BACKUP_SUFFIX}")
+            if path.is_file() and not path.name.endswith("-wal")
+        ]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda path: (path.stat().st_mtime, str(path)))
+
+
+def destination_file(source: Path) -> Path:
+    """The file that names the second, off-disk backup folder (1.6.0.31)."""
+    return source.parent.parent / DESTINATION_FILE
+
+
+def read_destination(source: Path) -> Path | None:
+    """The off-disk folder the user set, or None when they have not set one."""
+    try:
+        text = destination_file(source).read_text(encoding="utf-8").strip()
+    except OSError, UnicodeDecodeError:
+        return None
+    return Path(text) if text else None
+
+
+def write_destination(source: Path, destination: Path | None) -> None:
+    """Remember (or forget) the off-disk folder; ``set_backup_destination`` calls it."""
+    path = destination_file(source)
+    if destination is None:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{destination}\n", encoding="utf-8")
+
+
+def copy_to_destination(backup: Path, destination: Path, keep: int) -> Path:
+    """Copy a finished backup into ``destination`` and prune it to ``keep`` (1.6.0.31).
+
+    The source is already a verified snapshot, so a plain copy is enough; the
+    copy is checked for its size before the older ones are pruned. A
+    destination that is not there is a BackupError in plain words: the usual
+    cause is a drive that is not plugged in or a share that is offline.
+    """
+    if not destination.is_dir():
+        raise BackupError(
+            f"The backup folder {destination} is not there. Is that drive connected?"
+        )
+    try:
+        target = destination / backup.name
+        shutil.copy2(backup, target)
+    except OSError as error:
+        raise BackupError(
+            f"The backup could not be copied to {destination}: {error}"
+        ) from error
+    if target.stat().st_size != backup.stat().st_size:
+        raise BackupError(
+            f"The copy in {destination} is not the same size as the backup."
+        )
+    prune_backups(destination, keep)
+    return target
 
 
 def sqlite_file(connection: BaseDatabaseWrapper) -> Path | None:
@@ -230,9 +319,17 @@ def backup_sqlite(
 
 
 def backup_database(
-    connection: BaseDatabaseWrapper, *, only_if_pending: bool, keep: int
+    connection: BaseDatabaseWrapper,
+    *,
+    only_if_pending: bool,
+    keep: int,
+    directory: Path | None = None,
 ) -> str:
     """Back up the database of ``connection`` when that is needed; returns what happened.
+
+    ``directory`` is where the copy goes: the tray's one-click backup names
+    ``local_backup_dir`` (1.6.0.29); the pre-update step leaves it out and uses
+    the database's own ``backups`` folder.
 
     Not SQLite, a database without any migration applied yet (a first
     start), a database ``migrate`` will refuse, or (with ``only_if_pending``)
@@ -263,7 +360,7 @@ def backup_database(
         applied_migrations=applied,
         pending_migrations=pending,
     )
-    target = backup_sqlite(source, backup_dir(source), info, keep)
+    target = backup_sqlite(source, directory or backup_dir(source), info, keep)
     # The standalone build reads the count for its tray status (#2316).
     applying = f" before applying {len(pending)} pending migrations" if pending else ""
     return f"Backed up the database to {target}{applying}"

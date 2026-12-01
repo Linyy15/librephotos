@@ -5,6 +5,7 @@ import type {
   FaceOrderBy,
   GalleryFilter,
   JobListParams,
+  LibraryOrderQuery,
   MetadataValueField,
   Photoset,
   ReviewStatus,
@@ -67,7 +68,8 @@ type PhotoGridKind =
   | "sharedWithMe"
   | "sharedWithMeGroup"
   | "galleryDays"
-  | "galleryDay";
+  | "galleryDay"
+  | "libraryOrder";
 
 const gridRoot = ["photoGrid"] as const;
 const gridKind = <K extends PhotoGridKind>(kind: K) => [...gridRoot, kind] as const;
@@ -78,7 +80,11 @@ const gridKind = <K extends PhotoGridKind>(kind: K) => [...gridRoot, kind] as co
  * them with `invalidateQueries({ queryKey: photoGridKeys.all })`, and a new grid added here is
  * covered by construction.
  */
+const photoGridRoot = ["photoGrid"] as const;
+
 export const photoGridKeys = {
+  roam: (exclude: readonly string[], videosOnly: boolean) =>
+    [...photoGridRoot, "roam", videosOnly, ...exclude] as const,
   all: gridRoot,
   /** Every query of one grid kind, all ids and filters. */
   kind: gridKind,
@@ -153,7 +159,7 @@ export const photoGridKeys = {
   /** One of my places' photos (#1365). */
   userPlace: (id: number, mediaType: MediaType) => [...gridKind("userPlace"), id, mediaType] as const,
   /** My photos inside a view of the Places map (#343). */
-  inBounds: (bounds: MapBounds) => [...gridKind("inBounds"), bounds] as const,
+  inBounds: (bounds: MapBounds, year?: number) => [...gridKind("inBounds"), bounds, year ?? "all"] as const,
   /** One page of the photos in none of my albums. */
   notInAlbum: (page: number, mediaType: MediaType) => [...gridKind("notInAlbum"), page, mediaType] as const,
   /** The first `pageSize` of my own public photos and their count (the Sharing overview). */
@@ -176,6 +182,22 @@ export const photoGridKeys = {
   /** One page of one day of the gallery's timeline under one filter. */
   galleryDay: (filter: GalleryFilter, day: number, page: number) =>
     [...photoGridKeys.galleryDayPages(filter), day, page] as const,
+  /**
+   * The library in one flat order (1.6.0.25): the timeline's photos by size,
+   * length or time instead of by day, narrowed by the timeline filter. A grid
+   * like any other, so deleting or favouriting a photo refreshes it.
+   */
+  libraryOrder: (query: LibraryOrderQuery) =>
+    [
+      ...gridKind("libraryOrder"),
+      query.orderBy,
+      query.desc,
+      query.media,
+      query.hideScreenshots,
+      query.hideDocuments,
+      query.favorite,
+      query.page ?? 1,
+    ] as const,
 };
 
 const photoRoot = ["photos"] as const;
@@ -192,6 +214,8 @@ export const photoKeys = {
   rawMetadata: (photoId: string) => [...photoRoot, "rawMetadata", photoId] as const,
   publicDetail: (slug: string, imageHash: string) => [...photoRoot, "publicDetail", slug, imageHash] as const,
   shares: () => [...photoRoot, "shares"] as const,
+  /** Where the user is in one video, shared by every device (1.6.0.33). */
+  playback: (photoId: string) => [...photoRoot, "playback", photoId] as const,
   sharedBySlug: (slug: string) => [...photoRoot, "sharedBySlug", slug] as const,
   /** The dates of a selection, by hash or selected-all (the date dialog's preview). */
   dateSummary: (imageHashes: readonly string[], selectAll: SelectAllPhotos | undefined) =>
@@ -226,7 +250,11 @@ export const albumKeys = {
   /** The user's album collections (#1009), which the My Albums filter row shows. */
   albumCollections: () => [...albumRoot, "collections"] as const,
   autoAlbums: () => [...albumRoot, "auto"] as const,
+  /** The first page of the event albums with the total count, for the hub card (1.6.0.47). */
+  autoAlbumsPreview: () => [...albumKeys.autoAlbums(), "preview"] as const,
   thingsAlbums: () => [...albumRoot, "things"] as const,
+  /** The first page of the thing albums with the total count, for the hub card (1.6.0.47). */
+  thingsAlbumsPreview: () => [...albumKeys.thingsAlbums(), "preview"] as const,
   placesAlbums: () => [...albumRoot, "places"] as const,
   /** The people list as the web shows it: string ids, no nulls, sorted by name. */
   peopleAlbums: () => [...albumRoot, "people"] as const,
@@ -244,12 +272,13 @@ export const albumKeys = {
   personGroups: () => [...albumKeys.peopleAlbums(), "groups"] as const,
   locationClusters: () => [...albumRoot, "locationClusters"] as const,
   /** Where my photos were taken, for the Places map (#343). */
-  mapPoints: () => [...albumRoot, "mapPoints"] as const,
+  mapPoints: (year?: number) => [...albumRoot, "mapPoints", year ?? "all"] as const,
   /** My places (#1365), and under them what a circle being drawn would hold. */
   userPlaces: () => [...albumRoot, "userPlaces"] as const,
   userPlacePreview: (circle: UserPlaceCircle) => [...albumKeys.userPlaces(), "preview", circle] as const,
   /** The place albums with a photo inside a map's view, under the places list so it refreshes with it. */
-  placesInBounds: (bounds: MapBounds) => [...albumKeys.placesAlbums(), "inBounds", bounds] as const,
+  placesInBounds: (bounds: MapBounds, year?: number) =>
+    [...albumKeys.placesAlbums(), "inBounds", bounds, year ?? "all"] as const,
   /** The albums I shared, grouped by recipient (web). */
   sharedByMe: () => [...albumRoot, "sharedByMe"] as const,
   /** The albums I shared as the server sends them. */
@@ -355,6 +384,8 @@ export const folderKeys = {
   nextcloudDirs: () => [...folderRoot, "nextcloudDirs"] as const,
   /** One level of the folders a move can go to (#352); null: the library folders themselves. */
   moveTargets: (path: string | null) => [...folderRoot, "moveTargets", path] as const,
+  /** The disks the library's roots live on (the sidebar's storage card); a folder change moves it. */
+  diskUsage: () => [...folderRoot, "diskUsage"] as const,
 };
 
 const geocodeRoot = ["geocode"] as const;
@@ -539,4 +570,53 @@ export const userKeys = {
   librarySubfoldersAll: () => [...userRoot, "librarySubfolders"] as const,
   /** The folders inside one folder of the signed-in user's library (#791). */
   librarySubfolders: (path: string) => [...userRoot, "librarySubfolders", path] as const,
+};
+
+const vaultRoot = ["vault"] as const;
+
+/** The private space: status, albums, one album's items and all of them. The grant is part of the key. */
+export const vaultKeys = {
+  all: vaultRoot,
+  status: (grant: string) => [...vaultRoot, "status", grant] as const,
+  albums: (grant: string) => [...vaultRoot, "albums", grant] as const,
+  items: (albumId: number, grant: string) => [...vaultRoot, "items", albumId, grant] as const,
+  /** Every item of the space, across albums: the "All" view (1.6.0.27). */
+  allItems: (grant: string) => [...vaultRoot, "allItems", grant] as const,
+};
+
+const transcodeCacheRoot = ["transcodeCache"] as const;
+
+/** The converted videos' disk cache (1.6.0.39): its figures, and emptying it. */
+export const transcodeCacheKeys = {
+  all: transcodeCacheRoot,
+  stats: () => [...transcodeCacheRoot, "stats"] as const,
+};
+
+const integrityRoot = ["integrity"] as const;
+const backupRoot = ["dbBackup"] as const;
+const accessRoot = ["access"] as const;
+const libraryHealthRoot = ["libraryHealth"] as const;
+
+/** The library's integrity report (1.6.0.41). */
+export const integrityKeys = {
+  all: integrityRoot,
+  report: () => [...integrityRoot, "report"] as const,
+};
+
+/** The database backups this install holds (1.6.0.60). */
+export const backupKeys = {
+  all: backupRoot,
+  list: () => [...backupRoot, "list"] as const,
+};
+
+/** Where this install answers (1.6.0.63). */
+export const accessKeys = {
+  all: accessRoot,
+  info: () => [...accessRoot, "info"] as const,
+};
+
+/** The counts the Library page acts on (1.6.0.64). */
+export const libraryHealthKeys = {
+  all: libraryHealthRoot,
+  counts: () => [...libraryHealthRoot, "counts"] as const,
 };

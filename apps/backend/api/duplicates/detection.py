@@ -367,6 +367,49 @@ def _similar_pairs_bktree(hashes: list[str], threshold: int) -> list[tuple[int, 
     return pairs
 
 
+def preview_visual_duplicates(
+    user: User, threshold: int = DEFAULT_HAMMING_THRESHOLD
+) -> dict[str, int]:
+    """How many groups a threshold would find, without writing any (1.6.0.52).
+
+    The same read, pair search and union-find as the real detection, stopping
+    before anything is saved: the review page can say "strict would give 12
+    groups instead of 46" and change nothing until the user agrees.
+    """
+    photos_queryset = (
+        Photo.objects.owned_by(user)
+        .filter(
+            Q(hidden=False)
+            & Q(in_trashcan=False)
+            & Q(removed=False)
+            & Q(perceptual_hash__isnull=False)
+        )
+        .exclude(duplicates__duplicate_type=Duplicate.DuplicateType.VISUAL_DUPLICATE)
+        .only("id", "perceptual_hash")
+    )
+    all_photo_hashes = [
+        (photo_id, phash)
+        for photo_id, phash in photos_queryset.values_list("id", "perceptual_hash")
+        if phash
+    ]
+    hashes = [phash for _, phash in all_photo_hashes]
+    if len(hashes) < 2:
+        return {"groups": 0, "photos": 0}
+
+    pairs = similar_pairs(hashes, threshold)
+    if pairs is None:
+        pairs = _similar_pairs_bktree(hashes, threshold)
+
+    uf = UnionFind()
+    for i, j in pairs:
+        uf.union(all_photo_hashes[i][0], all_photo_hashes[j][0])
+    groups = [group for group in uf.get_groups() if len(group) >= 2]
+    return {
+        "groups": len(groups),
+        "photos": sum(len(group) for group in groups),
+    }
+
+
 def detect_visual_duplicates(
     user: User,
     threshold: int = DEFAULT_HAMMING_THRESHOLD,
@@ -434,6 +477,25 @@ def detect_visual_duplicates(
         progress_callback(total, total, pairs_found)
     logger.info("Found %s similar pairs among %s photos", pairs_found, len(hashes))
 
+    # Each group's similarity, from its pairs (1.6.0.37): the mean Hamming
+    # distance of the pairs inside the group, as a 0-1 score, so the review page
+    # can show how alike a group really is instead of only its type. A group
+    # without a pair cannot happen (every group comes from one), but a missing
+    # score stays None rather than pretending.
+    distances_by_root: defaultdict[UUID, list[int]] = defaultdict(list)
+    for i, j in pairs:
+        distance = hamming_distance(all_photo_hashes[i][1], all_photo_hashes[j][1])
+        distances_by_root[uf.find(all_photo_hashes[i][0])].append(distance)
+
+    def similarity_of(root: UUID) -> float | None:
+        distances = distances_by_root.get(root)
+        if not distances:
+            return None
+        mean = sum(distances) / len(distances)
+        # Hashes are 16 hex digits (64 bits) in practice; another length says its own.
+        bits = max(1, len(hashes[0]) * 4)
+        return round(max(0.0, min(1.0, 1.0 - mean / bits)), 4)
+
     # Create duplicate groups from Union-Find groups
     groups = uf.get_groups()
     duplicates_created = 0
@@ -452,6 +514,7 @@ def detect_visual_duplicates(
             owner=user,
             duplicate_type=Duplicate.DuplicateType.VISUAL_DUPLICATE,
             photos=group_photos,
+            similarity_score=similarity_of(uf.find(group[0])),
         )
 
         if duplicate:

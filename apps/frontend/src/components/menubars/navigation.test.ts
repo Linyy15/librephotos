@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import i18n from "../../i18n";
-import { getNavigationItems, isNavItemActive } from "./navigation";
+import { getNavigationItems, isNavItemActive, phoneNavigationItems } from "./navigation";
 
 // Only the links are checked here; the labels come from whatever i18n returns.
 const t = i18n.getFixedT("en");
@@ -49,5 +49,15 @@ describe("isNavItemActive", () => {
     const links = getNavigationItems(t, true).map(entry => entry.link);
     expect(links).not.toContain("/memories");
     expect(links.some(link => link.startsWith("/organizing"))).toBe(false);
+  });
+
+  it("gives the phone its three sections, and leaves Trash and the private space to the account sheet", () => {
+    // 1.6.0.26: the bar had five tabs plus the account button on a 390px phone.
+    const items = getNavigationItems(t, true);
+    expect(phoneNavigationItems(items).map(entry => entry.link)).toEqual(["/", "/album", "/sharing"]);
+    expect(items.find(entry => entry.link === "/vault")?.phone).toBe(false);
+    expect(items.find(entry => entry.link === "/deleted")?.phone).toBe(false);
+    // The desktop sidebar still lists both: `phone` is about the bar only.
+    expect(items.map(entry => entry.link)).toContain("/vault");
   });
 });

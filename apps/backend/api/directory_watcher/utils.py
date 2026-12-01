@@ -8,7 +8,7 @@ import logging
 import os
 import stat
 from collections.abc import Callable, Sequence
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
 from constance import config as site_config
@@ -317,6 +317,10 @@ def record_skipped_directories(
         errors.extend(f"{entry.path}: {entry.error}, skipped" for entry in skipped)
         result["errors"] = errors[-100:]
         result["error_count"] = result.get("error_count", 0) + len(skipped)
+        # A folder that cannot be listed is a permission, a dropped share or a
+        # disk that is gone: unreadable either way, and never "unsupported".
+        for _ in skipped:
+            _count_error_kind(result, "unreadable")
         result[_SKIPPED_DIRECTORIES_KEY] = result.get(
             _SKIPPED_DIRECTORIES_KEY, 0
         ) + len(skipped)
@@ -326,13 +330,79 @@ def record_skipped_directories(
     update_job_result(job_id, add_skipped)
 
 
-def record_item_error(result: dict[str, Any], error: str | None, target: int) -> bool:
+#: What a scan failure means, so the job page can group them instead of
+#: showing a wall of text (#123). ``missing``: the file was there when the
+#: scan listed the folder and is gone now. ``unsupported``: the format or
+#: contents are not something this build can read. ``unreadable``: the disk,
+#: the share or the permissions said no. ``retry``: anything else, which a
+#: later scan may well get through.
+ErrorKind = Literal["missing", "unsupported", "unreadable", "retry"]
+
+_ERROR_KINDS: tuple[ErrorKind, ...] = ("missing", "unsupported", "unreadable", "retry")
+
+
+#: What a message says about a failure the class alone cannot place, first match wins.
+_MESSAGE_KINDS: tuple[tuple[tuple[str, ...], ErrorKind], ...] = (
+    (("no such file", "not found", "cannot find"), "missing"),
+    (("permission denied", "access is denied"), "unreadable"),
+    (
+        ("unsupported", "unknown format", "cannot decode", "invalid image"),
+        "unsupported",
+    ),
+)
+
+
+def classify_scan_error(error: BaseException | str | None) -> ErrorKind:
+    """Which of the four kinds a scan failure is, from what raised it.
+
+    The classes come first and the message second: a bare ``strerror`` is what
+    most OS errors carry, while a decoder or a probe reports its own text.
+    """
+    if error is None:
+        return "retry"
+    # A missing file is its own FileNotFoundError; every other OSError (a
+    # refused permission, a dropped share, a full disk, a path too long) means
+    # the disk said no.
+    if isinstance(error, FileNotFoundError):
+        return "missing"
+    if isinstance(error, OSError):
+        return "unreadable"
+    if isinstance(error, (UnicodeDecodeError, ValueError, TypeError)):
+        return "unsupported"
+    message = str(error).lower()
+    return next(
+        (
+            kind
+            for words, kind in _MESSAGE_KINDS
+            if any(word in message for word in words)
+        ),
+        "retry",
+    )
+
+
+def _count_error_kind(result: dict[str, Any], kind: ErrorKind) -> None:
+    """Add one failure of ``kind`` to the job's per-kind counts."""
+    kinds = result.get("error_kinds")
+    counts: dict[str, int] = dict(kinds) if isinstance(kinds, dict) else {}
+    counts[kind] = int(counts.get(kind, 0)) + 1
+    result["error_kinds"] = counts
+
+
+def record_item_error(
+    result: dict[str, Any],
+    error: str | None,
+    target: int,
+    kind: ErrorKind = "retry",
+) -> bool:
     """Add one failed item to ``result``; return whether the job counts as failed.
 
     ``error_count`` tracks the aggregate (uncapped); the ``errors`` list itself
     is capped at 100 to prevent unbounded growth, so its length under-reports.
+    ``error_kinds`` counts the same failures by kind, so a page can say "3
+    unreadable, 1 missing" instead of listing them (#123).
     """
     result["error_count"] = result.get("error_count", 0) + 1
+    _count_error_kind(result, kind)
     if "errors" not in result:
         result["errors"] = []
     if error:
@@ -487,6 +557,7 @@ def update_scan_counter(
     failed: bool = False,
     error: str | None = None,
     item: str | None = None,
+    error_kind: ErrorKind | None = None,
 ) -> None:
     """
     Count one item of a long-running job, and finish the job at its target.
@@ -502,6 +573,8 @@ def update_scan_counter(
         error: Error message if failed
         item: The item's ``item_key``, for a task the broker may deliver
             again: an item is counted once
+        error_kind: Which of the four kinds the failure is; counted in
+            ``result["error_kinds"]``. Defaults to ``retry``.
     """
     with transaction.atomic():
         if not _first_count(job_id, item):
@@ -514,7 +587,9 @@ def update_scan_counter(
                 return {
                     "progress_current": F("progress_current") + 1,
                     "last_progress_at": timezone.now(),
-                    "failed": record_item_error(result, error, job.progress_target),
+                    "failed": record_item_error(
+                        result, error, job.progress_target, error_kind or "retry"
+                    ),
                 }
 
             counted = (

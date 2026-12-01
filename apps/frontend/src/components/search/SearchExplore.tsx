@@ -18,6 +18,7 @@ import { useListFailure } from "../common/useListFailure";
 import { PageBody } from "../PageBody";
 import { PageHeader } from "../PageHeader";
 import { displayLabel, explorePeople, explorePlaces, exploreThings } from "./exploreLists";
+import { RecentSearches } from "./RecentSearches";
 import classes from "./SearchExplore.module.css";
 import { SearchFilterButton, type FilterPanelState } from "./SearchFilterButton";
 import { useFavoriteRating } from "./useSearchFilters";
@@ -81,7 +82,8 @@ function PlacesTiles() {
 }
 
 function ThingsTiles() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? "en";
   const query = useFetchThingsAlbumsQuery();
   const failure = useListFailure(query);
   const things = useMemo(() => exploreThings(query.data ?? []), [query.data]);
@@ -103,7 +105,7 @@ function ThingsTiles() {
             <CollectionCard
               key={thing.id}
               size={TILE_SIZE}
-              title={displayLabel(thing.title)}
+              title={displayLabel(thing.title, locale)}
               meta={t("numberofphotos", { count: thing.photo_count, number: thing.photo_count })}
               covers={thing.cover_photos.slice(0, 1)}
               placeholder={<IconTag />}
@@ -167,6 +169,7 @@ export function SearchExplore({ filters, onChange, onClear, filterPanel }: Props
       <PageBody gap={0} pt={12}>
         {hasAnything ? (
           <Stack gap={40}>
+            <RecentSearches />
             <PeopleRow />
             <PlacesTiles />
             <ThingsTiles />

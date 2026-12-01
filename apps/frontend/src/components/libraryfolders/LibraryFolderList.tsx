@@ -77,7 +77,7 @@ export function LibraryFolderList({ owner, userId, username, canManage, onDialog
           <DisabledReason reason={query.data?.folders.length === 0 && t("libraryfolders.mainfirst")}>
             <Button
               variant="subtle"
-              size="compact-sm"
+              size="sm"
               leftSection={<IconFolderPlus size={ICON_SIZE.inline} />}
               onClick={openAdd}
             >

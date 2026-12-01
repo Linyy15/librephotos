@@ -52,6 +52,12 @@ const theme = createTheme({
   variantColorResolver: appVariantColorResolver,
   colors: { dark: DARK_SCALE, brand: BRAND_SCALE },
   defaultRadius: "md",
+  // System CJK fonts first so Windows renders Chinese with Microsoft YaHei /
+  // PingFang rather than the browser's generic serif (1.6.0.17). Latin falls
+  // through to Mantine's system stack; monospace keeps code readable.
+  fontFamily:
+    '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  fontFamilyMonospace: '"Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   headings: {
     fontWeight: "700",
     sizes: {

@@ -6,6 +6,9 @@ coverage/
 .vscode/
 .idea/
 .DS_Store
+# Written by the TanStack Router plugin on every vite build; ESLint does not
+# read it either (the plugin writes its own eslint-disable header).
+src/routeTree.gen.ts
 
 # Cypress/Vitest caches
 .cypress/

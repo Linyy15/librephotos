@@ -21,9 +21,15 @@ import { LibraryFoldersCard } from "../libraryfolders/LibraryFoldersCard";
 import { ModalUserEdit } from "../modals/ModalUserEdit";
 import { PageHeader } from "../PageHeader";
 import { SettingsPageFrame } from "../SettingsPageFrame";
+import { AccessCard } from "./AccessCard";
+import { AccessLimitSetting } from "./AccessLimitSetting";
+import { DatabaseBackupCard } from "./DatabaseBackupCard";
 import { JobQueueBusyNotice } from "./JobQueueBusyNotice";
 import classes from "./Library.module.css";
 import { LibraryActions } from "./LibraryActions";
+import { LibraryHealthBanner } from "./LibraryHealthBanner";
+import { LibraryHealthCard } from "./LibraryHealthCard";
+import { MetadataCoverageCard } from "./MetadataCoverageCard";
 import { MissingPhotosBadge } from "./MissingPhotosBadge";
 import { NextcloudSettings } from "./NextcloudSettings";
 import { ProcessingStatusCard } from "./ProcessingStatusCard";
@@ -102,8 +108,15 @@ export function Library() {
       }
     >
       <Stack>
+        <LibraryHealthBanner />
         <CountStats />
         <LibraryFoldersCard user={userSelfDetails} isAdmin={isAdmin} />
+        {/* Database backups (1.6.0.60): rendered for staff only, inside the card */}
+        <DatabaseBackupCard />
+        <MetadataCoverageCard />
+        <LibraryHealthCard />
+        <AccessCard />
+        <AccessLimitSetting />
         <ProcessingStatusCard busyReason={busyReason} uploadOnly={!hasScanDirectory} />
         <SettingsCard>
           <Stack>
@@ -119,7 +132,7 @@ export function Library() {
               off by a fixed column width.
             */}
 
-            {queue.busy && <JobQueueBusyNotice job={queue.job} />}
+            {queue.busy && <JobQueueBusyNotice job={queue.job} waiting={queue.waiting} />}
 
             <ScanLibraryRow
               busyReason={busyReason}
