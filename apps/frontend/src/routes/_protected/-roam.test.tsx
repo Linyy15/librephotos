@@ -79,9 +79,7 @@ describe("the roam page", () => {
 
   it("asks for each tile's thumbnail by its hash", async () => {
     const container = await render();
-    const sources = Array.from(container.querySelectorAll("video, img")).map(node =>
-      node.getAttribute("src")
-    );
+    const sources = Array.from(container.querySelectorAll("video, img")).map(node => node.getAttribute("src"));
 
     expect(sources.length).toBeGreaterThan(0);
     for (const source of sources) {

@@ -11,6 +11,7 @@ import { usePhotoOrder, useSetPhotoOrderMutation } from "../../api_client/user/h
 import { useListFailure } from "../../components/common/useListFailure";
 import { jobTypeLabel } from "../../components/job/jobTypeLabel";
 import { TimelineLibrariesNote } from "../../components/libraryShare/TimelineLibrariesNote";
+import { MemoriesStrip } from "../../components/memories/MemoriesStrip";
 import { layoutPages, pagesOnScreen } from "../../components/photolist/pagedPhotoList";
 import { PhotoListView } from "../../components/photolist/PhotoListView";
 import type { EmptyStateConfig } from "../../components/photolist/PhotoListView";
@@ -305,9 +306,12 @@ function TimestampPhotos() {
     ]
   );
 
+  const memoriesStrip = useMemo(() => <MemoriesStrip />, []);
+
   return (
     <PhotoListView
       title={t("photos.photos")}
+      banner={memoriesStrip}
       loading={loading}
       photoset={sorted ? flatList : groups}
       idx2hash={sorted ? flatList : photosFlat}

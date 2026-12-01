@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import en from "./en/translation.json";
+import { localChinese } from "./localChinese";
 import gaps from "./localChineseGaps.json";
 import zh from "./zh_Hans/translation.json";
-import { localChinese } from "./localChinese";
 
 type Tree = { [key: string]: Tree | string };
 

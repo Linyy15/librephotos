@@ -36,6 +36,9 @@ vi.mock("@tanstack/react-router", () => ({
     return {};
   },
   useNavigate: () => () => {},
+  // The memories strip above the timeline reaches the face dashboard's route
+  // API through the lightbox it can open, so the mock answers it too.
+  getRouteApi: () => ({ useSearch: () => ({ tab: "inferred" }) }),
   useSearch: ({ select }: { select: (search: Record<string, unknown>) => unknown }) => select(stubs.search),
 }));
 vi.mock("../../api_client/albums/hooks", () => ({

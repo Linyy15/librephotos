@@ -124,6 +124,22 @@ def detect_file_type(path: str) -> int:
     return file_type
 
 
+def is_hls_segment(path: str) -> bool:
+    """Whether ``path`` is one of an HLS playlist's segments (1.7.0.02).
+
+    A ``.ts`` beside a playlist of the same stem is one slice of that stream,
+    not a video of its own: indexed on its own it becomes a library full of
+    five-second clips, and the playlist is the thing worth keeping.
+    """
+    if extension(path) != ".ts":
+        return False
+    folder, name = os.path.split(path)
+    stem = name[: -len(".ts")].rstrip("0123456789")
+    if not stem:
+        return False
+    return os.path.exists(os.path.join(folder, f"{stem}{HLS_EXTENSION}"))
+
+
 def is_video(path: str) -> bool:
     try:
         # Sniffed only: a corrupt file with a video extension must not become a
@@ -172,6 +188,9 @@ def is_valid_media(path: str, user: User | None, name: str | None = None) -> boo
             the content: a RAW name is taken when LibRaw opens the file, and
             a sidecar name not at all (an upload is a photo or a video).
     """
+    if is_hls_segment(path):
+        logger.info("Skipping an HLS segment beside its playlist: %s", path)
+        return False
     if is_video(path=path):
         # Once per file of a scan: feature_enabled caches the site switches.
         video_on = feature_enabled("VIDEO")
