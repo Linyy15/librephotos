@@ -753,13 +753,19 @@ class StartupStepTest(SimpleTestCase):
         return str(raised.exception), [call.args[0] for call in teed.call_args_list]
 
     def test_no_backup_means_no_migration(self):
+        # The rename runs first (it is what makes the old names known), then the
+        # backup, which is the step that refuses when the disk is full.
         message, commands = self.start(
-            (1, ["Traceback ...", f"CommandError: {DISK_FULL}"])
+            (0, ["no version records to rename"]),
+            (1, ["Traceback ...", f"CommandError: {DISK_FULL}"]),
         )
 
-        self.assertEqual(len(commands), 1)
+        self.assertEqual(len(commands), 2)
         self.assertEqual(
-            commands[0][-3:], ["manage", "backup_database", "--if-pending-migrations"]
+            commands[0][-3:], ["manage", "rename_local_migrations", "--apply"]
+        )
+        self.assertEqual(
+            commands[1][-3:], ["manage", "backup_database", "--if-pending-migrations"]
         )
         self.assertTrue(
             message.startswith(
@@ -774,15 +780,19 @@ class StartupStepTest(SimpleTestCase):
 
     def test_a_refused_migration_names_the_check(self):
         message, commands = self.start(
-            (0, ["No pending migrations"]),
             (0, ["no version records to rename"]),
+            (0, ["No pending migrations"]),
             (1, NEWER_DATABASE_OUTPUT),
         )
 
-        # The fork renames its own migration records between the backup and the
-        # migrate step, so a 1.6.0.x database upgrades without re-running them.
+        # The fork renames its own migration records before the backup: the
+        # backup step skips a database this release refuses, and the old names
+        # are exactly what it refuses.
         self.assertEqual(
-            commands[1][-3:], ["manage", "rename_local_migrations", "--apply"]
+            commands[0][-3:], ["manage", "rename_local_migrations", "--apply"]
+        )
+        self.assertEqual(
+            commands[1][-3:], ["manage", "backup_database", "--if-pending-migrations"]
         )
         self.assertEqual(commands[2][-3:], ["manage", "migrate", "--noinput"])
         self.assertIn("could not update its database", message)
@@ -794,7 +804,7 @@ class StartupStepTest(SimpleTestCase):
 
     def test_a_failure_without_a_known_reason_still_says_what_failed(self):
         message, _ = self.start(
-            (0, []), (0, ["no version records to rename"]), (1, ["Segmentation fault"])
+            (0, ["no version records to rename"]), (0, []), (1, ["Segmentation fault"])
         )
         self.assertEqual(
             message, "LibrePhotos could not update its database, so it did not start."

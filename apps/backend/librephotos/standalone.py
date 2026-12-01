@@ -1290,6 +1290,21 @@ def prepare_database(startup: Startup | None = None) -> None:
     librephotos.E002 (issue #2315), which the message box then quotes.
     """
     startup = startup or Startup()
+    # This fork's own migrations were renumbered out of upstream's 0225/0226
+    # range (0250-0254 now). A database migrated by 1.6.0.x still records the
+    # old names, and migrate would either refuse it as newer than this release
+    # or run those operations a second time: the records are renamed first, and
+    # the operations behind them are the same ones, so nothing runs again.
+    #
+    # The rename comes before the backup, not after: the backup step skips a
+    # database librephotos.E002 refuses, and until the records are renamed this
+    # release does refuse the old ones, so a backup taken first would silently
+    # not happen -- the one start that most needs a copy.
+    run_startup_step(
+        ["rename_local_migrations", "--apply"],
+        "LibrePhotos could not update its database, so it did not start.",
+        startup,
+    )
     lines = run_startup_step(
         ["backup_database", "--if-pending-migrations"],
         "LibrePhotos could not back up your database before updating it, "
@@ -1300,16 +1315,6 @@ def prepare_database(startup: Startup | None = None) -> None:
     if total:
         startup.set_phase(startup_page.UPDATING)
         startup.status(STATUS_DATABASE_UPDATE.format(done=0, total=total))
-    # This fork's own migrations were renumbered out of upstream's 0225/0226
-    # range (0250-0254 now). A database migrated by 1.6.0.x still records the
-    # old names, and migrate would either refuse it as newer than this release
-    # or run those operations a second time: the records are renamed first, and
-    # the operations behind them are the same ones, so nothing runs again.
-    run_startup_step(
-        ["rename_local_migrations", "--apply"],
-        "LibrePhotos could not update its database, so it did not start.",
-        startup,
-    )
     run_startup_step(
         ["migrate", "--noinput"],
         "LibrePhotos could not update its database, so it did not start.",

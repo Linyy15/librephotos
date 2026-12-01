@@ -255,8 +255,8 @@ class StartupStatusTest(SimpleTestCase):
             order[1:],
             [
                 "page",
-                "backup_database",
                 "rename_local_migrations",
+                "backup_database",
                 "migrate",
                 ("starting",),
             ],
@@ -266,7 +266,9 @@ class StartupStatusTest(SimpleTestCase):
         # #2310: before migrate, not once the server answers.
         self.open_browser = True
         order, _, _, _ = self.start([], [])
-        self.assertEqual(order[:4], ["tray", "page", "browser", "backup_database"])
+        self.assertEqual(
+            order[:4], ["tray", "page", "browser", "rename_local_migrations"]
+        )
 
     def test_the_page_says_updating_while_migrations_run(self):
         applying = ["  Applying api.0160_x... OK\n", "  Applying api.0161_x... OK\n"]
