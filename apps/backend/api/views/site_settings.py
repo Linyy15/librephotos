@@ -56,6 +56,10 @@ from api.updates.check import check_for_updates
 SETTING_KEYS = (
     "ALLOW_REGISTRATION",
     "ALLOW_UPLOAD",
+    # The gate itself (1.6.0.83). The settings page's switch reads the current
+    # value from this answer, and every client's schema requires the field, so
+    # leaving it out made a valid answer look unparseable (1.7.0.01).
+    "ACCESS_LOCAL_ONLY",
     "SKIP_PATTERNS",
     "MAP_API_PROVIDER",
     "MAP_API_KEY",
@@ -182,6 +186,10 @@ class SiteSettingsView(APIView):
         out["demo_site"] = demo
         out["demo_username"] = settings.DEMO_USERNAME
         out["demo_password"] = settings.DEMO_PASSWORD
+        # The gate's switch reads its current state from here (1.7.0.01); the
+        # client's schema requires the field, and without it a perfectly good
+        # answer parsed as an error on every page that reads the settings.
+        out["access_local_only"] = config["ACCESS_LOCAL_ONLY"]
         out["skip_patterns"] = config["SKIP_PATTERNS"]
         out["heavyweight_process"] = 0
         out["map_api_provider"] = config["MAP_API_PROVIDER"]

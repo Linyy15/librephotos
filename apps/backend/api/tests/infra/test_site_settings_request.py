@@ -80,6 +80,20 @@ class SiteSettingsRequestTest(TestCase):
         self.assertTrue(config.ALLOW_UPLOAD)
         self.assertEqual(config.SKIP_PATTERNS, "@eaDir")
 
+    def test_the_get_answers_the_access_gate(self, _models):
+        """The gate is a switch in the form, so its current value comes back (1.7.0.01).
+
+        The client's schema requires the field: leaving it out made a valid
+        answer parse as an error, and every page that reads the settings showed
+        "could not read the server's answer".
+        """
+        with override_config(ACCESS_LOCAL_ONLY=True):
+            body = self.client.get("/api/sitesettings").json()
+        self.assertIs(True, body["access_local_only"])
+        with override_config(ACCESS_LOCAL_ONLY=False):
+            body = self.client.get("/api/sitesettings").json()
+        self.assertIs(False, body["access_local_only"])
+
     def test_a_whole_get_response_can_be_posted_back(self, _models):
         current = self.client.get("/api/sitesettings").json()
         response = self.post(current)
