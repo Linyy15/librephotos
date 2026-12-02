@@ -4,9 +4,9 @@
  * 3234 项的库，没人会翻到底。这一页每次随机给 5 个（可以只看视频），看完点「再来一批」，
  * 新的一批不会重复最近看过的 50 个。
  */
-import { Button, Group, SimpleGrid, Stack, Switch, Text } from "@mantine/core";
+import { Anchor, Button, Group, SimpleGrid, Stack, Switch, Text } from "@mantine/core";
 import { IconArrowsShuffle } from "@tabler/icons-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRoamPhotosQuery } from "../../api_client/photos/hooks/useRoamPhotosQuery";
@@ -49,6 +49,9 @@ function RoamPage() {
         <Text size="sm" c="dimmed">
           {t("roam.description")}
         </Text>
+        <Anchor component={Link} to="/roam-lab" size="sm">
+          换几种排版看看（试验页）→
+        </Anchor>
         <Group justify="space-between">
           <Switch
             label={t("roam.videosonly")}

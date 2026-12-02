@@ -10,6 +10,11 @@ const stubs = vi.hoisted(() => ({
   videosOnly: false,
 }));
 
+vi.mock("@tanstack/react-router", () => ({
+  createFileRoute: () => (options?: { component?: React.ComponentType }) => ({ options }),
+  Link: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+}));
+
 vi.mock("../../api_client/photos/hooks/useRoamPhotosQuery", () => ({
   useRoamPhotosQuery: (exclude: readonly string[], videosOnly: boolean) => {
     stubs.exclude = exclude;
