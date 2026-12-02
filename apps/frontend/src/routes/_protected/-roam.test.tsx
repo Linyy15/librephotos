@@ -1,4 +1,4 @@
-/** 漫游页（1.6.0.77）：一次 5 个，「再来一批」不重复刚看过的。 */
+/** 漫游页（1.6.0.77，1.7.0.11 起为「大图 + 胶片条」）。 */
 import { MantineProvider } from "@mantine/core";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,7 +12,10 @@ const stubs = vi.hoisted(() => ({
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options?: { component?: React.ComponentType }) => ({ options }),
-  Link: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+}));
+
+vi.mock("../../components/map/SpotLightbox", () => ({
+  SpotLightbox: ({ startId }: { startId: string }) => <div data-lightbox={startId} />,
 }));
 
 vi.mock("../../api_client/photos/hooks/useRoamPhotosQuery", () => ({
@@ -66,6 +69,14 @@ async function render(): Promise<HTMLElement> {
   return container;
 }
 
+const thumbSources = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll("img")).map(node => node.getAttribute("src"));
+
+const stripChips = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll("button")).filter(
+    button => button.getAttribute("aria-current") !== null || button.className.includes("chip")
+  );
+
 describe("the roam page", () => {
   it("shows the batch and asks for the next one without what it showed", async () => {
     const container = await render();
@@ -82,15 +93,39 @@ describe("the roam page", () => {
     expect(stubs.exclude).toEqual(["uuid-a", "uuid-b", "uuid-c", "uuid-d", "uuid-e"]);
   });
 
-  it("asks for each tile's thumbnail by its hash", async () => {
+  it("asks for each thumbnail by its hash", async () => {
     const container = await render();
-    const sources = Array.from(container.querySelectorAll("video, img")).map(node => node.getAttribute("src"));
+    const sources = thumbSources(container);
 
-    expect(sources.length).toBeGreaterThan(0);
+    // The large photo and the five strip chips.
+    expect(sources).toHaveLength(6);
     for (const source of sources) {
       expect(source).toContain("/media/square_thumbnails/hash-");
       expect(source).not.toContain("uuid-");
     }
+  });
+
+  it("switches the large photo from the strip", async () => {
+    const container = await render();
+    expect(thumbSources(container)[0]).toContain("hash-a");
+
+    await act(async () => {
+      stripChips(container)[3]?.click();
+    });
+
+    expect(thumbSources(container)[0]).toContain("hash-d");
+  });
+
+  it("opens the large photo in the lightbox, where a video plays", async () => {
+    const container = await render();
+    const large = Array.from(container.querySelectorAll("button")).find(button => button.className.includes("main"));
+    if (!large) throw new Error("no large photo");
+
+    await act(async () => {
+      large.click();
+    });
+
+    expect(container.querySelector("[data-lightbox]")?.getAttribute("data-lightbox")).toBe("uuid-a");
   });
 
   it("offers videos only", async () => {

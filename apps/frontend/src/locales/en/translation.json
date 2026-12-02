@@ -5272,6 +5272,7 @@
     "viewphoto": "View this photo",
     "playvideo": "Play this video",
     "pickphoto": "Show this one large",
+    "hint": "Open the large photo to watch a video; the strip switches it.",
     "next": "Another batch",
     "empty": "Nothing to draw from: the library has no items, or all of them were just shown."
   },

@@ -29,7 +29,6 @@ import { Route as ProtectedPhotosRouteImport } from './routes/_protected/photos'
 import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
 import { Route as ProtectedRecentRouteImport } from './routes/_protected/recent'
 import { Route as ProtectedRoamRouteImport } from './routes/_protected/roam'
-import { Route as ProtectedRoamLabRouteImport } from './routes/_protected/roam-lab'
 import { Route as ProtectedScreenshotsRouteImport } from './routes/_protected/screenshots'
 import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedShareTargetRouteImport } from './routes/_protected/share-target'
@@ -193,11 +192,6 @@ const ProtectedRecentRoute = ProtectedRecentRouteImport.update({
 const ProtectedRoamRoute = ProtectedRoamRouteImport.update({
   id: '/roam',
   path: '/roam',
-  getParentRoute: () => ProtectedRouteRoute,
-} as any)
-const ProtectedRoamLabRoute = ProtectedRoamLabRouteImport.update({
-  id: '/roam-lab',
-  path: '/roam-lab',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
 const ProtectedScreenshotsRoute = ProtectedScreenshotsRouteImport.update({
@@ -519,7 +513,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProtectedProfileRoute
   '/recent': typeof ProtectedRecentRoute
   '/roam': typeof ProtectedRoamRoute
-  '/roam-lab': typeof ProtectedRoamLabRoute
   '/screenshots': typeof ProtectedScreenshotsRoute
   '/settings': typeof ProtectedSettingsRoute
   '/share-target': typeof ProtectedShareTargetRoute
@@ -595,7 +588,6 @@ export interface FileRoutesByTo {
   '/profile': typeof ProtectedProfileRoute
   '/recent': typeof ProtectedRecentRoute
   '/roam': typeof ProtectedRoamRoute
-  '/roam-lab': typeof ProtectedRoamLabRoute
   '/screenshots': typeof ProtectedScreenshotsRoute
   '/settings': typeof ProtectedSettingsRoute
   '/share-target': typeof ProtectedShareTargetRoute
@@ -676,7 +668,6 @@ export interface FileRoutesById {
   '/_protected/profile': typeof ProtectedProfileRoute
   '/_protected/recent': typeof ProtectedRecentRoute
   '/_protected/roam': typeof ProtectedRoamRoute
-  '/_protected/roam-lab': typeof ProtectedRoamLabRoute
   '/_protected/screenshots': typeof ProtectedScreenshotsRoute
   '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/share-target': typeof ProtectedShareTargetRoute
@@ -758,7 +749,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/recent'
     | '/roam'
-    | '/roam-lab'
     | '/screenshots'
     | '/settings'
     | '/share-target'
@@ -834,7 +824,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/recent'
     | '/roam'
-    | '/roam-lab'
     | '/screenshots'
     | '/settings'
     | '/share-target'
@@ -914,7 +903,6 @@ export interface FileRouteTypes {
     | '/_protected/profile'
     | '/_protected/recent'
     | '/_protected/roam'
-    | '/_protected/roam-lab'
     | '/_protected/screenshots'
     | '/_protected/settings'
     | '/_protected/share-target'
@@ -1136,13 +1124,6 @@ declare module '@tanstack/react-router' {
       path: '/roam'
       fullPath: '/roam'
       preLoaderRoute: typeof ProtectedRoamRouteImport
-      parentRoute: typeof ProtectedRouteRoute
-    }
-    '/_protected/roam-lab': {
-      id: '/_protected/roam-lab'
-      path: '/roam-lab'
-      fullPath: '/roam-lab'
-      preLoaderRoute: typeof ProtectedRoamLabRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
     '/_protected/screenshots': {
@@ -1567,7 +1548,6 @@ interface ProtectedRouteRouteChildren {
   ProtectedProfileRoute: typeof ProtectedProfileRoute
   ProtectedRecentRoute: typeof ProtectedRecentRoute
   ProtectedRoamRoute: typeof ProtectedRoamRoute
-  ProtectedRoamLabRoute: typeof ProtectedRoamLabRoute
   ProtectedScreenshotsRoute: typeof ProtectedScreenshotsRoute
   ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedShareTargetRoute: typeof ProtectedShareTargetRoute
@@ -1635,7 +1615,6 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedProfileRoute: ProtectedProfileRoute,
   ProtectedRecentRoute: ProtectedRecentRoute,
   ProtectedRoamRoute: ProtectedRoamRoute,
-  ProtectedRoamLabRoute: ProtectedRoamLabRoute,
   ProtectedScreenshotsRoute: ProtectedScreenshotsRoute,
   ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedShareTargetRoute: ProtectedShareTargetRoute,

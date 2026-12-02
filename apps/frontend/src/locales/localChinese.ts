@@ -198,6 +198,7 @@ const overlay = {
     viewphoto: "查看这张照片",
     playvideo: "播放这段视频",
     pickphoto: "把这张放大",
+    hint: "点大图放大观看，视频在放大后才会播放；下面一排缩略图用来切换。",
     next: "再来一批",
     empty: "没有可抽的了：库里没有内容，或刚才都看过了。",
     failed: "随机抽取失败",
