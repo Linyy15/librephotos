@@ -22,17 +22,12 @@ function tileMediaKind(item: ImageItem, clipFailed: boolean): MediaKind {
   return clipFailed ? "images" : "clip";
 }
 
-/** Whether the tile shows a video's still poster, and its clip only on hover or focus. */
-export function showsPoster(item: ImageItem): boolean {
-  return tileMediaKind(item, false) === "poster";
-}
-
 type Props = Readonly<{
   item: LaidOutTile<ImageItem>;
   getUrl: TileUrl;
   containerWidth: number;
   scrollSpeed: ScrollSpeed;
-  /** Whether the pointer rests on the tile or it has keyboard focus; only a poster tile uses it. */
+  /** Whether the pointer rests on the tile or it has keyboard focus: plays a video's first seconds. */
   previewing: boolean;
 }>;
 
@@ -50,7 +45,7 @@ export function TileMedia({ item, getUrl: unversionedUrl, containerWidth, scroll
   const onClipError = () => setClipFailed(true);
 
   if (kind === "clip") {
-    return showFull && <GridClip src={getUrl(imageHash, gridHeight)} onFailed={onClipError} />;
+    return showFull && <GridClip src={getUrl(imageHash, gridHeight)} onFailed={onClipError} playing={previewing} />;
   }
 
   const poster = kind === "poster";

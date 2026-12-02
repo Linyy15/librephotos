@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { previewPlay, previewStop, previewTimeUpdate } from "../../../../hooks/useVideoHoverPreview";
 import styles from "./styles.module.css";
 import { useReleaseOnDetach } from "./useReleaseOnDetach";
 
@@ -8,23 +9,49 @@ type ClipProps = Readonly<{
   onFailed: () => void;
 }>;
 
+type GridClipProps = ClipProps &
+  Readonly<{
+    /** The pointer rests on the tile or it has keyboard focus (1.7.0.12). */
+    playing: boolean;
+  }>;
+
 /**
- * A video tile without a poster (scanned before #2026, until the poster job has run): the clip
- * itself is the grid square, mounted for every tile on screen with only its metadata preloaded,
- * and played while the pointer is on it.
+ * A video's clip used as its grid square: mounted with its metadata preloaded and the first frame
+ * showing, played for its first three seconds while the pointer is on it, then back to that frame.
  */
-export function GridClip({ src, onFailed }: ClipProps) {
+export function GridClip({ src, onFailed, playing }: GridClipProps) {
   const ref = useReleaseOnDetach();
+  const node = useRef<HTMLVideoElement | null>(null);
   const [canPlay, setCanPlay] = useState(false);
+
+  // Stable, or React would detach the ref on every render and clear the source with it. Never
+  // cleared: React detaches refs before it runs effect cleanups.
+  const hold = useCallback(
+    (element: HTMLVideoElement | null) => {
+      if (element !== null) node.current = element;
+      ref(element);
+    },
+    [ref]
+  );
+
+  useEffect(() => {
+    const element = node.current;
+    if (!element) return;
+    if (playing) {
+      previewPlay(element);
+    } else {
+      previewStop(element);
+    }
+  }, [playing]);
+
   return (
     <video
-      ref={ref}
+      ref={hold}
       className={`${styles.pigImg} ${styles.pigThumbnail}${canPlay ? ` ${styles.pigThumbnailLoaded}` : ""}`}
       src={src}
       preload="metadata"
       onCanPlay={() => setCanPlay(true)}
-      onMouseOver={event => void event.currentTarget.play()}
-      onMouseOut={event => event.currentTarget.pause()}
+      onTimeUpdate={previewTimeUpdate}
       onError={onFailed}
       muted
       loop
@@ -34,21 +61,35 @@ export function GridClip({ src, onFailed }: ClipProps) {
 }
 
 /**
- * The clip over a poster while the tile is previewed (#2026): mounted only then, it starts by
- * itself and fades in once it can play, so the poster under it shows until then. Unmounting it
- * releases the player.
+ * The clip over a still poster while the tile is previewed (#2026): mounted only then, so unmounting
+ * it releases the player. It plays three seconds and then rests on its first frame until the
+ * pointer leaves and comes back.
  */
 export function PreviewClip({ src, onFailed }: ClipProps) {
   const ref = useReleaseOnDetach();
+  const node = useRef<HTMLVideoElement | null>(null);
   const [canPlay, setCanPlay] = useState(false);
+
+  const hold = (element: HTMLVideoElement | null) => {
+    node.current = element;
+    ref(element);
+  };
+
+  useEffect(() => {
+    const element = node.current;
+    if (!element) return undefined;
+    previewPlay(element);
+    return () => previewStop(element);
+  }, []);
+
   return (
     <video
-      ref={ref}
+      ref={hold}
       className={`${styles.pigImg} ${styles.previewClip}${canPlay ? ` ${styles.previewClipPlaying}` : ""}`}
       src={src}
       preload="auto"
-      autoPlay
       onCanPlay={() => setCanPlay(true)}
+      onTimeUpdate={previewTimeUpdate}
       onError={onFailed}
       muted
       loop

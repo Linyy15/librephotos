@@ -15,8 +15,17 @@ import { MantineProvider } from "@mantine/core";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { PREVIEW_INTENT_MS } from "../hooks/useVideoHoverPreview";
 import { defined } from "../util/defined.test-utils";
 import { Tile } from "./Tile";
+
+// React synthesises enter/leave from pointerover/pointerout.
+function pointer(type: string, fallback: "pointerenter" | "pointerleave"): Event {
+  if (typeof PointerEvent === "function") {
+    return new PointerEvent(type, { bubbles: true, pointerType: "mouse" });
+  }
+  return new MouseEvent(fallback, { bubbles: true });
+}
 
 beforeAll(() => {
   // jsdom implements none of these, and the component calls all three.
@@ -83,22 +92,30 @@ describe("issue 2027: album cover tiles autoplay and loop", () => {
     expect(videos.every(video => video.getAttribute("preload") === "metadata")).toBe(true);
   });
 
-  it("plays on hover and stops again on leave", () => {
+  it("plays once the pointer has rested, and stops again on leave", () => {
+    vi.useFakeTimers();
     const covers = renderCovers(1);
     const video = defined(covers.querySelector("video"));
     const play = vi.spyOn(video, "play").mockResolvedValue(undefined);
     const pause = vi.spyOn(video, "pause");
 
     act(() => {
-      video.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      video.dispatchEvent(pointer("pointerover", "pointerenter"));
+    });
+    // Passing over the cover is not a preview: nothing plays before the pointer rests.
+    expect(play).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(PREVIEW_INTENT_MS + 10);
     });
     expect(play).toHaveBeenCalled();
 
     act(() => {
-      video.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+      video.dispatchEvent(pointer("pointerout", "pointerleave"));
     });
     expect(pause).toHaveBeenCalled();
     expect(video.currentTime).toBe(0);
+    vi.useRealTimers();
   });
 
   it("plays while the surrounding link has keyboard focus", () => {

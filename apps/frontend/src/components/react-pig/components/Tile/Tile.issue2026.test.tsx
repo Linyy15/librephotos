@@ -95,6 +95,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+  // The preview plays the clip itself now, and jsdom's play() is not implemented.
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   reducedMotion = false;
   vi.stubGlobal(
     "matchMedia",
@@ -141,8 +143,10 @@ describe("issue 2026: a still poster, and the clip only on hover", () => {
 
     const video = defined(button.querySelector("video"));
     expect(video.getAttribute("src")).toBe("/media/hash1?h=400");
-    expect(video.autoplay).toBe(true);
+    // It starts by itself now, muted, rather than through the autoplay attribute.
+    expect(video.autoplay).toBe(false);
     expect(video.muted).toBe(true);
+    expect(video.play).toHaveBeenCalled();
     expect(sources(button, "img")).toContain("/media/hash1?h=400&poster");
     expect(video.className).not.toMatch(/previewClipPlaying/);
 

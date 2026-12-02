@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { ImageItem, LaidOutTile, PigOverlay, ScrollSpeed, TileUrl } from "../../types";
 import styles from "./styles.module.css";
 import { tileLabel } from "./tileLabel";
-import { showsPoster, TileMedia } from "./TileMedia";
+import { TileMedia } from "./TileMedia";
 import { useClipPreview } from "./useClipPreview";
 
 type TileProps<T extends ImageItem> = {
@@ -43,8 +43,9 @@ function TileComponent<T extends ImageItem>({
   const isSelectable = selectable;
   const isSelected = selected;
   const isVideo = !isTemp && item.type !== undefined && item.type.includes("video");
-  // A video with a poster mounts its clip only while it is pointed at or focused (#2026).
-  const { previewing, handlers: previewHandlers } = useClipPreview(showsPoster(item));
+  // Every video previews while it is pointed at or focused (1.7.0.12): a poster one mounts its clip
+  // only then, and a tile whose square is the clip plays it for three seconds.
+  const { previewing, handlers: previewHandlers } = useClipPreview(isVideo);
 
   const TopRightOverlay = toprightoverlay;
   const BottomLeftOverlay = bottomleftoverlay;

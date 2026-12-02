@@ -1,8 +1,11 @@
 import { Box, Image, type MantineRadius } from "@mantine/core";
 import clsx from "clsx";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { mediaUrl } from "../../api_client/media/mediaUrl";
+import { previewPlay, previewStop, previewTimeUpdate, useHoverPreview } from "../../hooks/useVideoHoverPreview";
 import classes from "./MediaThumbnail.module.css";
+
+type Handlers = ReturnType<typeof useHoverPreview>["handlers"];
 
 type Props = Readonly<{
   imageHash: string;
@@ -17,14 +20,81 @@ type Props = Readonly<{
   fill?: boolean;
 }>;
 
+type ClipProps = Readonly<{
+  src: string;
+  size: number;
+  fill: boolean;
+  playing: boolean;
+  className?: string;
+  radius: MantineRadius;
+  alt: string;
+  handlers: Handlers;
+  onFailed: () => void;
+}>;
+
+/** A square clip: the first frame while resting, its first three seconds while previewed. */
+function Clip({ src, size, fill, playing, className, radius, alt, handlers, onFailed }: ClipProps) {
+  const node = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(
+    () => () => {
+      const element = node.current;
+      if (!element) return;
+      previewStop(element);
+      element.removeAttribute("src");
+      element.load();
+    },
+    []
+  );
+
+  useEffect(() => {
+    const element = node.current;
+    if (!element) return;
+    if (playing) {
+      previewPlay(element);
+    } else {
+      previewStop(element);
+    }
+  }, [playing]);
+
+  return (
+    <Box
+      w={fill ? "100%" : size}
+      h={fill ? "100%" : size}
+      bdrs={radius}
+      className={clsx(classes.thumbnail, classes.clip, className)}
+      {...handlers}
+    >
+      <video
+        ref={element => {
+          if (element !== null) node.current = element;
+        }}
+        // "#t=0.001" makes Safari paint the first frame (see components/Tile.tsx).
+        src={`${src}#t=0.001`}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onTimeUpdate={previewTimeUpdate}
+        onError={onFailed}
+        // A <video> has no alt: the name comes from aria-label, and a decorative one is hidden.
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : true}
+      />
+    </Box>
+  );
+}
+
 /**
- * A photo's or video's square thumbnail, still. A video's square thumbnail is its still poster as a
- * WebP when the library made one (#2026) and a short mp4 clip otherwise, which an <img> shows as a
- * showing its first frame. A caller that does not know the type (a list of hashes, a share) gets the
- * <img> first and the <video> when the image fails to load.
+ * A photo's or video's square thumbnail, still.
  *
- * Every square thumbnail outside the photo grid and the cover tiles (components/Tile.tsx) goes through
- * here (`ban/square-thumbnail-url`), so a video shows in every dialog and list (#2707).
+ * A video's squares are its clips, so its <img> fails and the square shows the clip's first frame
+ * (a still poster, when the library made one, lives at `<hash>.webp` and is not what this asks
+ * for). That clip previews its first three seconds when the pointer rests on it (1.7.0.12); a
+ * photo, whose still loads, never previews.
+ *
+ * Every square thumbnail outside the photo grid and the cover tiles (components/Tile.tsx) goes
+ * through here (`ban/square-thumbnail-url`), so a video shows in every dialog and list (#2707).
  */
 export function MediaThumbnail({
   imageHash,
@@ -37,46 +107,26 @@ export function MediaThumbnail({
   fill = false,
 }: Props) {
   const [failedAsImage, setFailedAsImage] = useState(false);
-  const videoNode = useRef<HTMLVideoElement | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const src = mediaUrl.squareThumbnail(imageHash);
-
-  // Never cleared, see Tile.tsx: React detaches refs before the cleanup below runs.
-  const holdVideoNode = useCallback((node: HTMLVideoElement | null) => {
-    if (node) videoNode.current = node;
-  }, []);
-
-  // Unmounting a <video> does not free its media player or cancel its fetch (see Tile.tsx); a
-  // selection preview can hold a hundred of them.
-  useEffect(
-    () => () => {
-      const element = videoNode.current;
-      if (!element) return;
-      element.removeAttribute("src");
-      element.load();
-    },
-    []
-  );
+  const { previewing, handlers } = useHoverPreview(failedAsImage && !previewFailed);
 
   if (failedAsImage) {
     return (
-      <Box
-        component="video"
-        ref={holdVideoNode}
-        // "#t=0.001" makes Safari paint the first frame (see Tile.tsx).
-        src={`${src}#t=0.001`}
-        width={fill ? undefined : size}
-        height={fill ? undefined : size}
-        className={clsx(classes.thumbnail, classes.video, className)}
-        bdrs={radius}
-        muted
-        playsInline
-        preload="metadata"
-        // A <video> has no alt: the name comes from aria-label, and a decorative one is hidden.
-        aria-label={alt || undefined}
-        aria-hidden={alt ? undefined : true}
+      <Clip
+        src={src}
+        size={size}
+        fill={fill}
+        playing={previewing}
+        className={className}
+        radius={radius}
+        alt={alt}
+        handlers={handlers}
+        onFailed={() => setPreviewFailed(true)}
       />
     );
   }
+
   return (
     <Image
       src={src}
