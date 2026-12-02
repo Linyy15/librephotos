@@ -1,10 +1,12 @@
 import type { PigPhoto } from "@librephotos/api-client";
-import { Box, Button, Group, SegmentedControl, Stack, Switch, Text } from "@mantine/core";
-import { IconArrowsShuffle } from "@tabler/icons-react";
+import { Media } from "@librephotos/api-client";
+import { Box, Button, Group, SegmentedControl, Stack, Switch, Text, UnstyledButton } from "@mantine/core";
+import { IconArrowsShuffle, IconPlayerPlay } from "@tabler/icons-react";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRoamPhotosQuery } from "../../api_client/photos/hooks/useRoamPhotosQuery";
 import { MediaThumbnail } from "../common/MediaThumbnail";
+import { SpotLightbox } from "../map/SpotLightbox";
 import { PageHeader } from "../PageHeader";
 import { SettingsPageFrame } from "../SettingsPageFrame";
 import classes from "./RoamLayouts.module.css";
@@ -18,9 +20,8 @@ type Style = (typeof STYLES)[number];
 /**
  * Five layouts of the same batch, for choosing one (2026-12-02).
  *
- * A test page: it draws the batch the roam page fetches, in each arrangement,
- * and nothing here decides which one ships. The picker at the top switches
- * between them without fetching again.
+ * A test page: it draws the batch the roam page fetches, in each arrangement, and nothing here
+ * decides which one ships. Any tile opens the lightbox, which is where a video actually plays.
  */
 export function RoamLabPage() {
   const { t } = useTranslation();
@@ -28,16 +29,27 @@ export function RoamLabPage() {
   const [videosOnly, setVideosOnly] = useState(false);
   const [style, setStyle] = useState<Style>("equal");
   const [active, setActive] = useState(0);
+  const [openId, setOpenId] = useState<string | null>(null);
   const photos = useRoamPhotosQuery(shown, videosOnly);
   const batch = photos.data ?? [];
   const main = batch[active] ?? batch[0];
 
   const next = () => setShown(previous => [...batch.map(photo => photo.id), ...previous].slice(0, REMEMBER));
 
-  const tile = (photo: PigPhoto, extra?: string) => (
-    <Box key={photo.id} className={extra === undefined ? classes.tile : `${classes.tile} ${extra}`}>
-      <MediaThumbnail imageHash={photo.image_hash} size={220} radius={0} className={classes.frame} />
-    </Box>
+  const tile = (photo: PigPhoto) => (
+    <UnstyledButton
+      key={photo.id}
+      className={classes.tile}
+      onClick={() => setOpenId(photo.id)}
+      aria-label={photo.type === Media.VIDEO ? t("roam.playvideo") : t("roam.viewphoto")}
+    >
+      <MediaThumbnail imageHash={photo.image_hash} size={220} fill radius={0} className={classes.frame} />
+      {photo.type === Media.VIDEO && (
+        <Box component="span" className={classes.playBadge}>
+          <IconPlayerPlay size={18} />
+        </Box>
+      )}
+    </UnstyledButton>
   );
 
   return (
@@ -95,29 +107,54 @@ export function RoamLabPage() {
 
             {style === "filmstrip" && main !== undefined && (
               <Box className={classes.filmstrip}>
-                <Box className={classes.filmstripMain}>
-                  <MediaThumbnail imageHash={main.image_hash} size={520} radius={0} className={classes.frame} />
-                </Box>
+                <UnstyledButton
+                  className={classes.filmstripMain}
+                  onClick={() => setOpenId(main.id)}
+                  aria-label={main.type === Media.VIDEO ? t("roam.playvideo") : t("roam.viewphoto")}
+                >
+                  <MediaThumbnail imageHash={main.image_hash} size={520} fill radius={0} className={classes.frame} />
+                  {main.type === Media.VIDEO && (
+                    <Box component="span" className={classes.playBadge}>
+                      <IconPlayerPlay size={28} />
+                    </Box>
+                  )}
+                </UnstyledButton>
                 <Box className={classes.filmstripStrip}>
                   {batch.map((photo, index) => (
-                    <Box
+                    <UnstyledButton
                       key={photo.id}
-                      className={index === active ? classes.filmstripActive : undefined}
+                      className={index === active ? classes.filmstripActive : classes.filmstripItem}
                       onClick={() => setActive(index)}
+                      aria-label={t("roam.pickphoto")}
                     >
-                      <MediaThumbnail imageHash={photo.image_hash} size={140} radius={0} className={classes.frame} />
-                    </Box>
+                      <MediaThumbnail
+                        imageHash={photo.image_hash}
+                        size={140}
+                        fill
+                        radius={0}
+                        className={classes.frame}
+                      />
+                      {photo.type === Media.VIDEO && (
+                        <Box component="span" className={classes.stripPlay}>
+                          <IconPlayerPlay size={12} />
+                        </Box>
+                      )}
+                    </UnstyledButton>
                   ))}
                 </Box>
               </Box>
             )}
 
             <Text size="xs" c="dimmed">
-              当前版式：{[...STYLES].indexOf(style) + 1}/{STYLES.length} · 这一批 {batch.length} 张
+              {style === "filmstrip" ? "点大图播放/查看；点下面的小图切换大图" : "点任意一张放大观看，视频在放大后播放"}
+              {" · "}
+              当前版式 {[...STYLES].indexOf(style) + 1}/{STYLES.length} · 这一批 {batch.length} 张
             </Text>
           </Stack>
         )}
       </Stack>
+
+      {openId !== null && <SpotLightbox photos={batch} startId={openId} onClose={() => setOpenId(null)} />}
     </SettingsPageFrame>
   );
 }

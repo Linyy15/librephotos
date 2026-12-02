@@ -10,6 +10,10 @@ import { tempPigPhoto } from "../../util/util";
 import { renderInMantine, setUpMantineDom } from "../modals/confirmModal.test-utils";
 import { RoamLabPage } from "./RoamLabPage";
 
+vi.mock("../map/SpotLightbox", () => ({
+  SpotLightbox: ({ startId }: { startId: string }) => <div data-lightbox={startId} />,
+}));
+
 const photos = vi.hoisted(() => ({ data: [] as PigPhoto[] }));
 
 vi.mock("../../api_client/photos/hooks/useRoamPhotosQuery", () => ({
@@ -64,6 +68,20 @@ describe("the roam layout lab", () => {
       const expected = label === "大图+胶片条" ? 6 : 5;
       expect(container.querySelectorAll("[data-thumb]").length, label).toBe(expected);
     }
+  });
+
+  it("opens the lightbox on a tile, which is where a video plays", async () => {
+    photos.data = batch();
+    const { container } = await renderInMantine(<RoamLabPage />);
+
+    const tile = defined(
+      Array.from(container.querySelectorAll("button")).find(button => button.querySelector("[data-thumb]") !== null)
+    );
+    tile.click();
+
+    await vi.waitFor(() => {
+      expect(defined(container.querySelector("[data-lightbox]")).getAttribute("data-lightbox")).toBe("id-0");
+    });
   });
 
   it("says so when the batch is empty", async () => {

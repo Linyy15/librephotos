@@ -13,6 +13,8 @@ type Props = Readonly<{
   radius?: MantineRadius;
   /** The text alternative. Empty (decorative) by default. */
   alt?: string;
+  /** Fill the parent box instead of `size` pixels (a layout that decides its own dimensions). */
+  fill?: boolean;
 }>;
 
 /**
@@ -32,6 +34,7 @@ export function MediaThumbnail({
   // A cover shares the album covers' radius (Mantine's md, 8px).
   radius = cover ? "md" : 4,
   alt = "",
+  fill = false,
 }: Props) {
   const [failedAsImage, setFailedAsImage] = useState(false);
   const videoNode = useRef<HTMLVideoElement | null>(null);
@@ -61,8 +64,8 @@ export function MediaThumbnail({
         ref={holdVideoNode}
         // "#t=0.001" makes Safari paint the first frame (see Tile.tsx).
         src={`${src}#t=0.001`}
-        width={size}
-        height={size}
+        width={fill ? undefined : size}
+        height={fill ? undefined : size}
         className={clsx(classes.thumbnail, classes.video, className)}
         bdrs={radius}
         muted
@@ -77,8 +80,8 @@ export function MediaThumbnail({
   return (
     <Image
       src={src}
-      w={size}
-      h={size}
+      w={fill ? "100%" : size}
+      h={fill ? "100%" : size}
       className={clsx(classes.thumbnail, className)}
       radius={radius}
       alt={alt}

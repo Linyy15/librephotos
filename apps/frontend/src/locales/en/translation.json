@@ -5269,6 +5269,9 @@
     "title": "Roam",
     "description": "Five at random from the library, videos or all. Show another batch when you are done with these; the last 50 you saw are skipped.",
     "videosonly": "Videos only",
+    "viewphoto": "View this photo",
+    "playvideo": "Play this video",
+    "pickphoto": "Show this one large",
     "next": "Another batch",
     "empty": "Nothing to draw from: the library has no items, or all of them were just shown."
   },
