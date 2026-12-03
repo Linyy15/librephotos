@@ -14,7 +14,7 @@ export const usePhotoShareMutation = () =>
     mutationFn: (request: { photoId: string; action: PhotoShareAction; expiresAt?: string | null }) =>
       endpoints.setPhotoShareLink(apiClient, request.photoId, request.action, request.expiresAt),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: photoKeys.shares() });
+      void queryClient.invalidateQueries({ queryKey: photoKeys.shares() });
     },
     onError: () => {
       notification.error(i18n.t("sharing.photoLinkFailed"), { title: i18n.t("sharing.photoLink") });

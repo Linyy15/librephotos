@@ -12,6 +12,6 @@ export const useCreateTagMutation = () =>
       return tag;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: tagKeys.all });
+      void queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
   });

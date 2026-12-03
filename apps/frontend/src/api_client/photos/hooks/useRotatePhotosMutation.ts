@@ -22,6 +22,6 @@ export const useRotatePhotosMutation = () =>
       notification.photoRotated(request.clockwiseDegrees);
 
       invalidatePhotoLists(queryClient);
-      queryClient.invalidateQueries({ queryKey: photoKeys.detail(request.image_hash) });
+      void queryClient.invalidateQueries({ queryKey: photoKeys.detail(request.image_hash) });
     },
   });

@@ -11,6 +11,6 @@ export const useDeleteTagMutation = () =>
       notification.deleteTag(name);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: tagKeys.all });
+      void queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
   });

@@ -9,8 +9,8 @@ export const useCancelJobMutation = () =>
     mutationFn: (id: number) => endpoints.cancelJob(apiClient, id),
     onSuccess: () => {
       notification.jobCancelled();
-      queryClient.invalidateQueries({ queryKey: jobKeys.all });
-      queryClient.invalidateQueries({ queryKey: jobKeys.worker() });
+      void queryClient.invalidateQueries({ queryKey: jobKeys.all });
+      void queryClient.invalidateQueries({ queryKey: jobKeys.worker() });
     },
     onError: () => {
       notification.requestFailed(i18n.t("toasts.canceljobfailedtitle"), i18n.t("toasts.canceljobfailed"));

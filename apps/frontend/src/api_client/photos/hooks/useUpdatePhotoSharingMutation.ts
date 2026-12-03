@@ -29,13 +29,13 @@ export const useUpdatePhotoSharingMutation = () =>
       return data;
     },
     onSuccess: (_, request) => {
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.sharedByMe() });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.sharedWithMe() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.sharedByMe() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.sharedWithMe() });
 
       // If we have a single photo in individual mode, invalidate its details
       const imageHash = singlePhotoHash(request);
       if (imageHash !== undefined) {
-        queryClient.invalidateQueries({ queryKey: photoKeys.detail(imageHash) });
+        void queryClient.invalidateQueries({ queryKey: photoKeys.detail(imageHash) });
       }
     },
   });

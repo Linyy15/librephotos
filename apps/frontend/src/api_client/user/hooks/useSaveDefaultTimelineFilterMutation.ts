@@ -38,7 +38,7 @@ export const useSaveDefaultTimelineFilterMutation = () =>
       );
       // The timeline sends its resolved filter in full, and saving does not
       // change what is on screen, so the date albums stay as they are.
-      queryClient.invalidateQueries({ queryKey: userKeys.selfDetails() });
+      void queryClient.invalidateQueries({ queryKey: userKeys.selfDetails() });
     },
     onError: () => {
       notification.requestFailed(i18n.t("timelinefilter.save"), i18n.t("timelinefilter.savefailed"));

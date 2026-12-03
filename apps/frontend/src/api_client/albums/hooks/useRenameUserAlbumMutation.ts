@@ -14,7 +14,7 @@ export const useRenameUserAlbumMutation = (options: MutationErrorOptions = {}) =
     },
     onSuccess: (_, { id }) => {
       // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.userAlbum(id) });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.userAlbum(id) });
     },
   });

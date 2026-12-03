@@ -580,7 +580,7 @@ class UserSerializer(serializers.ModelSerializer):
     def get_avatar_url(self, obj: User) -> str | None:
         try:
             return obj.avatar.url
-        except Exception:
+        except ValueError, AttributeError:
             return None
 
 

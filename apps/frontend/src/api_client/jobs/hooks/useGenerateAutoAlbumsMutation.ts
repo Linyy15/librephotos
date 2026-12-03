@@ -13,6 +13,6 @@ export const useGenerateAutoAlbumsMutation = () =>
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
     },
   });

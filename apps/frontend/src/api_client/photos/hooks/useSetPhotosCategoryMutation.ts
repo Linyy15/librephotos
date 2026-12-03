@@ -41,10 +41,10 @@ export const useSetPhotosCategoryMutation = () =>
       // the Screenshots page, and changes the stats tiles. Photo details are
       // keyed by hash or id depending on the caller, so all of them (only the
       // lightbox's few are loaded) refetch.
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbums") });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbum") });
-      queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
-      queryClient.invalidateQueries({ queryKey: photoKeys.details() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbums") });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbum") });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
+      void queryClient.invalidateQueries({ queryKey: photoKeys.details() });
     },
     // At hook level, so it also reports an Undo fired after the lightbox
     // closed (per-call callbacks of an unmounted component never run).

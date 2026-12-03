@@ -18,10 +18,10 @@ import { invalidatePhotoLists } from "../invalidatePhotoLists";
  */
 function invalidateAfterMetadataEdit(queryClient: QueryClient, photoIds: string[]) {
   photoIds.forEach(photoId => {
-    queryClient.invalidateQueries({ queryKey: photoKeys.metadata(photoId) });
+    void queryClient.invalidateQueries({ queryKey: photoKeys.metadata(photoId) });
   });
-  queryClient.invalidateQueries({ queryKey: photoKeys.details() });
-  queryClient.invalidateQueries({ queryKey: tagKeys.all });
+  void queryClient.invalidateQueries({ queryKey: photoKeys.details() });
+  void queryClient.invalidateQueries({ queryKey: tagKeys.all });
   invalidatePhotoLists(queryClient);
 }
 

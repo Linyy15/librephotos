@@ -9,7 +9,7 @@ export const useToggleUserAlbumLockedMutation = () =>
       await endpoints.setUserAlbumLocked(apiClient, id, locked);
     },
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.userAlbum(id) });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.userAlbum(id) });
     },
   });

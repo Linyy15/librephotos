@@ -44,9 +44,9 @@ export function useRemoveFromStackMutation() {
     mutationFn: ({ stackId, data }: { stackId: string; data: StackPhotosRequest }) =>
       endpoints.removePhotosFromStack(apiClient, stackId, data.photo_hashes),
     onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: stackKeys.detail(variables.stackId) });
-      queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.detail(variables.stackId) });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
     },
   });
 }
@@ -57,8 +57,8 @@ export function useMergeStacksMutation() {
   return useMutation({
     mutationFn: (data: StackPhotosRequest) => endpoints.mergeStacks(apiClient, data.photo_hashes),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
       // Stack badges and covers are drawn from the grid data.
       invalidatePhotoLists(queryClient);
     },
@@ -71,8 +71,8 @@ export function useCreateManualStackMutation() {
   return useMutation({
     mutationFn: (data: StackPhotosRequest) => endpoints.createManualStack(apiClient, data.photo_hashes),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
       // Stack badges and covers are drawn from the grid data.
       invalidatePhotoLists(queryClient);
     },
@@ -85,8 +85,8 @@ export function useDeleteStackMutation() {
   return useMutation({
     mutationFn: (id: string) => endpoints.deleteStack(apiClient, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
     },
   });
 }
@@ -99,8 +99,8 @@ export function useDetectStacksMutation() {
       await startJob(() => endpoints.detectStacks(apiClient, options || {}));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.stats() });
     },
   });
 }
@@ -112,8 +112,8 @@ export function useSetCoverPhotoMutation() {
     mutationFn: ({ stackId, photoHash }: { stackId: string; photoHash: string }) =>
       endpoints.setStackPrimary(apiClient, stackId, photoHash),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: stackKeys.detail(variables.stackId) });
-      queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.detail(variables.stackId) });
+      void queryClient.invalidateQueries({ queryKey: stackKeys.lists() });
     },
   });
 }

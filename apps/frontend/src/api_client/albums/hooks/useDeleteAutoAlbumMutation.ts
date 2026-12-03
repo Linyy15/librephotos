@@ -15,7 +15,7 @@ export const useDeleteAutoAlbumMutation = () =>
       notification.deleteAlbum(albumTitle);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("autoAlbum") });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("autoAlbum") });
     },
   });

@@ -9,8 +9,8 @@ export const useGenerateImageToTextCaptionMutation = () =>
       await endpoints.generatePhotoCaption(apiClient, id);
     },
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: photoKeys.detail(id) });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("search") });
+      void queryClient.invalidateQueries({ queryKey: photoKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("search") });
     },
     onError: error => {
       // The model is fetched with the other models; a fresh install can ask

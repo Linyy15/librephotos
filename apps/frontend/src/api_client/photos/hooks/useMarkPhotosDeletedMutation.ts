@@ -25,8 +25,8 @@ export const useMarkPhotosDeletedMutation = () =>
     onSuccess: (_data, request) => {
       applyTrashToggleToGrids(queryClient, request, request.deleted);
       // Cached details hold in_trashcan, which drives the lightbox's Delete/Restore toggle.
-      queryClient.invalidateQueries({ queryKey: photoKeys.details() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.photoMonthCounts() });
+      void queryClient.invalidateQueries({ queryKey: photoKeys.details() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.photoMonthCounts() });
     },
   });

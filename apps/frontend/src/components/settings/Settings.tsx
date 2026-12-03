@@ -45,7 +45,7 @@ export function Settings() {
 
   useEffect(() => {
     if (auth?.access?.user_id) {
-      queryClient.invalidateQueries({ queryKey: userKeys.selfDetails() });
+      void queryClient.invalidateQueries({ queryKey: userKeys.selfDetails() });
     }
   }, [auth?.access?.user_id, queryClient]);
 

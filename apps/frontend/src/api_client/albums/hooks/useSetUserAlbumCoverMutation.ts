@@ -12,6 +12,6 @@ export const useSetUserAlbumCoverMutation = () =>
     },
     onSuccess: () => {
       // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
     },
   });

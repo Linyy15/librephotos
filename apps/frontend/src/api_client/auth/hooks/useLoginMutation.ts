@@ -49,7 +49,7 @@ export const useLoginMutation = (options?: UseLoginOptions) => {
       // tab (sign-up, for one, never observes the query) would otherwise bounce
       // the protected shell back to /login until its refetch lands.
       queryClient.setQueryData(authKeys.isAuthenticated(), true);
-      queryClient.invalidateQueries();
+      void queryClient.invalidateQueries();
       if (navigateOnSuccess && options?.redirectTo && isSameOriginPath(options.redirectTo)) {
         // As an href, so the query string of the page left behind survives
         // (`to` takes a route path only).

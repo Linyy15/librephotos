@@ -51,6 +51,7 @@ from api.models.photo import CategorySource
 from api.models.photo_caption import PhotoCaption
 from api.models.photo_ocr import PhotoOcr
 from api.models.task_queue import HEAVY_QUEUE
+from api.models.thumbnail import Thumbnail
 from api.photos.paths import folder_path_q
 from api.runtime import sidecars
 from api.runtime.features import feature_enabled
@@ -497,7 +498,7 @@ def ocr_image_source(photo: Photo) -> str | None:
             return main_file.path
     try:
         return photo.thumbnail.thumbnail_big.path
-    except Exception:
+    except ValueError, AttributeError, Thumbnail.DoesNotExist:
         return None
 
 

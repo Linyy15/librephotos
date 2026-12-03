@@ -15,12 +15,12 @@ export const useScanPhotosMutation = () =>
       notification.startPhotoScan();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
-      queryClient.invalidateQueries({ queryKey: jobKeys.all });
-      queryClient.invalidateQueries({ queryKey: jobKeys.worker() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.photoMonthCounts() });
-      queryClient.invalidateQueries({ queryKey: serverKeys.stats() });
-      queryClient.invalidateQueries({ queryKey: serverKeys.storageStats() });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
+      void queryClient.invalidateQueries({ queryKey: jobKeys.all });
+      void queryClient.invalidateQueries({ queryKey: jobKeys.worker() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.photoMonthCounts() });
+      void queryClient.invalidateQueries({ queryKey: serverKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: serverKeys.storageStats() });
     },
   });

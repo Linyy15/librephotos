@@ -10,7 +10,7 @@ export const useSavePhotoCaptionMutation = () =>
       notification.savePhotoCaptions();
     },
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: photoKeys.detail(id) });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("search") });
+      void queryClient.invalidateQueries({ queryKey: photoKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("search") });
     },
   });

@@ -15,7 +15,7 @@ export const useServiceActionMutation = () =>
     mutationFn: ({ serviceName, action }: ServiceAction) => endpoints.runServiceAction(apiClient, serviceName, action),
     onSuccess: data => {
       notification.serviceActionSuccess(data.message);
-      queryClient.invalidateQueries({ queryKey: serviceKeys.healths() });
+      void queryClient.invalidateQueries({ queryKey: serviceKeys.healths() });
     },
     onError: (_error, variables) => {
       notification.requestFailed(

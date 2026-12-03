@@ -14,9 +14,9 @@ export const useUpdateEmailConfigMutation = (options: MutationErrorOptions = {})
     meta: mutationErrorMeta(options),
     mutationFn: (config: EmailConfigUpdate) => endpoints.updateEmailConfig(apiClient, config),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: settingsKeys.emailConfig() });
+      void queryClient.invalidateQueries({ queryKey: settingsKeys.emailConfig() });
       // The forgot-password link visibility depends on email_configured.
-      queryClient.invalidateQueries({ queryKey: settingsKeys.site() });
+      void queryClient.invalidateQueries({ queryKey: settingsKeys.site() });
     },
   });
 

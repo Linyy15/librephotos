@@ -17,9 +17,9 @@ export const useRenamePersonAlbumMutation = () =>
     },
     onSuccess: () => {
       // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: albumKeys.peopleAlbums() });
-      queryClient.invalidateQueries({ queryKey: faceKeys.personFaces() });
-      queryClient.invalidateQueries({ queryKey: faceKeys.incomplete() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.peopleAlbums() });
+      void queryClient.invalidateQueries({ queryKey: faceKeys.personFaces() });
+      void queryClient.invalidateQueries({ queryKey: faceKeys.incomplete() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
     },
   });

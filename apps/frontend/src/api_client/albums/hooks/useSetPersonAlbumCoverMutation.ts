@@ -16,6 +16,6 @@ export const useSetPersonAlbumCoverMutation = () =>
     },
     onSuccess: () => {
       // Person album covers affect the people albums listing
-      queryClient.invalidateQueries({ queryKey: albumKeys.peopleAlbums() });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.peopleAlbums() });
     },
   });

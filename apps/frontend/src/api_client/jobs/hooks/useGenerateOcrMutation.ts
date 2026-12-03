@@ -22,8 +22,8 @@ export const useGenerateOcrMutation = () =>
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: jobKeys.all });
-      queryClient.invalidateQueries({ queryKey: jobKeys.worker() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
+      void queryClient.invalidateQueries({ queryKey: jobKeys.all });
+      void queryClient.invalidateQueries({ queryKey: jobKeys.worker() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
     },
   });

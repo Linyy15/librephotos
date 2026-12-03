@@ -40,7 +40,7 @@ export function ServiceList() {
   };
 
   const handleRefresh = () => {
-    queryClient.invalidateQueries({ queryKey: serviceKeys.healths() });
+    void queryClient.invalidateQueries({ queryKey: serviceKeys.healths() });
   };
 
   return (

@@ -30,7 +30,7 @@ export const useToggleUserAlbumPublicMutation = (options: MutationErrorOptions =
       });
     },
     onSuccess: (_, { albumId }) => {
-      queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.userAlbum(albumId) });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.userAlbums() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.userAlbum(albumId) });
     },
   });

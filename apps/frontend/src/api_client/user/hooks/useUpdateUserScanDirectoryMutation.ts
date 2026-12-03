@@ -16,8 +16,8 @@ export const useUpdateUserScanDirectoryMutation = (options: MutationErrorOptions
     mutationFn: ({ id, scan_directory }: UpdateScanDirectoryRequest) =>
       endpoints.manageUpdateUser(apiClient, id, { scan_directory }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: userKeys.list() });
-      queryClient.invalidateQueries({ queryKey: userKeys.selfDetails() });
+      void queryClient.invalidateQueries({ queryKey: userKeys.list() });
+      void queryClient.invalidateQueries({ queryKey: userKeys.selfDetails() });
     },
   });
 };

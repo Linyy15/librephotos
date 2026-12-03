@@ -47,7 +47,7 @@ export const useTagPhotosByNameMutation = () =>
       return applied;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: tagKeys.all });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("tagAlbum") });
+      void queryClient.invalidateQueries({ queryKey: tagKeys.all });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("tagAlbum") });
     },
   });

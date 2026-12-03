@@ -9,11 +9,11 @@ export const useDeleteMissingPhotosMutation = () =>
       await startJob(() => endpoints.deleteMissingPhotos(apiClient));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbums") });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbum") });
-      queryClient.invalidateQueries({ queryKey: photoGridKeys.recentlyAdded() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
-      queryClient.invalidateQueries({ queryKey: statsKeys.photoMonthCounts() });
+      void queryClient.invalidateQueries({ queryKey: albumKeys.autoAlbums() });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbums") });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.kind("dateAlbum") });
+      void queryClient.invalidateQueries({ queryKey: photoGridKeys.recentlyAdded() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.counts() });
+      void queryClient.invalidateQueries({ queryKey: statsKeys.photoMonthCounts() });
     },
   });
