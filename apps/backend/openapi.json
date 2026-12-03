@@ -25094,6 +25094,10 @@
             "nullable": true,
             "description": "The town or region of the photo's place, for a small label; null\nwithout a place.",
             "readOnly": true
+          },
+          "video": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "required": [
@@ -25103,7 +25107,8 @@
           "id",
           "image_hash",
           "place",
-          "short_place"
+          "short_place",
+          "video"
         ]
       },
       "LocationSummaryResponse": {

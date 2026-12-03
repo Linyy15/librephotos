@@ -10,6 +10,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
+import { defined } from "../../util/defined.test-utils";
 import { tempPigPhoto } from "../../util/util";
 import { MemoryCard } from "./MemoryCard";
 
@@ -79,10 +80,14 @@ async function renderCard(memory: Memory) {
 }
 
 describe("MemoryCard", () => {
-  it("shows a video cover as a video", async () => {
+  it("shows a video cover as a video, playing the stream over its still", async () => {
     await renderCard(memoryWithCover(Media.VIDEO));
 
-    expect(container.querySelector("video")?.getAttribute("src")).toBe("/media/square_thumbnails/cover#t=0.001");
+    const video = defined(container.querySelector("video"));
+    // The square is a still in libraries that make one, so the cover plays the video itself and
+    // keeps the still as its poster (2026-12-04).
+    expect(video.getAttribute("src")).toBe("/media/photos/cover.mp4");
+    expect(video.getAttribute("poster")).toBe("/media/square_thumbnails/cover");
     expect(container.querySelector("img")).toBeNull();
   });
 

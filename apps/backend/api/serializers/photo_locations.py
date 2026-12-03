@@ -97,6 +97,8 @@ class LocatedPhotoSerializer(serializers.ModelSerializer[Photo]):
             "exif_gps_lon",
             "place",
             "short_place",
+            # A video, whose tile previews its first seconds on hover (2026-12-04).
+            "video",
         )
         read_only_fields = fields
 

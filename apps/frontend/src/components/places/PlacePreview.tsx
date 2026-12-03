@@ -33,7 +33,12 @@ export function PlacePreview({ query }: Props) {
       {data && data.cover_photos.length > 0 && (
         <Group gap={4}>
           {data.cover_photos.map(photo => (
-            <MediaThumbnail key={photo.image_hash} imageHash={photo.image_hash} size={THUMBNAIL_SIZE} />
+            <MediaThumbnail
+              key={photo.image_hash}
+              imageHash={photo.image_hash}
+              size={THUMBNAIL_SIZE}
+              video={photo.video}
+            />
           ))}
         </Group>
       )}

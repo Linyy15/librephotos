@@ -62,7 +62,8 @@ export function TileMedia({ item, getUrl: unversionedUrl, containerWidth, scroll
         height={item.style.height}
       />
       {poster && previewing && showFull && !clipFailed && (
-        <PreviewClip src={getUrl(imageHash, gridHeight)} onFailed={onClipError} />
+        // The video itself: its square is a still, and playing a still shows nothing.
+        <PreviewClip src={getUrl(imageHash, gridHeight, false, true)} onFailed={onClipError} />
       )}
     </>
   );

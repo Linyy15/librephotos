@@ -36,7 +36,14 @@ export function RoamFilmstrip({ photos, onOpen }: Props) {
         onClick={() => onOpen(active)}
         aria-label={active.type === Media.VIDEO ? t("roam.playvideo") : t("roam.viewphoto")}
       >
-        <MediaThumbnail imageHash={active.image_hash} size={960} fill radius={0} className={classes.image} />
+        <MediaThumbnail
+          imageHash={active.image_hash}
+          size={960}
+          fill
+          radius={0}
+          video={active.type === Media.VIDEO}
+          className={classes.image}
+        />
         {active.type === Media.VIDEO && (
           <Box component="span" className={classes.play}>
             <IconPlayerPlay size={30} />
@@ -53,7 +60,14 @@ export function RoamFilmstrip({ photos, onOpen }: Props) {
             aria-label={t("roam.pickphoto")}
             aria-current={photo.id === active.id}
           >
-            <MediaThumbnail imageHash={photo.image_hash} size={160} fill radius={0} className={classes.image} />
+            <MediaThumbnail
+              imageHash={photo.image_hash}
+              size={160}
+              fill
+              radius={0}
+              video={photo.type === Media.VIDEO}
+              className={classes.image}
+            />
             {photo.type === Media.VIDEO && (
               <Box component="span" className={classes.chipPlay}>
                 <IconPlayerPlay size={12} />

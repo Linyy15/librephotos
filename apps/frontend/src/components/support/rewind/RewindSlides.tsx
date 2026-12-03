@@ -1,3 +1,4 @@
+import { Media } from "@librephotos/api-client";
 import type { PigPhoto, Rewind } from "@librephotos/api-client";
 import { Avatar, Box, Button, Group, Stack, Text } from "@mantine/core";
 import { IconBrandGithub as Github } from "@tabler/icons-react";
@@ -33,7 +34,7 @@ function Thumbnails({ photos, className, size }: ThumbnailsProps) {
     <div className={className}>
       {photos.map(photo => (
         <div key={photo.id} className={classes.cell}>
-          <MediaThumbnail imageHash={photo.image_hash} size={size} radius={0} />
+          <MediaThumbnail imageHash={photo.image_hash} size={size} radius={0} video={photo.type === Media.VIDEO} />
         </div>
       ))}
     </div>

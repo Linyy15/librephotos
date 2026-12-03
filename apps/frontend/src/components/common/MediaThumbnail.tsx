@@ -18,6 +18,12 @@ type Props = Readonly<{
   alt?: string;
   /** Fill the parent box instead of `size` pixels (a layout that decides its own dimensions). */
   fill?: boolean;
+  /**
+   * A video, watched by the caller: its square previews the video itself while the pointer rests on
+   * it (2026-12-04). Without this a still shows and nothing previews, because a video's square
+   * loads as a picture whenever the library made one.
+   */
+  video?: boolean;
 }>;
 
 type ClipProps = Readonly<{
@@ -105,11 +111,31 @@ export function MediaThumbnail({
   radius = cover ? "md" : 4,
   alt = "",
   fill = false,
+  video = false,
 }: Props) {
   const [failedAsImage, setFailedAsImage] = useState(false);
   const [previewFailed, setPreviewFailed] = useState(false);
   const src = mediaUrl.squareThumbnail(imageHash);
-  const { previewing, handlers } = useHoverPreview(failedAsImage && !previewFailed);
+  // A known video previews from its own stream; one the caller did not name previews the square
+  // itself, which only exists when that square is a clip.
+  const stream = mediaUrl.video(imageHash);
+  const { previewing, handlers } = useHoverPreview((video || failedAsImage) && !previewFailed);
+
+  if (previewing && !previewFailed) {
+    return (
+      <Clip
+        src={video ? stream : src}
+        size={size}
+        fill={fill}
+        playing
+        className={className}
+        radius={radius}
+        alt={alt}
+        handlers={handlers}
+        onFailed={() => setPreviewFailed(true)}
+      />
+    );
+  }
 
   if (failedAsImage) {
     return (
@@ -117,7 +143,7 @@ export function MediaThumbnail({
         src={src}
         size={size}
         fill={fill}
-        playing={previewing}
+        playing={false}
         className={className}
         radius={radius}
         alt={alt}
@@ -136,6 +162,7 @@ export function MediaThumbnail({
       radius={radius}
       alt={alt}
       onError={() => setFailedAsImage(true)}
+      {...handlers}
     />
   );
 }

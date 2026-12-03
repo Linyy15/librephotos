@@ -104,7 +104,13 @@ function NearbyTile({
       onClick={() => onPick(photo)}
       w={TILE_SIZE + 8}
     >
-      <MediaThumbnail imageHash={photo.image_hash} size={TILE_SIZE} radius="sm" className={classes.thumbnail} />
+      <MediaThumbnail
+        imageHash={photo.image_hash}
+        size={TILE_SIZE}
+        radius="sm"
+        video={photo.video}
+        className={classes.thumbnail}
+      />
       <Text size="xs" lineClamp={1} mt={4}>
         {photo.short_place || place}
       </Text>

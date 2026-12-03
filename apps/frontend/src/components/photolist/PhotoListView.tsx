@@ -70,12 +70,15 @@ const isDateGroupList = (photoset: DatePhotosGroup[] | PigPhoto[]): photoset is 
 // picks between them through the tile's srcSet. The ThumbHash stands in while either loads.
 const SMALL_SQUARE_PX = 250;
 
-const getTileUrl = (imageHash: string, pxHeight: number, poster = false) =>
-  poster
-    ? mediaUrl.squarePoster(imageHash)
-    : pxHeight <= SMALL_SQUARE_PX
-      ? mediaUrl.gridSquare(imageHash)
-      : mediaUrl.squareThumbnail(imageHash);
+const getTileUrl = (imageHash: string, pxHeight: number, poster = false, stream = false) =>
+  // A video's square is a still in this library, so a hover preview plays the video itself.
+  stream
+    ? mediaUrl.video(imageHash)
+    : poster
+      ? mediaUrl.squarePoster(imageHash)
+      : pxHeight <= SMALL_SQUARE_PX
+        ? mediaUrl.gridSquare(imageHash)
+        : mediaUrl.squareThumbnail(imageHash);
 
 // The pages that load their own date groups read the visible ones in the shape Pig reports.
 export type { GroupedImageItem, PigHandle, PigVisibleGroup } from "../react-pig";

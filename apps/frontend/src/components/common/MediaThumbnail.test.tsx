@@ -3,7 +3,7 @@
  * and date preview showed every selected video as a broken image (#2707).
  */
 import React, { act } from "react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { defined } from "../../util/defined.test-utils";
 import { renderInMantine, setUpMantineDom } from "../modals/confirmModal.test-utils";
 import { MediaThumbnail } from "./MediaThumbnail";
@@ -11,6 +11,13 @@ import { MediaThumbnail } from "./MediaThumbnail";
 vi.mock("../../api_client/urls", () => ({ serverAddress: "", shareAddress: "" }));
 
 beforeAll(setUpMantineDom);
+
+beforeEach(() => {
+  // jsdom implements no media element, and a preview plays one.
+  HTMLMediaElement.prototype.play = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  HTMLMediaElement.prototype.pause = vi.fn<() => void>();
+  HTMLMediaElement.prototype.load = vi.fn<() => void>();
+});
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -51,5 +58,36 @@ describe("MediaThumbnail", () => {
       image.dispatchEvent(new Event("error"));
     });
     expect(defined(container.querySelector("video")).getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("previews a named video from its own stream, not from the square", async () => {
+    // A library whose squares are stills (#649): the square loads as a picture, so without the
+    // caller's flag nothing could ever play. The pointer resting starts the video itself.
+    const { container } = await renderInMantine(<MediaThumbnail imageHash="abc" size={40} video />);
+    expect(container.querySelector("video")).toBeNull();
+
+    const image = defined(container.querySelector("img"));
+    await act(async () => {
+      image.dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+    });
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 300));
+    });
+
+    expect(defined(container.querySelector("video")).getAttribute("src")).toContain("/media/photos/abc.mp4");
+  });
+
+  it("keeps a photo a still, however long the pointer rests", async () => {
+    const { container } = await renderInMantine(<MediaThumbnail imageHash="abc" size={40} />);
+
+    const image = defined(container.querySelector("img"));
+    await act(async () => {
+      image.dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+    });
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 300));
+    });
+
+    expect(container.querySelector("video")).toBeNull();
   });
 });

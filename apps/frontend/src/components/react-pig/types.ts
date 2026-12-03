@@ -57,7 +57,13 @@ export type ImageItem = {
  * Builds a tile's address from its `image_hash` and the height it is shown at. With `poster`, the
  * address of a video's still poster rather than its clip (#2026).
  */
-export type TileUrl = (imageHash: string, size: number, poster?: boolean) => string;
+export type TileUrl = (
+  imageHash: string,
+  size: number,
+  poster?: boolean,
+  /** A video's stream, for its hover preview; the square cannot play when it is a still. */
+  stream?: boolean
+) => string;
 
 /** A date group of tiles, for `groupByDate`. */
 export type GroupedImageItem<T extends ImageItem = ImageItem> = {

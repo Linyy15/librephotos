@@ -44,6 +44,9 @@ export const LocatedPhoto = z.object({
   place: z.string().nullable(),
   // Its town or region, for a small label; null without a place.
   short_place: z.string().nullable(),
+  // A video, whose tile previews its first seconds on hover (2026-12-04). Optional: older
+  // servers do not send it, and their tiles are stills.
+  video: z.boolean().optional().default(false),
 });
 export type LocatedPhoto = z.infer<typeof LocatedPhoto>;
 

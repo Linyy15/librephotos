@@ -61,6 +61,7 @@ const PORTO: LocatedPhoto = {
   exif_gps_lon: -8.61,
   place: "Ribeira, Porto, Portugal",
   short_place: "Porto",
+  video: false,
 };
 
 function summary(count: number, withLocation: number): LocationSummaryResponse {

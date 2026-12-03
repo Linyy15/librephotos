@@ -89,7 +89,9 @@ describe("issue 2027: album cover tiles autoplay and loop", () => {
     const covers = renderCovers(12);
     const videos = Array.from(covers.querySelectorAll("video"));
 
-    expect(videos.every(video => video.getAttribute("preload") === "metadata")).toBe(true);
+    // "none" since the still became the poster (2026-12-04): a cover fetches nothing until the
+    // pointer rests on it. "auto" would fetch a whole clip for every cover on the page.
+    expect(videos.every(video => video.getAttribute("preload") === "none")).toBe(true);
   });
 
   it("plays once the pointer has rested, and stops again on leave", () => {

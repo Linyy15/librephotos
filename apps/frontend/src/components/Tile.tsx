@@ -24,7 +24,10 @@ type Props = {
 export function Tile({ video = false, width, height, style, image_hash, className, alt = "" }: Props) {
   const [videoFailed, setVideoFailed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const src = mediaUrl.squareThumbnail(image_hash);
+  const still = mediaUrl.squareThumbnail(image_hash);
+  // A video's square is a still in libraries that make one, so it cannot play; the cover plays the
+  // stream and keeps the still as the picture until the stream has a frame (2026-12-04).
+  const src = video ? mediaUrl.video(image_hash) : still;
   const node = useRef<HTMLVideoElement | null>(null);
   const showingVideo = video && !videoFailed;
   const { previewing, handlers } = useHoverPreview(showingVideo);
@@ -85,15 +88,16 @@ export function Tile({ video = false, width, height, style, image_hash, classNam
         height={height}
         style={style}
         className={className}
-        // "#t=0.001" makes iOS Safari paint the first frame; with preload="metadata" and no poster
-        // it otherwise shows nothing.
-        src={`${src}#t=0.001`}
+        // "#t=0.001" makes iOS Safari paint the first frame; the still is the poster until then.
+        src={video ? src : `${src}#t=0.001`}
+        poster={video ? still : undefined}
         muted
         loop
         playsInline
         // No autoPlay: a cover is a cover. Every album, person, thing and place page renders one of
-        // these per tile, and letting them all run keeps that many decoders busy (#2027).
-        preload="metadata"
+        // these per tile, and letting them all run keeps that many decoders busy (#2027). With the
+        // still as its poster nothing is fetched until the pointer rests on it.
+        preload={video ? "none" : "metadata"}
         onTimeUpdate={previewTimeUpdate}
         onError={() => setVideoFailed(true)}
         // A <video> has no alt: the name comes from aria-label, and a decorative one is hidden
@@ -103,5 +107,5 @@ export function Tile({ video = false, width, height, style, image_hash, classNam
       />
     );
   }
-  return <Image className={className} style={style} width={width} height={height} src={src} alt={alt} />;
+  return <Image className={className} style={style} width={width} height={height} src={still} alt={alt} />;
 }

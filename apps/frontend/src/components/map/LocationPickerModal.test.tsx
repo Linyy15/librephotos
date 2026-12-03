@@ -390,6 +390,7 @@ const PORTO: LocatedPhoto = {
   exif_gps_lon: -8.61,
   place: "Ribeira, Porto, Portugal",
   short_place: "Porto",
+  video: false,
 };
 
 describe("LocationPickerModal: photos taken nearby in time (#2279)", () => {
