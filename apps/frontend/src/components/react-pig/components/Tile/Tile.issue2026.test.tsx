@@ -15,7 +15,9 @@ import { forgetLoaded } from "../../utils/loadedImages";
 import Tile from "./Tile";
 import { PREVIEW_DELAY_MS } from "./useClipPreview";
 
-function getUrl(imageHash: string, size: number, poster = false) {
+function getUrl(imageHash: string, size: number, poster = false, stream = false) {
+  // A preview asks for the video itself: its square is a still.
+  if (stream) return `/videos/${imageHash}`;
   return `/media/${imageHash}?h=${size}${poster ? "&poster" : ""}`;
 }
 
@@ -142,7 +144,7 @@ describe("issue 2026: a still poster, and the clip only on hover", () => {
     rest();
 
     const video = defined(button.querySelector("video"));
-    expect(video.getAttribute("src")).toBe("/media/hash1?h=400");
+    expect(video.getAttribute("src")).toBe("/videos/hash1");
     // It starts by itself now, muted, rather than through the autoplay attribute.
     expect(video.autoplay).toBe(false);
     expect(video.muted).toBe(true);
@@ -261,13 +263,18 @@ describe("issue 2026: a still poster, and the clip only on hover", () => {
     expect(button.querySelectorAll("video")).toHaveLength(1);
   });
 
-  it("shows a still square, not a poster, with the animated previews off", () => {
-    const { button, wrapper } = renderTile(videoItem({ animated_preview: false }));
+  it("shows a still square, and previews the video itself on hover", () => {
+    // Scanned with the animated previews off (#649): the square is a still, so it is settled with
+    // video_poster false and the preview plays the video's stream (2026-12-04).
+    const { button, wrapper } = renderTile(videoItem({ animated_preview: false, video_poster: false }));
+
+    expect(button.querySelector("video")).toBeNull();
+    expect(sources(button, "img")).toEqual(["/media/hash1?h=400"]);
 
     pointer(wrapper, "pointerover");
     rest();
 
-    expect(button.querySelector("video")).toBeNull();
-    expect(sources(button, "img")).toEqual(["/media/hash1?h=400"]);
+    expect(defined(button.querySelector("video")).getAttribute("src")).toBe("/videos/hash1");
+    expect(sources(button, "img")).toContain("/media/hash1?h=400");
   });
 });

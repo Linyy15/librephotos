@@ -6,17 +6,20 @@ import { GridClip, PreviewClip } from "./TileClips";
 import { TileImages } from "./TileImages";
 
 /**
- * What a tile shows: nothing yet (a placeholder), pictures (a photo, or a video whose square is a
- * still, #649), a video's still poster with its clip on hover (#2026), or, for a video scanned
- * before posters existed, the clip itself.
+ * What a tile shows: nothing yet (a placeholder), a picture, a video's still (its own square, or the
+ * poster beside its clip, #2026) with the video previewed on hover, or, for a video whose square is
+ * the clip itself, that clip.
  */
-type MediaKind = "none" | "images" | "poster" | "clip";
+type MediaKind = "none" | "images" | "still" | "poster" | "clip";
 
 function tileMediaKind(item: ImageItem, clipFailed: boolean): MediaKind {
   if (item.isTemp) return "none";
   const isVideo = item.type !== undefined && item.type.includes("video");
-  if (!isVideo || item.animated_preview === false) return "images";
+  if (!isVideo) return "images";
   if (item.video_poster === true) return "poster";
+  // A square that is a still picture rather than a clip: scanned with the animated previews off
+  // (#649). It previews from the video's stream, like a poster tile does.
+  if (item.animated_preview === false) return "still";
   // A clip that fails to load shows the square as a still: one the list did not know about yet (a
   // rescan replaced the clip), or else the tile's colour shows through the broken image as before.
   return clipFailed ? "images" : "clip";
@@ -36,8 +39,8 @@ export function TileMedia({ item, getUrl: unversionedUrl, containerWidth, scroll
   const [clipFailed, setClipFailed] = useState(false);
   const kind = tileMediaKind(item, clipFailed);
   if (kind === "none") return null;
-  const getUrl: TileUrl = (hash, size, poster) =>
-    withThumbhashVersion(unversionedUrl(hash, size, poster), item.thumbhash, item.thumbnail_version);
+  const getUrl: TileUrl = (hash, size, poster, stream) =>
+    withThumbhashVersion(unversionedUrl(hash, size, poster, stream), item.thumbhash, item.thumbnail_version);
   // A placeholder has no image yet; a loaded tile always has one.
   const imageHash = item.image_hash ?? "";
   const gridHeight = getImageHeight(containerWidth);
@@ -49,6 +52,8 @@ export function TileMedia({ item, getUrl: unversionedUrl, containerWidth, scroll
   }
 
   const poster = kind === "poster";
+  // Both kinds of still preview: the video plays over the picture, which stays until it has a frame.
+  const previewable = kind === "poster" || kind === "still";
   return (
     <>
       <TileImages
@@ -61,7 +66,7 @@ export function TileMedia({ item, getUrl: unversionedUrl, containerWidth, scroll
         width={item.style.width}
         height={item.style.height}
       />
-      {poster && previewing && showFull && !clipFailed && (
+      {previewable && previewing && showFull && !clipFailed && (
         // The video itself: its square is a still, and playing a still shows nothing.
         <PreviewClip src={getUrl(imageHash, gridHeight, false, true)} onFailed={onClipError} />
       )}
