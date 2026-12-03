@@ -167,6 +167,8 @@ export const overlayPart2 = {
       "本地定制版 {{current}}：官方更新检查已关闭，不会下载官方版本覆盖本地改动。新版本请手动覆盖安装。",
   },
   selectionactions: {
+    outoflibrary: "移出图库",
+    outoflibrarynote: "文件留在原处；照片从所有列表消失，回收站里也会移出，扫描会跳过。到设置里可以放回。",
     removefromalbum: "仅移出相册…",
     removephotostitle_one: "从「{{title}}」移出 {{count}} 项？",
     removephotostitle_other: "从「{{title}}」移出 {{count}} 项？",

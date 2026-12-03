@@ -62,6 +62,24 @@ class OutOfLibraryTest(TestCase):
             Photo.objects.shown().filter(image_hash=self.photo.image_hash).exists()
         )
 
+    def test_a_trashed_photo_leaves_the_trash_when_it_is_moved_out(self) -> None:
+        """Out of the library is a place of its own: not the trash as well (2026-12-04)."""
+        trashed = self.client.post(
+            "/api/photosedit/setdeleted/",
+            {"image_hashes": [self.photo.image_hash], "deleted": True},
+            format="json",
+        )
+        self.assertEqual(trashed.status_code, 200, trashed.content)
+        self.photo.refresh_from_db()
+        self.assertTrue(self.photo.in_trashcan)
+
+        self.out()
+
+        self.photo.refresh_from_db()
+        self.assertTrue(self.photo.out_of_library)
+        self.assertFalse(self.photo.in_trashcan, "it cannot be in the trash and out of the library")
+        self.assertIsNone(self.photo.trashed_at)
+
     def test_another_accounts_photos_are_not_touched(self) -> None:
         other = create_test_photo(owner=create_test_user(username="someone-else"))
 

@@ -472,8 +472,8 @@ class SetPhotosOutOfLibrary(BulkPhotoMutationView):
     """Move photos out of the library, or back in, keeping the files on disk.
 
     Out of the library means: hidden from every list (``out_of_library`` joins
-    ``shown_photo_q`` and ``hidden`` is set with it), and skipped by the scan,
-    which would otherwise import the file again on its next pass. The file,
+    ``shown_photo_q`` and ``hidden`` is set with it), out of the trash when it was there, and
+    skipped by the scan, which would otherwise import the file again on its next pass. The file,
     its hash and its rows stay, so putting it back is one UPDATE.
     """
 
@@ -488,11 +488,17 @@ class SetPhotosOutOfLibrary(BulkPhotoMutationView):
 
     def write(self, user: User, photos: QuerySet[Photo], value: object) -> int:
         now = timezone.now()
-        return photos.update(
-            out_of_library=value,
-            out_of_library_at=now if value else None,
-            hidden=value,
-        )
+        fields: dict[str, object] = {
+            "out_of_library": value,
+            "out_of_library_at": now if value else None,
+            "hidden": value,
+        }
+        if value:
+            # Out of the library is a place of its own: a photo cannot be in the trash and out of
+            # the library at once (2026-12-04).
+            fields["in_trashcan"] = False
+            fields["trashed_at"] = None
+        return photos.update(**fields)
 
 
 class MaintenanceView(APIView):

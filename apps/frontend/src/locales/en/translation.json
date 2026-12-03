@@ -1153,6 +1153,8 @@
     "oldestfirst": "{{counts}} · Oldest first"
   },
   "selectionactions": {
+    "outoflibrary": "Move out of the library",
+    "outoflibrarynote": "The files stay on disk; the photos leave every list, the trash too, and the scan skips them. Put them back from Settings.",
     "photoactions": "Photo actions",
     "labelwithselection": "{{label}}: {{selection}}",
     "favorite": "Favorite",

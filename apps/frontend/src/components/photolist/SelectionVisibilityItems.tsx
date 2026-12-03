@@ -2,6 +2,7 @@ import { Menu, Text } from "@mantine/core";
 import {
   IconArchive as Archive,
   IconArchiveOff as ArchiveOff,
+  IconBoxOff as BoxOff,
   IconEye as Eye,
   IconEyeOff as EyeOff,
   IconGlobe as Globe,
@@ -9,7 +10,11 @@ import {
 } from "@tabler/icons-react";
 import React, { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { useSetPhotosArchivedMutation, useSetPhotosHiddenMutation } from "../../api_client/photos/hooks";
+import {
+  useSetOutOfLibraryMutation,
+  useSetPhotosArchivedMutation,
+  useSetPhotosHiddenMutation,
+} from "../../api_client/photos/hooks";
 import type { PhotoSelection } from "../../api_client/photos/photoSelection";
 import { ICON_SIZE } from "../../uiConstants";
 import { DisabledReason } from "../common/DisabledReason";
@@ -78,12 +83,17 @@ export function SelectionVisibilityItems({ disabledReason, selection, hide, arch
   const { t } = useTranslation();
   const setPhotosHidden = useSetPhotosHiddenMutation();
   const setPhotosArchived = useSetPhotosArchivedMutation();
+  const setOutOfLibrary = useSetOutOfLibraryMutation();
   const setHidden = (hidden: boolean) => {
     setPhotosHidden.mutate({ ...selection(), hidden });
     onDone();
   };
   const setArchived = (archived: boolean) => {
     setPhotosArchived.mutate({ ...selection(), archived });
+    onDone();
+  };
+  const setOutOfLibraryNow = () => {
+    setOutOfLibrary.mutate({ ...selection(), out: true });
     onDone();
   };
   return (
@@ -122,6 +132,13 @@ export function SelectionVisibilityItems({ disabledReason, selection, hide, arch
           onClick={() => setArchived(false)}
         />
       )}
+      <VisibilityItem
+        disabledReason={disabledReason}
+        icon={<BoxOff size={ICON_SIZE.menu} />}
+        label={t("selectionactions.outoflibrary")}
+        note={t("selectionactions.outoflibrarynote")}
+        onClick={setOutOfLibraryNow}
+      />
     </>
   );
 }
