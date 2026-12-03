@@ -53,6 +53,8 @@ export function TileMedia({ item, getUrl: unversionedUrl, containerWidth, scroll
     <>
       <TileImages
         urlFor={size => getUrl(imageHash, size, poster)}
+        // A photo also has the 250px square; a video's poster does not (its still is the big one).
+        smallUrl={poster ? undefined : getUrl(imageHash, 250)}
         placeholderSrc={thumbhashDataUrl(item.thumbhash)}
         showFull={showFull}
         gridHeight={gridHeight}

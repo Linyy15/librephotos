@@ -17,6 +17,7 @@ from api.mime import EXIF_ORIENTED_EXTENSIONS, extension
 from api.models.photo import Photo
 from api.models.thumbnail import (
     ANIMATED_THUMBNAIL_DIRS,
+    GRID_SQUARE_DIR,
     STATIC_THUMBNAIL_DIRS,
     Thumbnail,
     thumbnail_file_paths,
@@ -366,7 +367,7 @@ def create_thumbnail(
 
 # Output directory -> height of the square (WebP) thumbnails. They are resized
 # from the big one, which is BIG_THUMBNAIL_HEIGHT high.
-SQUARE_THUMBNAIL_HEIGHTS = {"square_thumbnails": 500}
+SQUARE_THUMBNAIL_HEIGHTS = {"square_thumbnails": 500, GRID_SQUARE_DIR: 250}
 
 
 def create_static_thumbnails(
@@ -544,10 +545,14 @@ def create_thumbnail_for_video(
     command = [
         "-y",
         *thumbnail_threads(),
-        "-i",
-        input_path,
+        # Before ``-i``, not after: ffmpeg then seeks by the container's index instead of decoding
+        # the file up to the timestamp. On a 16 GB 4K clip the old order took minutes per video
+        # (the slowest in one library was 55), and a large share of a scan's time with it
+        # (2026-12-03). The frame grabbed is the same one either way.
         "-ss",
         "00:00:00.000",
+        "-i",
+        input_path,
         "-vframes",
         "1",
         *NO_METADATA,
@@ -820,6 +825,11 @@ def generate_thumbnail(thumbnail: Thumbnail) -> None:
         thumbnail.square_thumbnail.name = os.path.join(
             "square_thumbnails", photo_hash + square_extension
         )
+        # A video's 250px square is the same still, made from the big one by create_video_posters.
+        if not photo.video:
+            thumbnail.square_thumbnail_250.name = os.path.join(
+                GRID_SQUARE_DIR, photo_hash + ".webp"
+            )
         thumbnail.save()
         if photo.video:
             _remove_replaced_video_squares(photo_hash, square_extension)

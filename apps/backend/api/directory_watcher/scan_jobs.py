@@ -62,6 +62,7 @@ from api.metadata import takeout
 from api.metadata.reader import existing_sidecars
 from api.mime import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS, extension
 from api.models import File, FileCopy, LongRunningJob, Photo, Thumbnail, User
+from api.models.thumbnail import STATIC_THUMBNAIL_DIRS
 from api.photos import indexed_mtimes
 from api.photos.files import (
     detach_missing_files,
@@ -829,8 +830,8 @@ def scan_photos(
     # (1.6.0.14); the counter would otherwise carry over from the last one.
     file_order.reset()
     thumbnail_dirs = [
-        os.path.join(settings.MEDIA_ROOT, "square_thumbnails"),
-        os.path.join(settings.MEDIA_ROOT, "thumbnails_big"),
+        os.path.join(settings.MEDIA_ROOT, directory)
+        for directory in STATIC_THUMBNAIL_DIRS
     ]
     for directory in thumbnail_dirs:
         os.makedirs(directory, exist_ok=True)

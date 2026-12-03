@@ -39,7 +39,11 @@ from api.mime import mime_type, still_content_type
 from api.models import AlbumUser, AlbumUserPhoto, Photo
 from api.models.album_user_share import AlbumUserShare
 from api.models.photo import HEAVY_PHOTO_COLUMNS
-from api.models.thumbnail import ANIMATED_THUMBNAIL_DIRS, LEGACY_SQUARE_DIR
+from api.models.thumbnail import (
+    ANIMATED_THUMBNAIL_DIRS,
+    GRID_SQUARE_DIR,
+    LEGACY_SQUARE_DIR,
+)
 from api.models.user import User
 from api.photos.zip_downloads import zip_file_name
 from api.runtime import binaries
@@ -581,6 +585,8 @@ class MediaServingView(APIView):
             return None
         if "thumbnails_big" in path:
             field = thumbnail.thumbnail_big
+        elif GRID_SQUARE_DIR in path:
+            field = thumbnail.square_thumbnail_250
         else:
             field = thumbnail.square_thumbnail
         # An empty FileField raises ValueError on .path/.name access downstream.

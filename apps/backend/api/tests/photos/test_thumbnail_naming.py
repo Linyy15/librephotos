@@ -67,7 +67,8 @@ class ThumbnailNamingTest(TestCase):
         self.assertEqual(kwargs["hash"], photo.image_hash)
         self.assertNotEqual(kwargs["hash"], str(photo.id))
         self.assertEqual(
-            kwargs["output_paths"], ["thumbnails_big", "square_thumbnails"]
+            kwargs["output_paths"],
+            ["thumbnails_big", "square_thumbnails", "square_thumbnails_250"],
         )
         thumbnail.refresh_from_db()
         self.assertEqual(

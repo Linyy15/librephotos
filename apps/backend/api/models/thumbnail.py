@@ -10,7 +10,11 @@ from api.models.photo import Photo
 # Static thumbnails are webp. A video's squares are mp4 clips instead, or webp
 # stills when the animated previews are switched off (#649); a video can have
 # either on disk, depending on the switch when it was last scanned.
-STATIC_THUMBNAIL_DIRS = ("thumbnails_big", "square_thumbnails")
+# The 250px grid square (2026-12-03): a phone's tiles are about that wide, and asking for the
+# 500px one spends about four times the bytes. Its own directory, because the upgrade task below
+# deletes the legacy one.
+GRID_SQUARE_DIR = "square_thumbnails_250"
+STATIC_THUMBNAIL_DIRS = ("thumbnails_big", "square_thumbnails", GRID_SQUARE_DIR)
 ANIMATED_THUMBNAIL_DIRS = ("square_thumbnails",)
 # 250 px squares made up to 1.6: the grid's blurred preview, replaced by the
 # ThumbHash. No longer made; /media/square_thumbnails_small/ serves the square,
@@ -77,6 +81,9 @@ class Thumbnail(models.Model):
     # selects it, works while the new one starts; to be dropped in a later
     # release.
     square_thumbnail_small = models.ImageField(upload_to="square_thumbnails_small")
+    # The 250px grid square (2026-12-03): what a phone's tiles ask for, instead of the
+    # 500px one. Made with the others, from the same decode.
+    square_thumbnail_250 = models.ImageField(upload_to=GRID_SQUARE_DIR, blank=True)
     aspect_ratio = models.FloatField(blank=True, null=True)
     dominant_color = models.TextField(blank=True, null=True)
     # The picture in ~25 bytes, base64 (api.thumbnails.thumbhash): the grid

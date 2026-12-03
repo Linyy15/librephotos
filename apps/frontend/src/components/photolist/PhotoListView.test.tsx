@@ -343,12 +343,16 @@ describe("PhotoListView memoisation", () => {
 });
 
 describe("PhotoListView thumbnail addresses", () => {
-  it("builds them from the image hash Pig passes, the one square at every size", async () => {
+  it("asks for the 250px square at a small size and the 500px one at a larger size", async () => {
     await render({});
     const getUrl = defined(lastPigProps().getUrl);
 
-    expect(getUrl("abc123", 100)).toMatch(/\/media\/square_thumbnails\/abc123$/);
+    // A phone-sized tile: about a quarter of the bytes of the 500px square.
+    expect(getUrl("abc123", 100)).toMatch(/\/media\/square_thumbnails_250\/abc123$/);
+    expect(getUrl("abc123", 250)).toMatch(/\/media\/square_thumbnails_250\/abc123$/);
+    // A desktop tile is drawn larger than the 250px square holds.
     expect(getUrl("abc123", 400)).toMatch(/\/media\/square_thumbnails\/abc123$/);
+    // A video's still has no small variant: its poster is the big thumbnail.
     expect(getUrl("abc123", 100, true)).toMatch(/\/media\/square_thumbnails\/abc123\.webp$/);
   });
 });

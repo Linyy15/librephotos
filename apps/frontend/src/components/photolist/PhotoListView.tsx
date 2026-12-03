@@ -65,10 +65,17 @@ const scrollToY = (y: number) => {
 const isDateGroupList = (photoset: DatePhotosGroup[] | PigPhoto[]): photoset is DatePhotosGroup[] =>
   photoset.every(entry => "items" in entry);
 
-// Pig passes a tile's `image_hash`. One size: the ThumbHash stands in while it loads, so the 250px
-// squares older releases made for small tiles are not asked for.
-const getTileUrl = (imageHash: string, _pxHeight: number, poster = false) =>
-  poster ? mediaUrl.squarePoster(imageHash) : mediaUrl.squareThumbnail(imageHash);
+// Pig passes a tile's `image_hash` and the height it will draw at. A tile asks for the 250px square
+// when it is drawn at about that size and for the 500px one otherwise (2026-12-03); the browser
+// picks between them through the tile's srcSet. The ThumbHash stands in while either loads.
+const SMALL_SQUARE_PX = 250;
+
+const getTileUrl = (imageHash: string, pxHeight: number, poster = false) =>
+  poster
+    ? mediaUrl.squarePoster(imageHash)
+    : pxHeight <= SMALL_SQUARE_PX
+      ? mediaUrl.gridSquare(imageHash)
+      : mediaUrl.squareThumbnail(imageHash);
 
 // The pages that load their own date groups read the visible ones in the shape Pig reports.
 export type { GroupedImageItem, PigHandle, PigVisibleGroup } from "../react-pig";

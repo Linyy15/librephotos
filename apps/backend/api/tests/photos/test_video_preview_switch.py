@@ -194,7 +194,8 @@ class VideoSquareRenderTest(_MediaRootTestCase):
                 render.generate_thumbnail(photo.thumbnail)
 
         self.assertEqual(
-            stills.call_args.kwargs["output_paths"], ["thumbnails_big", SQUARE]
+            stills.call_args.kwargs["output_paths"],
+            ["thumbnails_big", SQUARE, "square_thumbnails_250"],
         )
         photo.thumbnail.refresh_from_db()
         self.assertTrue(photo.thumbnail.square_thumbnail.name.endswith(".webp"))

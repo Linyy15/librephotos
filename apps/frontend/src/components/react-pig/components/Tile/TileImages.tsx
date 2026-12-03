@@ -5,6 +5,12 @@ import styles from "./styles.module.css";
 type Props = Readonly<{
   /** The address of the picture at a height; a poster tile asks for its video's still. */
   urlFor: (size: number) => string;
+  /**
+   * The 250px square beside the picture, when there is one (2026-12-03): a tile about that wide
+   * asks for it instead of the 500px one, which is about four times the bytes. Undefined for a
+   * video's poster, whose only still is the big thumbnail.
+   */
+  smallUrl?: string;
   /** The blurred placeholder (a decoded ThumbHash), shown until the image has loaded; none without one. */
   placeholderSrc: string | null;
   /** Off while scrolling fast: only the placeholder shows, unless the picture loaded before. */
@@ -23,7 +29,7 @@ type Props = Readonly<{
  * A picture this page has shown before (the tile scrolled out of the grid and back, or the grid was
  * laid out again) shows at once, even while scrolling fast: no placeholder, no fade.
  */
-export function TileImages({ placeholderSrc, urlFor, showFull, gridHeight, width, height }: Props) {
+export function TileImages({ placeholderSrc, urlFor, smallUrl, showFull, gridHeight, width, height }: Props) {
   const src = urlFor(gridHeight);
   const [loadedSrc, setLoadedSrc] = useState(() => (hasLoaded(src) ? src : null));
   // Seen at mount: shown as it is, without fading in over its placeholder.
@@ -64,6 +70,12 @@ export function TileImages({ placeholderSrc, urlFor, showFull, gridHeight, width
             .filter(Boolean)
             .join(" ")}
           src={src}
+          {...(smallUrl === undefined
+            ? {}
+            : {
+                srcSet: `${smallUrl} 250w, ${src} 500w`,
+                sizes: `${width}px`,
+              })}
           width={width}
           height={height}
           alt=""

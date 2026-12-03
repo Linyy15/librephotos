@@ -52,6 +52,22 @@ class VideoThumbnailFfmpegTest(SimpleTestCase):
         # run_tool checks the exit status unless told not to.
         self.assertNotIn("check", run.call_args.kwargs)
 
+    def test_the_seek_comes_before_the_input(self):
+        """ffmpeg seeks by index only then; after ``-i`` it decodes the file up to the timestamp.
+
+        Measured on a 783 MB clip: 0.1 s instead of 3.5 s, and the frame is the same one. On a
+        16 GB 4K clip the old order took minutes per video (2026-12-03).
+        """
+        with mock.patch.object(render.binaries, "run_tool") as run:
+            render.create_thumbnail_for_video("/v.mov", "out", "h", ".webp")
+
+        _, command = run.call_args.args
+        self.assertLess(
+            command.index("-ss"),
+            command.index("-i"),
+            "-ss must come before -i, or ffmpeg decodes the file from its start",
+        )
+
     def test_a_failed_run_raises_with_the_end_of_stderr(self):
         with (
             mock.patch.object(render.binaries, "run_tool", side_effect=_failed_run),

@@ -12,6 +12,7 @@ import {
   bigThumbnailUrl,
   embeddedMediaUrl,
   faceUrl,
+  gridSquareUrl,
   photoUrl,
   squarePosterUrl,
   squareThumbnailUrl,
@@ -25,6 +26,8 @@ import { serverAddress, shareAddress } from "../urls";
 export const mediaUrl = {
   /** The grid thumbnail (500px high). */
   squareThumbnail: (imageHash: string) => squareThumbnailUrl(serverAddress, imageHash),
+  /** The 250px grid square, for a phone-sized tile (2026-12-03). */
+  gridSquare: (imageHash: string) => gridSquareUrl(serverAddress, imageHash),
   /** A video's still poster for the grid (#2026); only for a video whose `video_poster` is true. */
   squarePoster: (imageHash: string) => squarePosterUrl(serverAddress, imageHash),
   /** The lightbox picture and video poster. */

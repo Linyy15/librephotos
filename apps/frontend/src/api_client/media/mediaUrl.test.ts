@@ -19,6 +19,8 @@ afterEach(() => {
 // The strings the components built by hand before mediaUrl existed, per kind.
 const handBuilt: Record<Kind, (server: string, key: string) => string> = {
   squareThumbnail: (s: string, h: string) => `${s}/media/square_thumbnails/${h}`,
+  // New with the 250px grid square (2026-12-03): no component built this by hand.
+  gridSquare: (s: string, h: string) => `${s}/media/square_thumbnails_250/${h}`,
   // New with #2026: no component built these by hand.
   squarePoster: (s: string, h: string) => `${s}/media/square_thumbnails/${h}.webp`,
   bigThumbnail: (s: string, h: string) => `${s}/media/thumbnails_big/${h}`,
@@ -28,7 +30,17 @@ const handBuilt: Record<Kind, (server: string, key: string) => string> = {
   face: (s: string, h: string) => `${s}/media/faces/${h}`,
   zip: (s: string, h: string) => `${s}/media/zip/${h}`,
 };
-const kinds: Kind[] = ["squareThumbnail", "squarePoster", "bigThumbnail", "photo", "video", "embedded", "face", "zip"];
+const kinds: Kind[] = [
+  "squareThumbnail",
+  "gridSquare",
+  "squarePoster",
+  "bigThumbnail",
+  "photo",
+  "video",
+  "embedded",
+  "face",
+  "zip",
+];
 
 describe("mediaUrl", () => {
   it.each(["", "/librephotos"])(

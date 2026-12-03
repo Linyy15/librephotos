@@ -23,9 +23,18 @@ function join(serverAddress: string, ...parts: string[]): string {
   return `${base}/media/${parts.join("/")}`;
 }
 
-/** The grid thumbnail, 500px high. (The 250px `square_thumbnails_small` are no longer made.) */
+/** The grid thumbnail, 500px high. */
 export function squareThumbnailUrl(serverAddress: string, imageHash: string): string {
   return join(serverAddress, MEDIA.squareThumbnail, imageHash);
+}
+
+/**
+ * The 250px grid square (2026-12-03): what a phone's tile asks for, about a quarter of the bytes.
+ * A library scanned before it existed has no file here; the media view answers the 500px square
+ * instead, so an old library still draws.
+ */
+export function gridSquareUrl(serverAddress: string, imageHash: string): string {
+  return join(serverAddress, "square_thumbnails_250", imageHash);
 }
 
 /**
