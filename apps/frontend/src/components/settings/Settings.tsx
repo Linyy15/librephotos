@@ -12,6 +12,7 @@ import { ApplyDateRulesOffer } from "./ApplyDateRulesOffer";
 import { CaptionContextCard } from "./CaptionContextCard";
 import { ConfigBurstDetection } from "./ConfigBurstDetection";
 import { ConfigDateTime } from "./ConfigDateTime";
+import { DatabaseMaintenanceCard } from "./DatabaseMaintenanceCard";
 import { DuplicateDetectionCard } from "./DuplicateDetectionCard";
 import { ExperimentalOptionsCard } from "./ExperimentalOptionsCard";
 import { FaceOptionsCard } from "./FaceOptionsCard";
@@ -114,6 +115,7 @@ export function Settings() {
           </SettingsSection>
           <SettingsSection id={SETTINGS_SECTIONS.interface}>
             <OutOfLibraryCard />
+            <DatabaseMaintenanceCard />
             <ExperimentalOptionsCard {...cardProps} />
             <InterfaceCard {...cardProps} />
           </SettingsSection>

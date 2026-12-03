@@ -20,7 +20,7 @@ from rest_framework.exceptions import (
     PermissionDenied,
     ValidationError,
 )
-from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAdminUser, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -29,7 +29,7 @@ from api.accounts.permissions import IsOwnerOrReadOnly, IsPhotoOrAlbumSharedTo
 from api.albums.member_grants import photos_seen_through_albums, seen_links
 from api.albums.timeline_filter import timeline_filter_q
 from api.classification import captioning
-from api.drf.exceptions import ServiceUnavailable
+from api.drf.exceptions import Conflict, ServiceUnavailable
 from api.drf.pagination import DefaultPagination, PaginatedViewMixin
 from api.drf.params import parse_body, parse_query
 from api.drf.request_user import request_user, scope_user
@@ -60,6 +60,7 @@ from api.models.photo import (
 )
 from api.models.photo_caption import PhotoCaption
 from api.models.tag import refresh_tag_photo_counts, tag_ids_for_photos
+from api.photos import maintenance
 from api.photos.files import remove_photos
 from api.photos.photo_keys import PhotoKeys
 from api.photos.selection import not_in_own_album_q
@@ -77,6 +78,8 @@ from api.serializers.album_user import (
 from api.serializers.photos import (
     BulkPhotoMutationResponse,
     DeletePhotosResponse,
+    MaintenanceReportSerializer,
+    MaintenanceVacuumSerializer,
     OutOfLibraryPhotoSerializer,
     PhotoCaptionRequest,
     PhotoDetailsSummarySerializer,
@@ -490,6 +493,32 @@ class SetPhotosOutOfLibrary(BulkPhotoMutationView):
             out_of_library_at=now if value else None,
             hidden=value,
         )
+
+
+class MaintenanceView(APIView):
+    """How much of the database file is wasted space, and giving it back (2026-12-03).
+
+    SQLite never shrinks its file, so a library that has had photos, trash and ended tasks
+    removed holds pages nothing uses. This reports them and runs the rewrite on request; the
+    rewrite needs the database to itself, so it is refused while anything is queued.
+    """
+
+    permission_classes = (IsAdminUser,)
+
+    @extend_schema(responses=MaintenanceReportSerializer)
+    def get(self, request: Request, format: str | None = None) -> Response:
+        report = maintenance.space_report()
+        report["queue_idle"] = maintenance.queue_is_idle()
+        return Response(report)
+
+    @extend_schema(request=None, responses=MaintenanceVacuumSerializer)
+    def post(self, request: Request, format: str | None = None) -> Response:
+        if not maintenance.queue_is_idle():
+            raise Conflict(
+                "The database cannot be compacted while tasks are queued.",
+                code="maintenance_busy",
+            )
+        return Response(maintenance.vacuum())
 
 
 class OutOfLibraryListView(PaginatedViewMixin, APIView):

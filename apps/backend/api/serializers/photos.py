@@ -1875,3 +1875,21 @@ class OutOfLibraryPhotoSerializer(serializers.Serializer[None]):
     out_of_library_at = serializers.DateTimeField(allow_null=True)
     size_bytes = serializers.IntegerField()
     video = serializers.BooleanField()
+
+
+class MaintenanceReportSerializer(serializers.Serializer[None]):
+    """What the database file holds and how much of it could be given back (2026-12-03)."""
+
+    file_bytes = serializers.IntegerField()
+    free_bytes = serializers.IntegerField()
+    free_ratio = serializers.FloatField()
+    last_vacuum_at = serializers.CharField(allow_null=True)
+    queue_idle = serializers.BooleanField()
+
+
+class MaintenanceVacuumSerializer(serializers.Serializer[None]):
+    """The result of a vacuum: the size before and after, and what it saved."""
+
+    before_bytes = serializers.IntegerField()
+    after_bytes = serializers.IntegerField()
+    saved_bytes = serializers.IntegerField()

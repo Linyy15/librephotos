@@ -6791,6 +6791,62 @@
         }
       }
     },
+    "/api/library/maintenance/": {
+      "get": {
+        "operationId": "api_library_maintenance_retrieve",
+        "description": "How much of the database file is wasted space, and giving it back (2026-12-03).\n\nSQLite never shrinks its file, so a library that has had photos, trash and ended tasks\nremoved holds pages nothing uses. This reports them and runs the rewrite on request; the\nrewrite needs the database to itself, so it is refused while anything is queued.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceReport"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "api_library_maintenance_create",
+        "description": "How much of the database file is wasted space, and giving it back (2026-12-03).\n\nSQLite never shrinks its file, so a library that has had photos, trash and ended tasks\nremoved holds pages nothing uses. This reports them and runs the rewrite on request; the\nrewrite needs the database to itself, so it is refused while anything is queued.",
+        "tags": [
+          "api"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceVacuum"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/library/ordered/": {
       "get": {
         "operationId": "api_library_ordered_retrieve",
@@ -25255,6 +25311,56 @@
           "result",
           "started_at",
           "started_by"
+        ]
+      },
+      "MaintenanceReport": {
+        "type": "object",
+        "description": "What the database file holds and how much of it could be given back (2026-12-03).",
+        "properties": {
+          "file_bytes": {
+            "type": "integer"
+          },
+          "free_bytes": {
+            "type": "integer"
+          },
+          "free_ratio": {
+            "type": "number",
+            "format": "double"
+          },
+          "last_vacuum_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "queue_idle": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "file_bytes",
+          "free_bytes",
+          "free_ratio",
+          "last_vacuum_at",
+          "queue_idle"
+        ]
+      },
+      "MaintenanceVacuum": {
+        "type": "object",
+        "description": "The result of a vacuum: the size before and after, and what it saved.",
+        "properties": {
+          "before_bytes": {
+            "type": "integer"
+          },
+          "after_bytes": {
+            "type": "integer"
+          },
+          "saved_bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "after_bytes",
+          "before_bytes",
+          "saved_bytes"
         ]
       },
       "ManageUser": {

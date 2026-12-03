@@ -632,6 +632,7 @@ urlpatterns = [
     # Moved out of the library: the file stays, the lists hide it (2026-12-02).
     path("api/library/out-of-library/", photos.SetPhotosOutOfLibrary.as_view()),
     path("api/library/out-of-library/list/", photos.OutOfLibraryListView.as_view()),
+    path("api/library/maintenance/", photos.MaintenanceView.as_view()),
     re_path(r"^api/photosedit/favorite/?$", photos.SetPhotosFavorite.as_view()),
     re_path(r"^api/photosedit/rating/?$", photos.SetPhotosRating.as_view()),
     re_path(r"^api/photosedit/hide/?$", photos.SetPhotosHidden.as_view()),

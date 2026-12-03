@@ -5291,5 +5291,18 @@
     "empty": "Nothing is moved out.",
     "row": "{{size}} on disk",
     "putBack": "Put back"
+  },
+  "maintenance": {
+    "title": "Database file",
+    "description": "Removing photos, emptying the trash and clearing finished tasks leave free space inside the database file, which it does not give back by itself. Compacting rewrites the file without that space.",
+    "loading": "Reading the file…",
+    "size": "The file is {{size}}, of which {{free}} is free space.",
+    "reclaimable": "About {{percent}}% of the file can be given back.",
+    "last": "Last compacted: {{when}}",
+    "busy": "Nothing is compacted while tasks are queued. Wait for the queue to finish.",
+    "button": "Compact now",
+    "confirmTitle": "Compact the database file?",
+    "confirm": "The file is {{size}}. Compacting rewrites all of it and takes a while; leave the app alone until it finishes.",
+    "done": "Compacted, giving back {{saved}}."
   }
 }

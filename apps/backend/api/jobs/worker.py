@@ -270,7 +270,7 @@ class Worker:
         with self.running.lock:
             task = self.running.task
         if task is not None:
-            store.renew(task.pk, self.name)
+            self._renew_task(task)
         WorkerProcess.objects.filter(name=f"{socket.gethostname()}:{self.slot}").update(
             heartbeat_at=timezone.now(),
             rss_mb=rss_mb(),
@@ -278,6 +278,34 @@ class Worker:
             task_id=None if task is None else task.pk,
             active=self.slot < self.limits[0],
         )
+
+    def _renew_task(self, task: QueuedTask) -> None:
+        """Keep the lease of a task that is still making progress.
+
+        A task stuck inside a call that never returns used to renew for ever, so the lease never
+        expired and ``requeue_expired`` could not take the slot back: every heavy slot stayed
+        held and the queue behind it was never claimed (2026-12-03). The job's progress counter is
+        the sign of life now; a task without one renews on its own heartbeat.
+        """
+        if store.task_overran(task):
+            logger.warning(
+                "worker %s: task %s (%s) has run past %s, giving up its lease",
+                self.name,
+                task.pk,
+                task.func,
+                store.TASK_MAX_RUNTIME,
+            )
+            return
+        if not store.task_is_progressing(task):
+            logger.warning(
+                "worker %s: task %s (%s) has not reported progress for %s, giving up its lease",
+                self.name,
+                task.pk,
+                task.func,
+                store.STALLED_AFTER,
+            )
+            return
+        store.renew(task.pk, self.name)
 
     def _watch_memory(self) -> None:
         hard = self.settings.memory_limit_mb

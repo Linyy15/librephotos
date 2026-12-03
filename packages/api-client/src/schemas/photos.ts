@@ -315,3 +315,21 @@ export const OutOfLibraryPhoto = z.object({
   video: z.boolean(),
 });
 export type OutOfLibraryPhoto = z.infer<typeof OutOfLibraryPhoto>;
+
+/** What the database file holds and how much of it could be given back. */
+export const MaintenanceReport = z.object({
+  file_bytes: z.number(),
+  free_bytes: z.number(),
+  free_ratio: z.number(),
+  last_vacuum_at: z.string().nullable(),
+  queue_idle: z.boolean(),
+});
+export type MaintenanceReport = z.infer<typeof MaintenanceReport>;
+
+/** The result of a vacuum: the size before and after, and what it saved. */
+export const MaintenanceVacuum = z.object({
+  before_bytes: z.number(),
+  after_bytes: z.number(),
+  saved_bytes: z.number(),
+});
+export type MaintenanceVacuum = z.infer<typeof MaintenanceVacuum>;

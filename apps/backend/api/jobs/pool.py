@@ -24,6 +24,7 @@ from api.jobs.worker import EXIT_IDLE, EXIT_MEMORY, EXIT_PARKED, EXIT_RECYCLE
 from api.jobs.worker_entry import worker_main
 from api.jobs.worker_settings import WorkerSettings
 from api.models.task_queue import HEAVY_QUEUE, WorkerProcess
+from api.photos.maintenance import vacuum_when_idle
 from librephotos.standalone import standalone_executable
 
 logger = logging.getLogger(__name__)
@@ -112,6 +113,8 @@ class Pool:
             Every(30, store.requeue_expired),
             Every(60, legacy_import.import_waiting_tasks),
             Every(3600, store.delete_old_ended),
+            # Hourly, and only when a threshold asks and nothing is queued (2026-12-03).
+            Every(3600, vacuum_when_idle),
         ]
         if settings.sizer is not None:
             self.periodic.append(Every(30, self.resize))
@@ -207,6 +210,7 @@ class Pool:
 
     def run(self) -> None:
         legacy_import.import_waiting_tasks()
+        self.recover()
         self.tick()
         try:
             while not self.stopping.is_set():
@@ -214,6 +218,22 @@ class Pool:
                 self.stopping.wait(self.settings.tick_seconds)
         finally:
             self.shutdown()
+
+    def recover(self) -> None:
+        """Take back what a worker of the previous process held.
+
+        A task whose worker died stays ``RUNNING`` until its lease runs out, and a task stuck in a
+        call that never returns renews its own lease, so nothing ever gives the slot back: the
+        heavy queue filled up and the thousands behind it were never claimed (2026-12-03). This
+        runs once, before the first claim, when no worker of this pool exists yet.
+        """
+        try:
+            released = store.release_abandoned()
+        except Exception:
+            logger.exception("the worker pool could not recover abandoned tasks")
+            return
+        if released:
+            logger.info("requeued %s tasks left behind by a previous process", released)
 
     def tick(self) -> None:
         now = time.monotonic()

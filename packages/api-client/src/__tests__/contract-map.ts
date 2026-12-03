@@ -367,6 +367,8 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
 
 /** Exported zod objects that are not compared, and why. */
 export const UNMAPPED: Readonly<Record<string, string>> = {
+  MaintenanceReport: { schema: S.MaintenanceReport, components: ["MaintenanceReport"] },
+  MaintenanceVacuum: { schema: S.MaintenanceVacuum, components: ["MaintenanceVacuum"] },
   OutOfLibraryPhoto: "a hand-built list of photos moved out of the library; no component",
   GalleryPlacesResponse:
     "a {results} envelope around rows compared on their own (GalleryPlace); the client reads every page into it",

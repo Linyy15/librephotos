@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from django.db import IntegrityError, connection, transaction
-from django.db.models import Count, Exists, F, OuterRef
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from api.jobs import payload
@@ -25,6 +25,7 @@ from api.models.task_queue import (
     WAITING,
     QueuedTask,
     TaskGroup,
+    WorkerProcess,
 )
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,13 @@ ROUTES = {
 CAPS = {GEOCODE_QUEUE: 1}
 
 LEASE = timedelta(minutes=10)
+# How long a task may run before it is taken for stuck. The lease alone cannot tell: a task stuck in
+# a call that never returns keeps renewing it. A scan of one large video is the longest thing here,
+# and it reports progress meanwhile, so this only has to outlast a single file.
+TASK_MAX_RUNTIME = timedelta(minutes=45)
+# How long a task may go without its job reporting progress before it stops renewing its
+# lease. Longer than RENEW_EVERY, so one missed renewal is not read as a stall.
+STALLED_AFTER = timedelta(minutes=3)
 RENEW_EVERY = timedelta(minutes=1)
 RETRY_DELAY = timedelta(seconds=5)
 KEEP_ENDED = timedelta(days=7)
@@ -302,12 +310,64 @@ def _lost(task: QueuedTask, reason: str) -> None:
 
 
 def requeue_expired() -> int:
-    expired = list(
-        QueuedTask.objects.filter(status=RUNNING, lease_until__lt=timezone.now())
+    """Recover tasks whose worker stopped reporting, or which have run too long.
+
+    A lease only expires when nothing renews it, so a task stuck inside a call that never returns
+    kept renewing its own lease for ever: four of them held every slot of the heavy queue, and the
+    thousands behind them were never claimed (2026-12-03). ``started_at`` is the second judge, and
+    it does not depend on the lease at all.
+    """
+    now = timezone.now()
+    lost = list(
+        QueuedTask.objects.filter(status=RUNNING).filter(
+            Q(lease_until__lt=now) | Q(started_at__lt=now - TASK_MAX_RUNTIME)
+        )
     )
-    for task in expired:
-        _lost(task, "its worker went away (lease expired)")
-    return len(expired)
+    for task in lost:
+        if task.lease_until is not None and task.lease_until < now:
+            _lost(task, "its worker went away (lease expired)")
+        else:
+            _lost(task, f"it ran longer than {TASK_MAX_RUNTIME}")
+    return len(lost)
+
+
+def task_overran(task: QueuedTask) -> bool:
+    """Whether ``task`` has been running longer than ``TASK_MAX_RUNTIME``."""
+    if task.started_at is None:
+        return False
+    return timezone.now() - task.started_at > TASK_MAX_RUNTIME
+
+
+def task_is_progressing(task: QueuedTask) -> bool:
+    """Whether ``task``'s job reported progress since the last renewal window.
+
+    A task with no job (a one-off follow-up) has no counter to watch and renews on its own
+    heartbeat; so does one whose job is gone, which nothing can advance anyway.
+    """
+    if not task.job_id:
+        return True
+    row = (
+        LongRunningJob.objects.filter(job_id=task.job_id)
+        .values("progress_current", "last_progress_at")
+        .first()
+    )
+    if row is None or row["last_progress_at"] is None:
+        return True
+    return timezone.now() - row["last_progress_at"] <= STALLED_AFTER
+
+
+def release_abandoned() -> int:
+    """Requeue tasks held by a worker that is not alive, and fail the ones past their limit.
+
+    Run when a worker pool starts: whatever the previous process held is nobody's now. Without
+    it those rows stay ``RUNNING`` until their lease runs out, and a task stuck in a call that
+    never returns renews its own lease, so the slot is held for ever (2026-12-03).
+    """
+    live = set(WorkerProcess.objects.filter(active=True).values_list("name", flat=True))
+    abandoned = list(QueuedTask.objects.filter(status=RUNNING).exclude(worker__in=live))
+    for task in abandoned:
+        _lost(task, "its worker is gone")
+    return len(abandoned)
 
 
 def demand(host: str, caps: Mapping[str, int]) -> int:
