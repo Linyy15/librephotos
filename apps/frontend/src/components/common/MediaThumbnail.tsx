@@ -3,6 +3,7 @@ import clsx from "clsx";
 import React, { useEffect, useRef, useState } from "react";
 import { mediaUrl } from "../../api_client/media/mediaUrl";
 import { previewPlay, previewStop, previewTimeUpdate, useHoverPreview } from "../../hooks/useVideoHoverPreview";
+import { convertedUrl } from "../../util/videoPlayback";
 import classes from "./MediaThumbnail.module.css";
 
 type Handlers = ReturnType<typeof useHoverPreview>["handlers"];
@@ -41,6 +42,8 @@ type ClipProps = Readonly<{
 /** A square clip: the first frame while resting, its first three seconds while previewed. */
 function Clip({ src, size, fill, playing, className, radius, alt, handlers, onFailed }: ClipProps) {
   const node = useRef<HTMLVideoElement | null>(null);
+  // A codec the browser cannot decode (HEVC from a phone) gets one try through the conversion.
+  const [converting, setConverting] = useState(false);
 
   useEffect(
     () => () => {
@@ -61,7 +64,7 @@ function Clip({ src, size, fill, playing, className, radius, alt, handlers, onFa
     } else {
       previewStop(element);
     }
-  }, [playing]);
+  }, [playing, converting]);
 
   return (
     <Box
@@ -76,13 +79,19 @@ function Clip({ src, size, fill, playing, className, radius, alt, handlers, onFa
           if (element !== null) node.current = element;
         }}
         // "#t=0.001" makes Safari paint the first frame (see components/Tile.tsx).
-        src={`${src}#t=0.001`}
+        src={converting ? convertedUrl(src) : `${src}#t=0.001`}
         muted
         loop
         playsInline
         preload="metadata"
         onTimeUpdate={previewTimeUpdate}
-        onError={onFailed}
+        onError={() => {
+          if (!converting) {
+            setConverting(true);
+            return;
+          }
+          onFailed();
+        }}
         // A <video> has no alt: the name comes from aria-label, and a decorative one is hidden.
         aria-label={alt || undefined}
         aria-hidden={alt ? undefined : true}

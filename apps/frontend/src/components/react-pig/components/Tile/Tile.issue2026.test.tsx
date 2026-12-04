@@ -150,12 +150,8 @@ describe("issue 2026: a still poster, and the clip only on hover", () => {
     expect(video.muted).toBe(true);
     expect(video.play).toHaveBeenCalled();
     expect(sources(button, "img")).toContain("/media/hash1?h=400&poster");
-    expect(video.className).not.toMatch(/previewClipPlaying/);
-
-    act(() => {
-      video.dispatchEvent(new Event("canplay"));
-    });
-    expect(video.className).toMatch(/previewClipPlaying/);
+    // Opaque at once: the still under it covers the frames it has not decoded yet (2026-12-04).
+    expect(video.className).toMatch(/previewClip/);
 
     pointer(wrapper, "pointerout");
     expect(button.querySelector("video")).toBeNull();
@@ -238,10 +234,27 @@ describe("issue 2026: a still poster, and the clip only on hover", () => {
     expect(video.getAttribute("src")).toBeNull();
   });
 
-  it("keeps the poster and stops trying when the clip fails", () => {
+  it("tries the conversion once when the original cannot be decoded", () => {
+    // An HEVC clip from a phone: the browser refuses it, and the server's conversion is the answer.
     const { button, wrapper } = renderTile();
     pointer(wrapper, "pointerover");
     rest();
+
+    act(() => {
+      defined(button.querySelector("video")).dispatchEvent(new Event("error"));
+    });
+
+    expect(defined(button.querySelector("video")).getAttribute("src")).toBe("/videos/hash1?transcode=1");
+  });
+
+  it("keeps the poster and stops trying when the conversion fails too", () => {
+    const { button, wrapper } = renderTile();
+    pointer(wrapper, "pointerover");
+    rest();
+    const video = defined(button.querySelector("video"));
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
     act(() => {
       defined(button.querySelector("video")).dispatchEvent(new Event("error"));
     });

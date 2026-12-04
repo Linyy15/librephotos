@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { previewPlay, previewStop, previewTimeUpdate } from "../../../../hooks/useVideoHoverPreview";
+import { convertedUrl } from "../../../../util/videoPlayback";
 import styles from "./styles.module.css";
 import { useReleaseOnDetach } from "./useReleaseOnDetach";
 
@@ -68,32 +69,41 @@ export function GridClip({ src, onFailed, playing }: GridClipProps) {
 export function PreviewClip({ src, onFailed }: ClipProps) {
   const ref = useReleaseOnDetach();
   const node = useRef<HTMLVideoElement | null>(null);
-  const [canPlay, setCanPlay] = useState(false);
+  // The original may be a codec the browser cannot decode (HEVC from a phone): the conversion is
+  // the server's answer, and the lightbox's own fallback.
+  const [converting, setConverting] = useState(false);
 
   const hold = (element: HTMLVideoElement | null) => {
     node.current = element;
     ref(element);
   };
 
+  // Runs again when the source becomes the conversion, which is a new load.
   useEffect(() => {
     const element = node.current;
     if (!element) return undefined;
     previewPlay(element);
     return () => previewStop(element);
-  }, []);
+  }, [converting]);
 
   return (
     <video
       ref={hold}
-      className={`${styles.pigImg} ${styles.previewClip}${canPlay ? ` ${styles.previewClipPlaying}` : ""}`}
-      src={src}
+      className={`${styles.pigImg} ${styles.previewClip}`}
+      src={converting ? convertedUrl(src) : src}
       preload="auto"
-      onCanPlay={() => setCanPlay(true)}
       onTimeUpdate={previewTimeUpdate}
-      onError={onFailed}
+      onError={() => {
+        if (!converting) {
+          setConverting(true);
+          return;
+        }
+        onFailed();
+      }}
       muted
       loop
       playsInline
+      aria-hidden
     />
   );
 }

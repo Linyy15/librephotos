@@ -288,11 +288,8 @@
 
 /* A video's clip over its poster while the tile is pointed at (#2026): it fades
    in once it can play, so the poster shows until then and there is no flash. */
+/* Opaque from the start: the still under it covers the frames it has not decoded yet, and
+   waiting for `canplay` hid the preview for as long as a large original takes to buffer. */
 .previewClip {
-  opacity: 0;
-  transition: opacity 150ms linear;
-}
-
-.previewClipPlaying {
   opacity: 1;
 }
