@@ -4,6 +4,7 @@ import { useDisclosure } from "@mantine/hooks";
 import {
   IconDotsVertical as DotsVertical,
   IconDownload as Download,
+  IconLock as Lock,
   IconShare as Share,
   IconTrash as Trash,
 } from "@tabler/icons-react";
@@ -23,6 +24,7 @@ import { copyToClipboard } from "../../util/util";
 import { PersonRemovePhotosModal } from "../album/PersonRemovePhotosModal";
 import { DisabledReason } from "../common/DisabledReason";
 import { ModalDownloadOptions } from "../modals/ModalDownloadOptions";
+import { MoveToVaultModal } from "../vault/MoveToVaultModal";
 import { AddToMenu } from "./AddToMenu";
 import { albumPageKind, AlbumSelectionActions, type AlbumPageKind } from "./AlbumSelectionActions";
 import { SelectionFileItems } from "./FileActionItems";
@@ -74,6 +76,7 @@ export function SelectionActions(props: Readonly<Props>) {
     onAddTags,
   } = props;
 
+  const [movingToVault, { open: openMoveToVault, close: closeMoveToVault }] = useDisclosure(false);
   const selectAllMode = selected.kind === "all";
   // The photos picked one by one: none after Select all
   const selectedItems = pickedPhotos(selected);
@@ -242,6 +245,12 @@ export function SelectionActions(props: Readonly<Props>) {
 
           <Menu.Divider />
 
+          <DisabledReason reason={noSelection} position="left">
+            <Menu.Item leftSection={<Lock size={ICON_SIZE.menu} />} onClick={openMoveToVault}>
+              {t("vault.moveAction")}
+            </Menu.Item>
+          </DisabledReason>
+
           <SelectionFileItems
             selectedItems={selectedItems}
             selectAllMode={selectAllMode}
@@ -265,6 +274,15 @@ export function SelectionActions(props: Readonly<Props>) {
           </DisabledReason>
         </Menu.Dropdown>
       </Menu>
+      {/* Mounted only while open, so a menu nobody opens asks the server nothing. */}
+      {movingToVault && (
+        <MoveToVaultModal
+          opened
+          onClose={closeMoveToVault}
+          imageHashes={getImageHashes()}
+          onImported={resetSelection}
+        />
+      )}
     </Group>
   );
 }

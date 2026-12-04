@@ -16,6 +16,7 @@ from typing import BinaryIO
 from django.conf import settings
 
 from api.mime import JPEG_EXTENSION
+from api.models.photo import Photo
 from api.vault.models import VaultItem
 
 
@@ -59,10 +60,26 @@ def write_item(owner_id: int, stored_name: object, chunks: Iterable[bytes]) -> i
 
 
 def delete_item(item: VaultItem) -> None:
-    path = item_path(item.owner_id, item.stored_name)
-    if path.exists():
-        path.unlink()
+    if item.source_path:
+        # It shows a library photo's file and holds none of its own: the file stays, and the photo
+        # goes back into the library (2026-12-04).
+        restore_referenced_photo(item)
+    else:
+        path = item_path(item.owner_id, item.stored_name)
+        if path.exists():
+            path.unlink()
     delete_thumb(item)
+
+
+def restore_referenced_photo(item: VaultItem) -> None:
+    """Put the photo a referencing item hid back into the library."""
+    if item.photo_id is None:
+        return
+    Photo.objects.filter(pk=item.photo_id).update(
+        out_of_library=False,
+        out_of_library_at=None,
+        hidden=False,
+    )
 
 
 def delete_thumb(item: VaultItem) -> None:
@@ -79,4 +96,11 @@ def delete_owner_vault(owner_id: int) -> None:
 
 
 def item_open(item: VaultItem) -> BinaryIO:
-    return open(item_path(item.owner_id, item.stored_name), "rb")
+    return open(item_file_path(item), "rb")
+
+
+def item_file_path(item: VaultItem) -> Path:
+    """The file an item shows: its own copy, or the library photo it references."""
+    if item.source_path:
+        return Path(item.source_path)
+    return item_path(item.owner_id, item.stored_name)

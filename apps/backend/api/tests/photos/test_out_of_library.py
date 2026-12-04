@@ -77,7 +77,9 @@ class OutOfLibraryTest(TestCase):
 
         self.photo.refresh_from_db()
         self.assertTrue(self.photo.out_of_library)
-        self.assertFalse(self.photo.in_trashcan, "it cannot be in the trash and out of the library")
+        self.assertFalse(
+            self.photo.in_trashcan, "it cannot be in the trash and out of the library"
+        )
         self.assertIsNone(self.photo.trashed_at)
 
     def test_another_accounts_photos_are_not_touched(self) -> None:

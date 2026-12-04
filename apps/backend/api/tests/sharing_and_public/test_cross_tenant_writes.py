@@ -104,6 +104,9 @@ NOT_PHOTO_SCOPED = {
         "the requester's own vault album and item, never a photo"
     ),
     "api/vault/items/<int:item_id>/": "the requester's own vault item, never a photo",
+    # The photos named are read through Photo.objects.owned_by, so another account's hashes import
+    # nothing (api/tests/vault/test_vault_import.py).
+    "api/vault/import/": "moves the requester's own photos, by hash, into their own vault album",
     # The requester's own playback row for a photo they can already see: the
     # write is scoped to their own row and another account's video answers 404
     # (api/tests/photos/test_playback_api.py).

@@ -56,3 +56,9 @@ export type VaultItemPage = z.infer<typeof VaultItemPage>;
 
 export const VaultUpload = z.object({ item: VaultItem });
 export type VaultUpload = z.infer<typeof VaultUpload>;
+
+export const VaultImportResult = z.object({
+  imported: z.number(),
+  skipped: z.array(z.string()),
+});
+export type VaultImportResult = z.infer<typeof VaultImportResult>;

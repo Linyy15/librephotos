@@ -105,6 +105,11 @@ export const overlayPart2 = {
     videoCacheDisabled: "这台服务器没有启用缓存：转码后的副本不会保留到下次播放。",
   },
   vault: {
+    moveTitle: "移入私密空间：{{count}} 项？",
+    moveExplanation:
+      "照片会离开图库，出现在私密空间里。不复制文件——私密空间显示的就是原文件。从私密空间删除后会回到图库。",
+    moveConfirm: "移入 {{count}} 项",
+    moveAction: "移入私密空间",
     title: "私密空间",
     passphrase: "口令",
     newPassphrase: "新口令",

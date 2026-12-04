@@ -254,6 +254,7 @@ export const CONTRACT_MAP: Readonly<Record<string, ContractEntry>> = {
   PhotoPlaybackPosition: { schema: S.PhotoPlaybackPosition, components: ["PhotoPlaybackResponse"] },
   PhotoPlaybackReport: { schema: S.PhotoPlaybackReport, components: ["PhotoPlaybackRequestRequest"] },
   VaultUpload: { schema: S.VaultUpload, components: ["VaultUploadResponse"] },
+  VaultImportResult: { schema: S.VaultImportResult, components: ["VaultImportResponse"] },
   // stacks
   StackFileVariant: { schema: S.StackFileVariant, components: ["StackFileVariant"] },
   StackPhoto: { schema: S.StackPhoto, components: ["StackPhoto"] },

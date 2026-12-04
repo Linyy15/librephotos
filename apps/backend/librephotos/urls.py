@@ -812,6 +812,7 @@ urlpatterns = [
     path("api/vault/unlock/", vault.VaultUnlockView.as_view()),
     path("api/vault/lock/", vault.VaultLockView.as_view()),
     path("api/vault/albums/", vault.VaultAlbumView.as_view()),
+    path("api/vault/import/", vault.VaultImportView.as_view()),
     path("api/vault/albums/<int:album_id>/", vault.VaultAlbumDeleteView.as_view()),
     path("api/vault/albums/<int:album_id>/items/", vault.VaultAlbumItemsView.as_view()),
     path("api/vault/items/", vault.VaultItemsView.as_view()),

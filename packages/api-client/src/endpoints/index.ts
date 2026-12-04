@@ -3498,6 +3498,24 @@ export async function uploadVaultItem(
   return parseResponse(S.VaultUpload, res, "vault upload");
 }
 
+/**
+ * Move library photos into a private-space album (2026-12-04). Nothing is copied: each item names
+ * the photo's file, and the photo leaves the library's lists.
+ */
+export async function importVaultPhotos(
+  client: ApiClient,
+  albumId: number,
+  imageHashes: string[],
+  token: string
+): Promise<S.VaultImportResult> {
+  const res = await client.request<unknown>("/vault/import/", {
+    method: "POST",
+    body: { album_id: albumId, image_hashes: imageHashes },
+    headers: vaultHeaders(token),
+  });
+  return parseResponse(S.VaultImportResult, res, "vault import");
+}
+
 /** Every item of the space, across albums: the "All" view, every page (1.6.0.30). */
 export async function fetchVaultItems(client: ApiClient, token: string): Promise<S.VaultItem[]> {
   const rows = await fetchAllPages(client, "/vault/items/?page_size=200", {

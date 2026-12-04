@@ -2952,6 +2952,10 @@
   "library.offline.rescan": "Scan again",
   "version": "Version: {{version}}",
   "vault": {
+    "moveTitle": "Move {{count}} to the private space?",
+    "moveExplanation": "The photos leave the library and appear in the private space. Nothing is copied: the private space shows the files where they are. Removing them from it puts them back.",
+    "moveConfirm": "Move {{count}}",
+    "moveAction": "Move to the private space",
     "title": "Private space",
     "passphrase": "Passphrase",
     "newPassphrase": "New passphrase",

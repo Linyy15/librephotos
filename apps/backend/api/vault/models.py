@@ -112,6 +112,16 @@ class VaultItem(models.Model):
     media_type = models.CharField(max_length=8, choices=MEDIA_TYPES)
     stored_name = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     size = models.BigIntegerField(default=0)
+    # A library photo this item shows rather than holds (2026-12-04): the file stays where the
+    # library found it, and the photo leaves the library's lists while the item exists.
+    photo = models.ForeignKey(
+        "api.Photo",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="vault_items",
+    )
+    source_path = models.CharField(max_length=1024, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = VaultItemQuerySet.as_manager()

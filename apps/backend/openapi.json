@@ -6963,7 +6963,7 @@
     "/api/library/out-of-library/": {
       "post": {
         "operationId": "api_library_out_of_library_create",
-        "description": "Move photos out of the library, or back in, keeping the files on disk.\n\nOut of the library means: hidden from every list (``out_of_library`` joins\n``shown_photo_q`` and ``hidden`` is set with it), and skipped by the scan,\nwhich would otherwise import the file again on its next pass. The file,\nits hash and its rows stay, so putting it back is one UPDATE.",
+        "description": "Move photos out of the library, or back in, keeping the files on disk.\n\nOut of the library means: hidden from every list (``out_of_library`` joins\n``shown_photo_q`` and ``hidden`` is set with it), out of the trash when it was there, and\nskipped by the scan, which would otherwise import the file again on its next pass. The file,\nits hash and its rows stay, so putting it back is one UPDATE.",
         "tags": [
           "api"
         ],
@@ -17450,6 +17450,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VaultUploadResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/vault/import/": {
+      "post": {
+        "operationId": "api_vault_import_create",
+        "description": "Move library photos into a private-space album, by reference (2026-12-04).\n\nNothing is copied: each photo becomes an item that names its file and points back at the photo,\nand the photo leaves the library's lists. Only the owner's photos are taken, and only ones that\nstill have a file on disk.",
+        "tags": [
+          "api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultImportRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultImportRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultImportRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultImportResponse"
                 }
               }
             },
@@ -36790,6 +36839,45 @@
           "id",
           "item_count",
           "title"
+        ]
+      },
+      "VaultImportRequestRequest": {
+        "type": "object",
+        "description": "Which photos go into which private-space album (2026-12-04).",
+        "properties": {
+          "album_id": {
+            "type": "integer"
+          },
+          "image_hashes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "album_id",
+          "image_hashes"
+        ]
+      },
+      "VaultImportResponse": {
+        "type": "object",
+        "description": "How many photos came in, and which were skipped (no file, or already there), by image hash.",
+        "properties": {
+          "imported": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "imported",
+          "skipped"
         ]
       },
       "VaultItemPageResponse": {

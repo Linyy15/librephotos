@@ -29,6 +29,7 @@ from api.drf.pagination import PAGE_PARAMETERS, PaginatedViewMixin
 from api.drf.params import parse_body, parse_query
 from api.drf.request_user import request_user
 from api.mime import VIDEO_EXTENSIONS, extension
+from api.models.photo import Photo
 from api.models.user import User
 from api.serializers.vault import (
     VaultAlbumPageResponse,
@@ -43,7 +44,7 @@ from api.serializers.vault import (
     VaultUnlockResponse,
     VaultUploadResponse,
 )
-from api.vault import media, storage, unlock
+from api.vault import importing, media, storage, unlock
 from api.vault import thumbnails as vault_thumbnails
 from api.vault.models import VaultAlbum, VaultItem
 
@@ -371,6 +372,50 @@ class VaultItemThumbView(APIView):
         # Signed, short-lived addresses: a browser may keep it for a few minutes.
         response["Cache-Control"] = "private, max-age=300"
         return response
+
+
+class VaultImportRequest(serializers.Serializer[None]):
+    """Which photos go into which private-space album (2026-12-04)."""
+
+    album_id = serializers.IntegerField()
+    image_hashes = serializers.ListField(
+        child=serializers.CharField(), allow_empty=False
+    )
+
+
+class VaultImportResponse(serializers.Serializer[None]):
+    """How many photos came in, and which were skipped (no file, or already there), by image hash."""
+
+    imported = serializers.IntegerField()
+    skipped = serializers.ListField(child=serializers.CharField())
+
+
+class VaultImportView(APIView):
+    """Move library photos into a private-space album, by reference (2026-12-04).
+
+    Nothing is copied: each photo becomes an item that names its file and points back at the photo,
+    and the photo leaves the library's lists. Only the owner's photos are taken, and only ones that
+    still have a file on disk.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        request=VaultImportRequest,
+        responses={200: VaultImportResponse},
+    )
+    def post(self, request: Request) -> Response:
+        user = request_user(request)
+        unlock.require_unlocked(user, token_of(request))
+        data = parse_body(request, VaultImportRequest)
+        album = album_of(user, data["album_id"])
+        photos = list(
+            Photo.objects.owned_by(user)
+            .filter(image_hash__in=data["image_hashes"])
+            .select_related("main_file")
+        )
+        result = importing.import_photos(album, photos)
+        return Response(result)
 
 
 class VaultItemsView(PaginatedViewMixin, APIView):

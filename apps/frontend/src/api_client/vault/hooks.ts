@@ -114,3 +114,17 @@ export const useDeleteVaultAlbumMutation = (grant: string, options: MutationErro
     onSuccess: refresh,
   });
 };
+
+/**
+ * Library photos into one album, by reference (2026-12-04): the photos leave the library's lists
+ * and the private space shows their files, which never move.
+ */
+export const useImportToVaultMutation = (options: MutationErrorOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: mutationErrorMeta(options),
+    mutationFn: (data: { albumId: number; imageHashes: string[]; grant: string }) =>
+      endpoints.importVaultPhotos(apiClient, data.albumId, data.imageHashes, data.grant),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: vaultKeys.all }),
+  });
+};
